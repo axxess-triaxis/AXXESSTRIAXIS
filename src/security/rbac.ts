@@ -74,7 +74,8 @@ export function isRoleName(value: string): value is RoleName {
 
 // The API and the page guard read these same rules, so a page saying "Access restricted" and the
 // route behind it cannot disagree. RLS holds the matching rules for direct database calls, see
-// supabase/migrations/20261106130000_api_role_checks.sql. Change both together.
+// supabase/migrations/20261106130000_api_role_checks.sql and
+// 20261106140000_programs_and_document_files.sql. Change both together.
 const seniorRoles: RoleName[] = ["Super Admin", "Organization Admin", "Executive", "Manager"];
 const staffRoles: RoleName[] = [...seniorRoles, "Employee"];
 
@@ -88,6 +89,8 @@ const capabilityPermissions = {
   "workflow-timeline": staffRoles,
   // Counts of what happened across the whole tenant, so outside roles get nothing here.
   "tenant-activity": staffRoles,
+  // Its progress figure averages the projects the viewer can see, which is wrong for an outside role.
+  "strategic-objectives": staffRoles,
 } satisfies Record<string, RoleName[]>;
 
 export type ApiCapability = keyof typeof capabilityPermissions;

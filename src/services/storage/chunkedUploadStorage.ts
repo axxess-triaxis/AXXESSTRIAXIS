@@ -44,6 +44,20 @@ export async function putStorageObject(config: SupabaseStorageConfig, path: stri
   }
 }
 
+// Storage answers "not found" when RLS hides an object from the caller, usually as HTTP 400 with the
+// real status in the body. A refused file and a missing file look the same on purpose.
+export class StorageObjectNotFoundError extends Error {}
+
+export function isStorageNotFound(status: number, responseText: string) {
+  if (status === 404) return true;
+  if (status !== 400) return false;
+  try {
+    return String((JSON.parse(responseText) as { statusCode?: unknown }).statusCode) === "404";
+  } catch {
+    return false;
+  }
+}
+
 export async function getStorageObject(config: SupabaseStorageConfig, path: string, accessToken: string): Promise<ArrayBuffer> {
   const response = await fetch(`${config.url}/storage/v1/object/${DOCUMENT_STORAGE_BUCKET}/${encodeStoragePath(path)}`, {
     method: "GET",
@@ -52,6 +66,7 @@ export async function getStorageObject(config: SupabaseStorageConfig, path: stri
   });
   if (!response.ok) {
     const message = await response.text().catch(() => "");
+    if (isStorageNotFound(response.status, message)) throw new StorageObjectNotFoundError(`Document not found: ${path}`);
     throw new Error(`Supabase Storage read failed for ${path}: ${response.status} ${message}`);
   }
   return response.arrayBuffer();

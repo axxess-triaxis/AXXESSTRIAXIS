@@ -102,6 +102,7 @@ const allowedRoles: Record<ApiCapability, RoleName[]> = {
   "email-import": [...senior, "Employee"],
   "workflow-timeline": [...senior, "Employee"],
   "tenant-activity": [...senior, "Employee"],
+  "strategic-objectives": [...senior, "Employee"],
 };
 
 describe("canUseCapability", () => {
@@ -204,4 +205,14 @@ describe("routes follow the table", () => {
     const response = await getResource(new Request("http://localhost/api/repositories/tasks"), resourceContext("tasks"));
     expect(response.status).toBe(200);
   });
+
+  // Programs follow the same "what is theirs" rule as tasks and projects, so RLS decides per row. A 403
+  // would blank a Consultant's own project's program name. scripts/verify-access-integrity.mjs proves the rows.
+  for (const role of allRoles) {
+    it(`GET /api/repositories/programs as ${role} reaches RLS instead of refusing`, async () => {
+      state.role = role;
+      const response = await getResource(new Request("http://localhost/api/repositories/programs"), resourceContext("programs"));
+      expect(response.status).toBe(200);
+    });
+  }
 });

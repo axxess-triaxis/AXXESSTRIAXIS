@@ -81,6 +81,20 @@ describe("POST /api/documents/extract", () => {
     expect(mimeTypeArg).toBe("application/pdf");
   });
 
+  it("returns 404, not an outage status, when Storage refuses the caller this file", async () => {
+    state.session = { user: { id: "user-1", organizationId: orgId, role: "Guest" }, accessToken: "user-token" };
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ statusCode: "404", error: "not_found", message: "Object not found" }), { status: 400 })));
+
+    const response = await POST(jsonRequest({ path: validPath, mimeType: "application/pdf" }));
+    const body = await response.json() as { error?: string; extraction?: unknown };
+
+    expect(response.status).toBe(404);
+    expect(body).toEqual({ error: "Document not found." });
+    expect(mockExtractDocumentText).not.toHaveBeenCalled();
+  });
+
   it("returns an honest supported:false straight through, not a crash, when extraction reports unsupported", async () => {
     state.session = { user: { id: "user-1", organizationId: orgId, role: "Manager" }, accessToken: "user-token" };
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
@@ -114,13 +128,13 @@ describe("POST /api/documents/extract", () => {
     state.session = { user: { id: "user-1", organizationId: orgId, role: "Manager" }, accessToken: "user-token" };
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("not found", { status: 404 })));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("upstream down", { status: 500 })));
 
     const response = await POST(jsonRequest({ path: validPath, mimeType: "application/pdf" }));
     const body = await response.json() as { error?: string };
 
     expect(response.status).toBe(502);
-    expect(body.error).toContain("404");
+    expect(body.error).toContain("500");
     expect(mockExtractDocumentText).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerAuthSession } from "../../../../auth/serverSession";
 import { documentPathBelongsToOrganization } from "../../../../services/storage/documentStorage";
-import { getStorageObject, getSupabaseConfig } from "../../../../services/storage/chunkedUploadStorage";
+import { getStorageObject, getSupabaseConfig, StorageObjectNotFoundError } from "../../../../services/storage/chunkedUploadStorage";
 import { extractDocumentText } from "../../../../services/rag/ingestion/documentTextExtraction";
 
 // Runs real text extraction against a document already sitting in Supabase Storage. Split out from
@@ -38,6 +38,7 @@ export async function POST(request: Request) {
     }));
     return NextResponse.json({ extraction });
   } catch (error) {
+    if (error instanceof StorageObjectNotFoundError) return NextResponse.json({ error: "Document not found." }, { status: 404 });
     const message = error instanceof Error ? error.message : "Unable to read the uploaded document for extraction.";
     return NextResponse.json({ error: message }, { status: 502 });
   }

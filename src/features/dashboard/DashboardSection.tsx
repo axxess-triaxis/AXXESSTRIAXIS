@@ -216,6 +216,7 @@ export function DashboardSection() {
   // refreshes this section for free.
   // Outside roles are refused these counts by the API, so they are not requested at all.
   const tenantActivityAllowed = demoMode || !session.user || canUseCapability(session.user.role, "tenant-activity");
+  const strategicObjectivesAllowed = demoMode || !session.user || canUseCapability(session.user.role, "strategic-objectives");
   const snapshotPeriods = useDashboardSnapshotPeriods(tenantActivityAllowed ? tenantScope : undefined, refreshToken, demoMode);
   // Executive Dashboard Sprint ED-2: a real, literal count of pending AI review items (from the
   // same GET /api/ai/reviews the AI Review Inbox itself uses), replacing the pendingApprovals/10
@@ -490,6 +491,8 @@ export function DashboardSection() {
                 </div>
               ))}
             </div>
+          ) : !strategicObjectivesAllowed ? (
+            <p className="text-xs text-[#5F6B73]">Strategic objectives are not available for your role.</p>
           ) : objectives.length > 0 ? (
             // Executive Dashboard Sprint ED-3: each card is a real program, "progress" is the real
             // average progress of that program's own linked projects -- not a fabricated target.

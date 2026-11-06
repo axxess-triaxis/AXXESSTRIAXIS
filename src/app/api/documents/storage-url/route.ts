@@ -6,6 +6,7 @@ import {
   documentPathBelongsToOrganization,
   validateDocumentUpload,
 } from "../../../../services/storage/documentStorage";
+import { isStorageNotFound, StorageObjectNotFoundError } from "../../../../services/storage/chunkedUploadStorage";
 
 type StorageUrlRequest = {
   action?: "upload" | "download";
@@ -65,6 +66,7 @@ async function createSupabaseStorageIntent(
 
   if (!response.ok) {
     const message = await response.text().catch(() => "");
+    if (action === "download" && isStorageNotFound(response.status, message)) throw new StorageObjectNotFoundError(`Document not found: ${path}`);
     throw new Error(`Supabase Storage signed URL request failed: ${response.status} ${message}`);
   }
 
@@ -126,6 +128,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(intent);
   } catch (error) {
+    if (error instanceof StorageObjectNotFoundError) return NextResponse.json({ error: "Document not found." }, { status: 404 });
     const message = error instanceof Error ? error.message : "Unable to create a signed storage URL.";
     return NextResponse.json({ error: message }, { status: 503 });
   }
