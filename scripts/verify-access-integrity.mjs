@@ -18,6 +18,8 @@ const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(URL_)) throw new Error("Local Supabase only.");
 if (!ANON || !SERVICE) throw new Error("Set NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY.");
+const APP_URL = (process.env.AXXESS_APP_URL ?? "").replace(/\/$/, "");
+if (APP_URL && !/^http:\/\/(127\.0\.0\.1|localhost):/.test(APP_URL)) throw new Error("Local app only.");
 
 const run = randomUUID().slice(0, 8);
 const password = `Local-${randomUUID()}`;
@@ -482,6 +484,63 @@ try {
   await admin("/rest/v1/document_versions", { method: "POST", body: { organization_id: orgA, document_id: tenantWide.id, version_number: 7, file_name: "version.txt", mime_type: "text/plain", storage_path: versionOnly.path } });
   await expectRead("Employee fetches a non-standard version file of a document they can see", versionOnly, employee);
   await expectRefused("Guest is refused that version file", versionOnly, guest);
+
+  // The same rules through the running app, when one is pointed at this Supabase (AXXESS_APP_URL).
+  if (APP_URL) {
+    const signIn = async (user) => {
+      const response = await fetch(`${APP_URL}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: user.email, password }) });
+      if (!response.ok) throw new Error(`app sign-in ${response.status}`);
+      return (response.headers.getSetCookie() ?? []).map((cookie) => cookie.split(";")[0]).join("; ");
+    };
+    const appCall = async (cookie, path, body) => {
+      const response = await fetch(`${APP_URL}${path}`, { method: body ? "POST" : "GET", headers: { cookie, ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined, redirect: "manual" });
+      const text = await response.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch { /* not JSON */ }
+      return { status: response.status, json, rows: Array.isArray(json) ? json : [] };
+    };
+    const download = (cookie, file) => appCall(cookie, "/api/documents/storage-url", { action: "download", path: file.path });
+    const extract = (cookie, file) => appCall(cookie, "/api/documents/extract", { path: file.path, mimeType: "text/plain" });
+
+    const programIds = (r) => r.rows.map((row) => row.id).sort();
+    const cookies = { guest: await signIn(guest), consultant: await signIn(consultant), guestNoWork: await signIn(guestNoWork), consultantNoWork: await signIn(consultantNoWork), manager: await signIn(manager), employee: await signIn(employee) };
+
+    for (const [label, cookie] of [["Guest with no work", cookies.guestNoWork], ["Consultant with no work", cookies.consultantNoWork]]) {
+      const r = await appCall(cookie, "/api/repositories/programs");
+      check(`API: ${label} gets 200 and 0 programs`, r.status === 200 && r.rows.length === 0, { status: r.status, rows: r.rows.length });
+      const byId = await appCall(cookie, `/api/repositories/programs?id=${emptyProgramId}`);
+      check(`API: ${label} cannot read a program by id`, byId.rows.length === 0, byId.rows.length);
+    }
+    const guestPrograms = await appCall(cookies.guest, "/api/repositories/programs");
+    check("API: Guest with a task gets only that project's program", guestPrograms.status === 200 && JSON.stringify(programIds(guestPrograms)) === JSON.stringify([guestProgramId]), programIds(guestPrograms));
+    const consultantPrograms = await appCall(cookies.consultant, "/api/repositories/programs");
+    check("API: Consultant with a task gets only that project's program", consultantPrograms.status === 200 && JSON.stringify(programIds(consultantPrograms)) === JSON.stringify([consultantProgramId]), programIds(consultantPrograms));
+    const employeePrograms = await appCall(cookies.employee, "/api/repositories/programs?pageSize=200");
+    check("API: Employee gets every program", allPrograms.every((id) => programIds(employeePrograms).includes(id)), employeePrograms.status);
+
+    for (const [label, cookie] of [["Guest", cookies.guest], ["Consultant", cookies.consultant]]) {
+      const link = await download(cookie, hidden);
+      check(`API: ${label} gets 404 and no link for a hidden file`, link.status === 404 && !link.json?.signedUrl, link.status);
+      const text = await extract(cookie, hidden);
+      check(`API: ${label} gets 404 and no text extracting a hidden file`, text.status === 404 && !text.json?.extraction, text.status);
+      const orgLink = await download(cookie, tenantWide);
+      check(`API: ${label} gets 404 for an organization-wide file`, orgLink.status === 404, orgLink.status);
+      const shared = await download(cookie, sharedDoc);
+      const sharedBytes = shared.json?.signedUrl ? await (await fetch(shared.json.signedUrl)).text() : undefined;
+      check(`API: ${label} gets a working link for a file shared with them`, shared.status === 200 && sharedBytes === sharedDoc.content, shared.status);
+      const sharedText = await extract(cookie, sharedDoc);
+      check(`API: ${label} can extract a file shared with them`, sharedText.status === 200 && sharedText.json?.extraction?.text?.includes(sharedDoc.content), sharedText.status);
+    }
+    const ownerLink = await download(cookies.manager, hidden);
+    const ownerBytes = ownerLink.json?.signedUrl ? await (await fetch(ownerLink.json.signedUrl)).text() : undefined;
+    check("API: the owner gets a working link for their private file", ownerLink.status === 200 && ownerBytes === hidden.content, ownerLink.status);
+    const consultantOwn = await download(cookies.consultant, ownByConsultant);
+    check("API: Consultant gets a link for a document they own", consultantOwn.status === 200, consultantOwn.status);
+    const employeeHidden = await download(cookies.employee, hidden);
+    check("API: Employee gets 404 for a private file they cannot see", employeeHidden.status === 404, employeeHidden.status);
+  } else {
+    notes.push("API checks skipped: set AXXESS_APP_URL to a running local build to include them.");
+  }
 
   // Suspending still removes an outside role's assigned work
   await admin(`/rest/v1/users?id=eq.${guest.id}`, { method: "PATCH", body: { status: "suspended" } });
