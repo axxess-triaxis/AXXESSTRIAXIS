@@ -84,3 +84,6 @@ Thumbs.db
 !.vscode/tasks.json
 .vercel
 .env*
+
+# Lakehouse sandbox artifacts (downloaded and checksum-verified by pnpm run lakehouse:fetch)
+data/lakehouse/vendor/

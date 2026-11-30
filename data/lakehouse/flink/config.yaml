@@ -1,0 +1,23 @@
+# Minimal Flink 2.3 config for the two-container sandbox (jobmanager + one taskmanager).
+jobmanager:
+  rpc:
+    address: flink-jobmanager
+    port: 6123
+  bind-host: 0.0.0.0
+  memory:
+    process:
+      size: 1200m
+taskmanager:
+  bind-host: 0.0.0.0
+  numberOfTaskSlots: 2
+  memory:
+    process:
+      size: 1400m
+parallelism:
+  default: 1
+rest:
+  address: flink-jobmanager
+  bind-address: 0.0.0.0
+  port: 8081
+execution:
+  runtime-mode: batch

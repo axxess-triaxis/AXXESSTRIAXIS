@@ -1,0 +1,21 @@
+id,company,segment,country,city,contact_email,created_on
+1,Sample Realty 01,real_estate,IN,Bengaluru,lead01@example.invalid,2026-11-01
+2,Sample Clinic 02,private_clinic,IN,Bengaluru,lead02@example.invalid,2026-11-02
+3,Sample Realty 03,real_estate,IN,Pune,lead03@example.invalid,2026-11-03
+4,Sample Clinic 04,private_clinic,IN,Bengaluru,lead04@example.invalid,2026-11-04
+5,Sample Realty 05,real_estate,IN,Bengaluru,lead05@example.invalid,2026-11-05
+6,Sample Clinic 06,private_clinic,IN,Pune,lead06@example.invalid,2026-11-06
+7,Sample Realty 07,real_estate,IN,Bengaluru,lead07@example.invalid,2026-11-07
+8,Sample Clinic 08,private_clinic,IN,Bengaluru,lead08@example.invalid,2026-11-08
+9,Sample Realty 09,real_estate,IN,Pune,lead09@example.invalid,2026-11-09
+10,Sample Clinic 10,private_clinic,IN,Bengaluru,lead10@example.invalid,2026-11-10
+11,Sample Realty 11,real_estate,IN,Bengaluru,lead11@example.invalid,2026-11-11
+12,Sample Clinic 12,private_clinic,IN,Pune,lead12@example.invalid,2026-11-12
+13,Sample Realty 13,real_estate,AE,Dubai,lead13@example.invalid,2026-11-13
+14,Sample Clinic 14,private_clinic,AE,Dubai,lead14@example.invalid,2026-11-14
+15,Sample Realty 15,real_estate,AE,Dubai,lead15@example.invalid,2026-11-15
+16,Sample Clinic 16,private_clinic,AE,Dubai,lead16@example.invalid,2026-11-16
+17,Sample Realty 17,real_estate,AE,Dubai,lead17@example.invalid,2026-11-17
+18,Sample Clinic 18,private_clinic,AE,Dubai,lead18@example.invalid,2026-11-18
+19,Sample Realty 19,real_estate,AE,Dubai,lead19@example.invalid,2026-11-19
+20,Sample Clinic 20,private_clinic,AE,Dubai,lead20@example.invalid,2026-11-20

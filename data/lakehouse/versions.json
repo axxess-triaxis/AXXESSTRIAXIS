@@ -1,0 +1,48 @@
+{
+  "$comment": "Pinned lakehouse sandbox artifacts. Iceberg 1.12.0 publishes Spark runtimes only up to 4.1_2.13 on Maven Central, so Spark is 4.1.4 (see README). Checksums are fetched from the publisher at fetch time, never stored here.",
+  "artifacts": [
+    {
+      "id": "spark",
+      "file": "spark-4.1.4-bin-hadoop3.tgz",
+      "url": "https://dlcdn.apache.org/spark/spark-4.1.4/spark-4.1.4-bin-hadoop3.tgz",
+      "checksumUrl": "https://downloads.apache.org/spark/spark-4.1.4/spark-4.1.4-bin-hadoop3.tgz.sha512",
+      "algorithm": "sha512"
+    },
+    {
+      "id": "flink",
+      "file": "flink-2.3.0-bin-scala_2.12.tgz",
+      "url": "https://dlcdn.apache.org/flink/flink-2.3.0/flink-2.3.0-bin-scala_2.12.tgz",
+      "checksumUrl": "https://downloads.apache.org/flink/flink-2.3.0/flink-2.3.0-bin-scala_2.12.tgz.sha512",
+      "algorithm": "sha512",
+      "preferLocalCopy": true
+    },
+    {
+      "id": "iceberg-spark",
+      "file": "iceberg-spark-runtime-4.1_2.13-1.12.0.jar",
+      "url": "https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-4.1_2.13/1.12.0/iceberg-spark-runtime-4.1_2.13-1.12.0.jar",
+      "checksumUrl": "https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-4.1_2.13/1.12.0/iceberg-spark-runtime-4.1_2.13-1.12.0.jar.sha512",
+      "algorithm": "sha512"
+    },
+    {
+      "id": "iceberg-flink",
+      "file": "iceberg-flink-runtime-2.3-1.12.0.jar",
+      "url": "https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-flink-runtime-2.3/1.12.0/iceberg-flink-runtime-2.3-1.12.0.jar",
+      "checksumUrl": "https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-flink-runtime-2.3/1.12.0/iceberg-flink-runtime-2.3-1.12.0.jar.sha512",
+      "algorithm": "sha512"
+    },
+    {
+      "id": "hadoop-client-api",
+      "file": "hadoop-client-api-3.4.3.jar",
+      "url": "https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-api/3.4.3/hadoop-client-api-3.4.3.jar",
+      "checksumUrl": "https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-api/3.4.3/hadoop-client-api-3.4.3.jar.sha1",
+      "algorithm": "sha1"
+    },
+    {
+      "id": "hadoop-client-runtime",
+      "file": "hadoop-client-runtime-3.4.3.jar",
+      "url": "https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-runtime/3.4.3/hadoop-client-runtime-3.4.3.jar",
+      "checksumUrl": "https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-runtime/3.4.3/hadoop-client-runtime-3.4.3.jar.sha1",
+      "algorithm": "sha1"
+    }
+  ]
+}

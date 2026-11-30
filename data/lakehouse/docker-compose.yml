@@ -1,0 +1,57 @@
+# Local lakehouse sandbox: Spark 4.1.4 + Flink 2.3.0 sharing one Iceberg 1.12.0 warehouse.
+# Dev and test only. Run `pnpm run lakehouse:fetch` first; ports bind to 127.0.0.1 only.
+name: axxess-lakehouse
+
+x-flink-build: &flink-build
+  context: .
+  dockerfile: flink/Dockerfile
+  args:
+    FLINK_TGZ: flink-2.3.0-bin-scala_2.12.tgz
+    ICEBERG_FLINK_JAR: iceberg-flink-runtime-2.3-1.12.0.jar
+    HADOOP_API_JAR: hadoop-client-api-3.4.3.jar
+    HADOOP_RUNTIME_JAR: hadoop-client-runtime-3.4.3.jar
+
+x-shared-volumes: &shared-volumes
+  - warehouse:/warehouse
+  - ./sql:/sql:ro
+  - ./seed:/seed:ro
+
+services:
+  spark:
+    build:
+      context: .
+      dockerfile: spark/Dockerfile
+      args:
+        SPARK_TGZ: spark-4.1.4-bin-hadoop3.tgz
+        ICEBERG_SPARK_JAR: iceberg-spark-runtime-4.1_2.13-1.12.0.jar
+    image: axxess-lakehouse/spark:4.1.4-iceberg-1.12.0
+    ports:
+      - "127.0.0.1:4040:4040"
+    volumes: *shared-volumes
+
+  flink-jobmanager:
+    build: *flink-build
+    image: axxess-lakehouse/flink:2.3.0-iceberg-1.12.0
+    hostname: flink-jobmanager
+    command: ["/opt/flink/bin/jobmanager.sh", "start-foreground"]
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes: *shared-volumes
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8081"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  flink-taskmanager:
+    build: *flink-build
+    image: axxess-lakehouse/flink:2.3.0-iceberg-1.12.0
+    hostname: flink-taskmanager
+    command: ["/opt/flink/bin/taskmanager.sh", "start-foreground"]
+    depends_on:
+      flink-jobmanager:
+        condition: service_healthy
+    volumes: *shared-volumes
+
+volumes:
+  warehouse: {}
