@@ -24,6 +24,12 @@ Parameters:
     Type: String
     AllowedPattern: "^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:.+$"
     Description: Secrets Manager ARN of LEAD_SOURCING_WORKER_SECRET (the same value as the AXXESS env var).
+  VercelBypassSecretArn:
+    Type: String
+    Default: ""
+    Description: >-
+      Secrets Manager ARN of the Vercel "Protection Bypass for Automation" value, for a deployment
+      behind Vercel Authentication (staging). Empty = no bypass header (production).
   QevSecretArn:
     Type: String
     Default: ""
@@ -64,6 +70,7 @@ Parameters:
 
 Conditions:
   HasQev: !Not [!Equals [!Ref QevSecretArn, ""]]
+  HasVercelBypass: !Not [!Equals [!Ref VercelBypassSecretArn, ""]]
   AlarmByEmail: !Not [!Equals [!Ref AlarmEmail, ""]]
   HasReservedConcurrency: !Not [!Equals [!Ref ReservedConcurrency, 0]]
 
@@ -96,6 +103,7 @@ Resources:
           AXXESS_BASE_URL: !Ref AxxessBaseUrl
           WORKER_SECRET_ARN: !Ref WorkerSecretArn
           QEV_SECRET_ARN: !If [HasQev, !Ref QevSecretArn, ""]
+          VERCEL_BYPASS_SECRET_ARN: !If [HasVercelBypass, !Ref VercelBypassSecretArn, ""]
           STAGE: !Ref Stage
           DISCOVERY_ENABLED: !Ref DiscoveryEnabled
           DISCOVERY_MODEL_ID: !Ref DiscoveryModelId
@@ -104,10 +112,10 @@ Resources:
             - Sid: ReadWorkerSecrets
               Effect: Allow
               Action: secretsmanager:GetSecretValue
-              Resource: !If
-                - HasQev
-                - [!Ref WorkerSecretArn, !Ref QevSecretArn]
-                - [!Ref WorkerSecretArn]
+              Resource:
+                - !Ref WorkerSecretArn
+                - !If [HasQev, !Ref QevSecretArn, !Ref AWS::NoValue]
+                - !If [HasVercelBypass, !Ref VercelBypassSecretArn, !Ref AWS::NoValue]
             # Converse is authorised by bedrock:InvokeModel. gpt-oss is on demand in Sydney; the au. Haiku
             # profile routes to Sydney and Melbourne and stays allowed for the later switch back.
             - Sid: InvokeDiscoveryModel

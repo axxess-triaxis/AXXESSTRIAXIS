@@ -44,6 +44,7 @@ sam deploy --guided --profile axxess-triaxis --region ap-southeast-2 --stack-nam
 | `axxess-lead-sourcing-prod` | `prod` | `https://landing.triaxisventures.com` | Live app (Vercel project `triaxis-www-frontend-import`). No QEV secret. Schedule DISABLED. |
 
 - Every redeploy must pass the current `ScheduleState`, or it falls back to `DISABLED`.
+- Staging sits behind Vercel Authentication. Pass `VercelBypassSecretArn` set to the `still-staging` secret `AxxessBypassSecret` (the same Vercel bypass value STILL uses), or every call gets 401. Production leaves it empty.
 - The production `LEAD_SOURCING_WORKER_SECRET` lives on `triaxis-www-frontend-import`, not on `axxesstriaxis`. Landing only picks up an env change from a fresh build, such as a merge to `main`. `vercel redeploy` reuses the prebuilt output.
 
 ## Automatic discovery (2026-11-18)

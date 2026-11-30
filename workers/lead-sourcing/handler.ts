@@ -13,6 +13,7 @@ import type { FetchText, RenderHtml } from "../../src/services/leadSourcing/type
 import type { Converse, ConverseResponse, WebSearch } from "../../src/services/leadSourcing/discover.ts";
 import { runDiscovery, type ClaimedDiscovery } from "./discovery.ts";
 import { processRun, settleWithin, type ClaimedRun } from "./process.ts";
+import { workerHeaders, type WorkerAuth } from "./http.ts";
 
 const secrets = new SecretsManagerClient({});
 const cache = new Map<string, string>();
@@ -73,10 +74,10 @@ async function browserRenderer(): Promise<{ render: RenderHtml; close: () => Pro
   };
 }
 
-async function post(base: string, path: string, token: string, body: unknown): Promise<Response> {
+async function post(base: string, path: string, auth: WorkerAuth, body: unknown): Promise<Response> {
   return fetch(`${base}${path}`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: workerHeaders(auth),
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
   });
@@ -106,25 +107,25 @@ function metric(values: Record<string, number>) {
   );
 }
 
-async function discoverOne(base: string, token: string): Promise<{ claimed: boolean; runId?: string; status?: number }> {
-  const tick = await post(base, "/api/lead-sourcing/worker/tick", token, {});
+async function discoverOne(base: string, auth: WorkerAuth): Promise<{ claimed: boolean; runId?: string; status?: number }> {
+  const tick = await post(base, "/api/lead-sourcing/worker/tick", auth, {});
   if (!tick.ok) console.error(`Scheduler tick failed: HTTP ${tick.status}`);
   else console.log(JSON.stringify({ tick: await tick.json() }));
 
-  const claim = await post(base, "/api/lead-sourcing/worker/claim-discovery", token, {});
+  const claim = await post(base, "/api/lead-sourcing/worker/claim-discovery", auth, {});
   if (!claim.ok) throw new Error(`Discovery claim failed: HTTP ${claim.status}`);
   const { run } = (await claim.json()) as { run: ClaimedDiscovery | null };
   if (!run) return { claimed: false };
   try {
     const payload = await runDiscovery(run, { converse, search, fetchText, modelId: process.env.DISCOVERY_MODEL_ID ?? "openai.gpt-oss-20b-1:0" });
-    const done = await post(base, `/api/lead-sourcing/worker/runs/${run.id}/seeds`, token, payload);
+    const done = await post(base, `/api/lead-sourcing/worker/runs/${run.id}/seeds`, auth, payload);
     metric({ DiscoverySearches: payload.searchCount, DiscoveryCompanies: payload.companies.length, DiscoveryFailures: 0 });
     console.log(JSON.stringify({ discoveryRunId: run.id, status: done.status, ...payload.stats, inputTokens: payload.llmInputTokens, outputTokens: payload.llmOutputTokens }));
     return { claimed: true, runId: run.id, status: done.status };
   } catch (error) {
     metric({ DiscoverySearches: 0, DiscoveryCompanies: 0, DiscoveryFailures: 1 });
     const message = error instanceof Error ? error.message : String(error);
-    await post(base, `/api/lead-sourcing/worker/runs/${run.id}/seeds`, token, { failure: message.slice(0, 300) }).catch(() => undefined);
+    await post(base, `/api/lead-sourcing/worker/runs/${run.id}/seeds`, auth, { failure: message.slice(0, 300) }).catch(() => undefined);
     throw error;
   }
 }
@@ -133,13 +134,15 @@ export async function handler(_event: unknown, context: LambdaContext): Promise<
   const base = (process.env.AXXESS_BASE_URL ?? "").replace(/\/$/, "");
   const token = await secret(process.env.WORKER_SECRET_ARN);
   if (!base || !token) throw new Error("AXXESS_BASE_URL and WORKER_SECRET_ARN must be set.");
+  // Staging only: Vercel Authentication blocks the request before the app without this value.
+  const auth: WorkerAuth = { token, bypass: await secret(process.env.VERCEL_BYPASS_SECRET_ARN) };
 
   if (process.env.DISCOVERY_ENABLED === "true") {
-    const discovered = await discoverOne(base, token);
+    const discovered = await discoverOne(base, auth);
     if (discovered.claimed) return discovered;
   }
 
-  const claim = await post(base, "/api/lead-sourcing/worker/claim", token, {});
+  const claim = await post(base, "/api/lead-sourcing/worker/claim", auth, {});
   if (!claim.ok) throw new Error(`Claim failed: HTTP ${claim.status}`);
   const { run } = (await claim.json()) as { run: ClaimedRun | null };
   if (!run) return { claimed: false };
@@ -156,12 +159,12 @@ export async function handler(_event: unknown, context: LambdaContext): Promise<
       now: () => Date.now(),
       deadline,
     });
-    const done = await post(base, `/api/lead-sourcing/worker/runs/${run.id}`, token, result);
+    const done = await post(base, `/api/lead-sourcing/worker/runs/${run.id}`, auth, result);
     console.log(JSON.stringify({ runId: run.id, status: done.status, ...result.stats, creditsSpent: result.creditsSpent }));
     return { claimed: true, runId: run.id, status: done.status };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    await post(base, `/api/lead-sourcing/worker/runs/${run.id}`, token, { failure: message.slice(0, 300) }).catch(() => undefined);
+    await post(base, `/api/lead-sourcing/worker/runs/${run.id}`, auth, { failure: message.slice(0, 300) }).catch(() => undefined);
     throw error;
   } finally {
     await renderer?.close();
