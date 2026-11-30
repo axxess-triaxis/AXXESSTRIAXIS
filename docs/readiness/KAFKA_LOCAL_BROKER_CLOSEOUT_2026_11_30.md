@@ -1,0 +1,91 @@
+# Local Kafka Dev Broker -- Closeout (2026-11-30)
+
+## Summary
+
+The founder asked to "install" `kafka-4.4.0-src.tgz` (Apache Kafka 4.4.0 source release, downloaded to `~/Downloads`) in the repo. Asked on 2026-11-26 what install should mean, the founder chose **a local dev broker**: Kafka is built or installed outside the repo, and the repo gets a script and doc to run a local single-node broker. No Kafka source is committed.
+
+The source build could not run on this machine (see Errors). On 2026-11-26 the founder chose Apache's **prebuilt** `kafka_2.13-4.4.0.tgz` instead, checked against Apache's published SHA-512. The source build remains available as `kafka:install -- --from-source`.
+
+Nothing in the app uses Kafka. This is dev tooling only: no app code, no environment variable, no hosted service.
+
+## Closeout Evidence
+
+Issue ID: none (founder request in session, 2026-11-26)
+Title: Local single-node Kafka 4.4.0 dev broker
+Origin plan: session plan file (plan mode, approved 2026-11-26); scope changed to the prebuilt release by founder choice the same day
+Research artifact: none separate; findings are in Errors below and in `docs/KAFKA_LOCAL.md` Troubleshooting
+Implementation commit(s): on branch `feat/kafka-local-broker` (see PR)
+PR: see the PR opened from `feat/kafka-local-broker`
+Branch: `feat/kafka-local-broker`, rebased on `main` at `f1a86222` on 2026-11-30
+Files changed:
+- `scripts/kafka-local.mjs` (new): `install`, `start`, `stop`, `status`, `cli`
+- `scripts/kafka-local-lib.mjs` (new): pure helpers
+- `scripts/kafka-local-lib.test.mjs` (new): 9 tests
+- `docs/KAFKA_LOCAL.md` (new)
+- `package.json`: `kafka:install`, `kafka:start`, `kafka:stop`, `kafka:status`, `kafka:cli`
+- this closeout
+
+What did not change: no app code, no dependencies, no lockfile, no environment variables, no CI workflow, no hosted infrastructure. Kafka's own files live under `%LOCALAPPDATA%\axxess\kafka\4.4.0`, outside the repo.
+
+Verification commands and results (raw):
+- Source tarball checksum (2026-11-26): local SHA-512 `94E118D8...C6EACAC7` matches `https://downloads.apache.org/kafka/4.4.0/kafka-4.4.0-src.tgz.sha512` -> `MATCH: True`.
+- Prebuilt release checksum (2026-11-26, by `kafka:install`): `SHA-512 verified against https://downloads.apache.org/kafka/4.4.0/kafka_2.13-4.4.0.tgz.sha512` (`F5CEBA8A...A0EB95CB`), 135,295,923 bytes; then `Kafka 4.4.0 installed at ...\dist`, 110 jars in `libs/`.
+- `npx vitest run --config vitest.config.mjs scripts/kafka-local-lib.test.mjs` on the rebased head (2026-11-30): `Test Files 1 passed (1)`, `Tests 9 passed (9)`.
+- `npx eslint --max-warnings=0 scripts/kafka-local.mjs scripts/kafka-local-lib.mjs scripts/kafka-local-lib.test.mjs` (2026-11-30): exit 0.
+- `pnpm run typecheck`: exit 0, and `pnpm --dir apps/mobile run typecheck`: exit 0 (both 2026-11-26, before the rebase on `f1a86222`).
+- Full `pnpm run lint`, `pnpm run test`, `pnpm run build`: **not passed locally.** All three failed on memory (see Errors), not on code. CI on the PR runs the repo bloat guard, typecheck, lint, the full test suite, the release preflight and the build; those results are the gate, recorded on the PR.
+- Broker smoke test on the rebased head `f7495636` (2026-11-30, 13:25 UTC onwards):
+  - `kafka:start` -> `Kafka 4.4.0 running (pid 20204) on localhost:9092`, exit 0; `kafka:status` -> running, port open, exit 0.
+  - `kafka-topics --create --if-not-exists --topic axxess-smoke-1130` -> `Created topic axxess-smoke-1130.`
+  - produced `hello-axxess-1796045264`; `kafka-console-consumer --from-beginning --max-messages 1` returned `hello-axxess-1796045264` -> `ROUNDTRIP MATCH`.
+  - `kafka:stop` -> `Kafka stopped (pid 20204)`, exit 0.
+- Stop/status fix check (2026-11-30): `start` (pid 19692) -> `stop` -> `status` immediately: `process: stopped`, `port 9092: closed`.
+- Earlier smoke test (2026-11-26, before the rebase): topic `axxess-smoke`, sent and received `hello-axxess-1795691135`.
+
+Deploy evidence: not applicable. No deploy-facing code changed. A merge to `main` triggers the usual landing, investor and lite deploys; the post-merge live check is recorded on the PR.
+
+Acceptance criteria (as stated before the work began, 2026-11-26), with outcome:
+1. Tarball SHA-512 matches Apache's published checksum before unpacking -- met, for both the source and the prebuilt tarball.
+2. `kafka:install` installs into `%LOCALAPPDATA%\axxess\kafka\4.4.0`, nothing in the repo -- met, with the prebuilt release (founder's choice) instead of the source build.
+3. `kafka:start` / `kafka:status` / `kafka:stop` run a KRaft single node on `localhost:9092` -- met.
+4. Smoke test: create topic, produce, consume -- met (round trip matched, twice).
+5. Standard suite passes with exact counts -- **not met locally** (memory); typecheck and mobile typecheck passed before the rebase; the rest is delegated to PR CI.
+
+Regression test: not a bug fix. New pure helpers have 9 unit tests, including the Windows-specific flags (`-Xms64m`, `-XX:ErrorFile`, `-Djdk.net.unixdomain.tmpdir`).
+
+Errors hit this session (each fixed and re-run, or recorded):
+- Error: Gradle wrapper `Downloading ... gradle-9.6.1-bin.zip failed: timeout (10000ms)` (Java, on the redirect to GitHub).
+  Resolution: fixed. Downloaded with curl, SHA-256 matched the pinned `9c0f7fae...9e14`, placed in the wrapper cache; the next run got past the download.
+- Error: `java.io.IOException: Unable to establish loopback connection` / `SocketException: Invalid argument: connect` in `UnixDomainSockets` (Gradle, then the broker).
+  Resolution: fixed. Java's NIO selector on Windows needs a short Unix-socket folder; `-Djdk.net.unixdomain.tmpdir=C:/kafka-tmp` worked, a folder under `%LOCALAPPDATA%` (long, with spaces) did not. The script passes it to every Java process; the broker started.
+- Error: `Unable to allocate ... for the requested 4194304KB heap` (Kafka's `gradle.properties` sets `-Xmx4g`), then Gradle `help` not finishing in 280 s at 1.5 GB.
+  Resolution: not fixed, worked around. About 438 MB of RAM was free. The founder chose the prebuilt release; `--from-source` documents the 4 GB requirement.
+- Error: `tar (child): Cannot connect to C: resolve failed` (GNU tar under Git Bash).
+  Resolution: fixed. The script uses `%SystemRoot%\System32\tar.exe`; install re-run succeeded.
+- Error: broker `The paging file is too small for this operation to complete` (errno 1455) with `-Xms512m`.
+  Resolution: fixed. Initial heap is now `-Xms64m`; the broker started. The JVM crash report it wrote landed in the worktree (git-ignored); it was moved to Kafka's `run/logs`, and `-XX:ErrorFile` now sends crash reports there.
+- Error: `kafka:start` reported failure while the broker came up later (port opened after the 60 s wait).
+  Resolution: fixed. Wait raised to 180 s; on 2026-11-30 `start` returned exit 0.
+- Error: `kafka:status` right after `kafka:stop` showed port 9092 still open.
+  Resolution: fixed. `stop` waits up to 15 s for the port to close; the re-run showed `port 9092: closed`.
+- Error: local `pnpm install` failed once (`ERR_PNPM_UNKNOWN ... copyfile`), then passed on retry (16 min). Local lint failed with ESLint native crash `0xC0000409`, then a transient `ERR_MODULE_NOT_FOUND` (the file existed with the same hash; the same import then succeeded), then a file-system `UNKNOWN: unknown error, open`. Local `pnpm run test` died with `Fatal process out of memory`. Local build was cut off by the session ending.
+  Resolution: recorded, not fixed locally. Cause: the machine was out of memory (29 MB free RAM, 761 MB free commit on 2026-11-30 after a reboot). Owner: Claude Code session on this PR. The full gates run in PR CI instead; this closeout is updated with that result.
+
+Decision outcomes:
+- Decision: "install" means a local dev broker outside the repo, not vendored source or an app client (founder, 2026-11-26).
+  Outcome: shipped as `kafka:*` scripts; broker round trip verified.
+- Decision: prebuilt Apache release instead of the source build (founder, 2026-11-26), because the source build needs about 4 GB of free memory.
+  Outcome: install verified by SHA-512 and broker smoke test passed.
+- Decision: run the full lint/test/build gates in PR CI rather than locally (Claude, 2026-11-30), because local runs failed on memory three times.
+  Outcome: Pending, review by 2026-12-07 (recorded on the PR when CI completes).
+
+Final status: Code complete
+Remaining risk:
+- Nothing in the app uses Kafka. Any future producer or consumer needs its own design, tests and hosting decision.
+- Windows-specific fixes are verified on one machine only; macOS and Linux paths (`bin/*.sh` main classes, `SIGTERM` stop) are covered by unit tests, not a live run.
+- `C:\kafka-tmp` is created at the drive root on Windows (override with `KAFKA_LOCAL_SOCKET_TMP`).
+- `--from-source` was not completed end to end on this machine (memory).
+Follow-up issue IDs: none
+Supersedes: none
+Superseded by: none
+Reopened by: none

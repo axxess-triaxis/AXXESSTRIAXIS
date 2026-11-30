@@ -249,6 +249,10 @@ async function stop() {
   for (let i = 0; i < 30 && alive(pid); i += 1) await new Promise((r) => setTimeout(r, 1000));
   if (alive(pid)) fail(`pid ${pid} did not stop`);
   rmSync(paths.pidFile, { force: true });
+  // Windows can keep the listener open for a moment after the process exits; wait so a status
+  // right after stop is accurate (seen 2026-11-30: process stopped, port 9092 still open).
+  for (let i = 0; i < 15 && (await portOpen(BROKER_PORT)); i += 1) await new Promise((r) => setTimeout(r, 1000));
+  if (await portOpen(BROKER_PORT)) console.warn(`kafka-local: pid ${pid} stopped but port ${BROKER_PORT} is still open`);
   console.log(`Kafka stopped (pid ${pid})`);
 }
 
