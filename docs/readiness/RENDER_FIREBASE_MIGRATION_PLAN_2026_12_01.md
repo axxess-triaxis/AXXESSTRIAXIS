@@ -193,7 +193,7 @@ Read 2026-12-01 from render.com and firebase.google.com; re-check at sign-up.
 **Render (Hobby/free)**
 - Free web service: 512 MB RAM, spins down after 15 minutes idle, about one minute to wake.
 - **750 free instance hours per workspace per month, shared by all free services.** When used up, every free service is suspended until the next month.
-- Consequence: Outreach Tick hits landing every 15 minutes, so landing never sleeps and uses about 720 to 744 hours a month on its own. **Three free services cannot all fit.** Investor and lite would push the workspace over the cap mid-month and take landing down with them.
+- Consequence: Outreach Tick is scheduled every 15 minutes, so landing is **mostly** awake and can use up to about 720 to 744 hours a month on its own. That is an upper bound, not a guarantee of being awake: GitHub schedules can run late or skip runs (`.github/workflows/outreach-tick.yml` says so), so landing may sometimes sleep after 15 idle minutes and the next request then waits for a cold start. Budget hours for the upper bound, and do not rely on the tick as a keep-alive. **Three free services cannot all fit.** Investor and lite would push the workspace over the cap mid-month and take landing down with them.
 - Cron jobs, background workers and persistent disks are paid. Paid web services start at USD 7/month each.
 - Free Postgres: 1 GB, **expires 30 days after creation** (14-day grace, then deleted). Not usable as the production database.
 - 512 MB may be tight for OCR (`tesseract.js`, `@napi-rs/canvas`) and in-process image optimisation. Unmeasured; check memory on the first deploy.
