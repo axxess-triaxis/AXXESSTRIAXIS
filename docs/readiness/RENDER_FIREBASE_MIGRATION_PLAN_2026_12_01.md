@@ -75,7 +75,7 @@ Counts are from `supabase/migrations/*.sql` (62 files) at `f1a86222`.
 
 A full Firestore rewrite touches 129 tables, 261 policies and every repository. That is weeks of work and the highest-risk change this program could make to tenant isolation. Three paths, cheapest risk first:
 
-- **Path A (recommended): Firebase Auth + Storage, keep Postgres.** Move auth to Firebase Authentication and files to Cloud Storage for Firebase. Keep the schema as is on a managed Postgres that is **not** Supabase, served by self-hosted **PostgREST** on Render so the repository layer barely changes. PostgREST verifies Firebase ID tokens via Google's JWKS and accepts only this project's tokens: `jwt-aud` set to the Firebase project ID (Firebase puts the project ID in `aud`; the interim Supabase setting `authenticated` is replaced at step 7), and the issuer `https://securetoken.google.com/<project-id>` checked where the PostgREST version supports it, otherwise by the `auth.uid()` shim rejecting any other `iss`. A staging test confirms a token from a different Firebase project is refused; a small `auth.uid()` shim reads the `sub` claim and maps it to the existing `uuid` user id through a lookup table. Firebase ID tokens carry no `role` claim, so PostgREST would fall back to the anonymous role and the grants and policies written for `authenticated` (for example `supabase/migrations/20261106130000_api_role_checks.sql`) would not apply. Each user therefore gets the custom claim `role: "authenticated"` set with the Admin SDK at import and at sign-up (custom claims appear only in ID tokens issued after they are set, so the sign-up flow waits for the server to set the claim and then calls `getIdToken(true)` to force a fresh token before its first data request), PostgREST reads it with `jwt-role-claim-key = ".role"`, and a staging check confirms a signed-in request runs as `authenticated`, including the very first request after a brand-new sign-up. RLS, triggers, RPCs and `pgvector` keep working. Postgres host options: Render Postgres (free instance **expires after 30 days**, then paid from about USD 6/month) or Cloud SQL via Firebase SQL Connect (billed after its trial).
+- **Path A (recommended): Firebase Auth + Storage, keep Postgres.** Move auth to Firebase Authentication and files to Cloud Storage for Firebase. Keep the schema as is on a managed Postgres that is **not** Supabase, served by self-hosted **PostgREST** on Render so the repository layer barely changes. PostgREST verifies Firebase ID tokens via Google's JWKS and accepts only this project's tokens: `jwt-aud` set to the Firebase project ID (Firebase puts the project ID in `aud`; the interim Supabase setting `authenticated` is replaced at step 7), and the issuer `https://securetoken.google.com/<project-id>` checked where the PostgREST version supports it, otherwise by the `auth.uid()` shim rejecting any other `iss`. A staging test confirms a token from a different Firebase project is refused; a small `auth.uid()` shim reads the `sub` claim and maps it to the existing `uuid` user id through a lookup table. The app needs the same mapping: today `src/auth/*` puts the auth user's id into the user context, and `src/auth/provisioning.ts` writes it to `public.users.id` (a `uuid`). Step 7's auth adapter therefore resolves the Firebase UID to the existing `uuid` through that lookup (a new user gets a generated `uuid` at first provisioning) and passes only the `uuid` on, never the Firebase UID. Staging check: onboarding and a user-attributed write succeed for both an imported and a new user. Firebase ID tokens carry no `role` claim, so PostgREST would fall back to the anonymous role and the grants and policies written for `authenticated` (for example `supabase/migrations/20261106130000_api_role_checks.sql`) would not apply. Each user therefore gets the custom claim `role: "authenticated"` set with the Admin SDK at import and at sign-up (custom claims appear only in ID tokens issued after they are set, so the sign-up flow waits for the server to set the claim and then calls `getIdToken(true)` to force a fresh token before its first data request), PostgREST reads it with `jwt-role-claim-key = ".role"`, and a staging check confirms a signed-in request runs as `authenticated`, including the very first request after a brand-new sign-up. RLS, triggers, RPCs and `pgvector` keep working. Postgres host options: Render Postgres (free instance **expires after 30 days**, then paid from about USD 6/month) or Cloud SQL via Firebase SQL Connect (billed after its trial).
 - **Path B: Firebase SQL Connect for data.** Postgres stays, but PostgREST calls become SQL Connect GraphQL operations: rewrite of the repository layer, RLS replaced by `@auth` directives. Needs Blaze.
 - **Path C: Firestore for data.** Full redesign; full-text search needs a third service; all RLS tests rewritten. Only if the founder wants zero Postgres.
 
@@ -125,15 +125,15 @@ Each step is its own PR with its own live check. Steps 1 to 3 do not depend on t
        - confirm one test insert works, then delete it;
        - lift maintenance;
        - re-enable the cron workflow and lead-sourcing schedule;
-       - re-enable the tick and sending only if D7 still stands.
+       - only if D7 still stands: set `OUTREACH_SENDING_ENABLED=true` and re-enable Outreach Tick; otherwise both stay off.
 
        Supabase's data API stays frozen and sign-ups stay off until step 7. If any check fails, go to item 6 without opening.
 6. **Data rollback.**
    - **Before item 5.10:** nothing has been written to the target, because it is frozen.
-     1. Point the data URL back at Supabase.
-     2. Re-apply only Supabase's saved grants (`pg_restore -L acl.list -d <Supabase prod connection> pre_freeze.dump`; rehearsed on staging so it is known to apply cleanly).
-     3. Turn Supabase sign-ups back on.
-     4. Confirm a test insert succeeds, then lift maintenance and re-enable the schedules.
+     1. Re-apply only Supabase's saved grants (`pg_restore -L acl.list -d <Supabase prod connection> pre_freeze.dump`; rehearsed on staging so it is known to apply cleanly).
+     2. Confirm a test insert into Supabase succeeds, connecting straight to Supabase rather than through the app, then delete it.
+     3. Only then point the data URL back at Supabase.
+     4. Turn Supabase sign-ups back on, lift maintenance and re-enable the schedules (the tick and `OUTREACH_SENDING_ENABLED=true` only if D7 stands).
    - **After item 5.10, the new database is the rollback target.**
      - An app rollback on Render must keep the new data URL. Render restores a deploy's environment variables along with the deploy, so re-check the data URL after any rollback.
      - Returning to Supabase after that needs its own freeze and a reverse data copy, decided by the founder.
@@ -143,13 +143,29 @@ Each step is its own PR with its own live check. Steps 1 to 3 do not depend on t
 
 Step 2 then runs as **step 2-N**: the same Render service, minus the D2 dependency, with `OUTREACH_SENDING_ENABLED=false` and the Supabase settings left at their current values. Public pages render; sign-in and every data-backed page fail until steps 6 and 7. Step 3 (DNS) still applies, but Outreach Tick stays disabled whatever D7 says, because the tick returns 5xx until the data moves, because `outboundRepository` reads and writes Postgres. Step 2-N's own live check: `curl -sI` on the onrender host returns 200 for `/` (the root redirect to `/dashboard` applies only to the custom hosts listed in `src/proxy.ts`, so it is checked at step 3), a public page such as `/pricing-plans` returns 200, and `POST /api/outreach/tick` with the secret returns 200 `{"skipped":"sending_disabled"}` (the sending check runs before any database call; if it returns 5xx instead, record it, since the tick stays disabled either way). Step 6 needs a copy of production data, and **this repo holds none** (`supabase/seeds` are fixtures). Possible sources, all on the founder's side of the Supabase dashboard: un-pausing or restoring the prod project long enough to dump it, or a backup download for the paused project, if Supabase offers one on the Free plan (not verified). If the founder names a source, step 6 uses it in place of the live dump and moves ahead of step 4. A backup has a recovery point: record its timestamp in the step 6 closeout, list which tables could have changed after it (outreach, leads, replies, audit logs), and get the founder's explicit yes to losing anything written after that point **before** the production restore. Without that yes, production cutover does not happen.
 
-**Backup restore procedure.** The Supabase-side parts of item 5 (5.4 sign-ups off, 5.5 data API freeze and its sign-in check) cannot run against an unreachable project, so this case replaces them:
+**Backup restore procedure.** This path has its own order. Items 5.4 and 5.5 and the item 6 rollback act on live Supabase, so they do not apply here, and steps 6, 7 and 8 ship as one cutover.
 
-1. **Fence the old source.** The founder confirms in the Supabase dashboard that the prod project is paused or otherwise not serving. A request to its `/rest/v1` and `/auth/v1/health` must fail; record both results. If either answers, Supabase is reachable after all: stop and use the normal item 5 sequence instead.
-2. **Restore from the backup into the migrated target.** Follow item 5.6 with the backup as the source: data only for `public`, plus the `auth.users` and `storage` metadata rows. Compare per-table row counts with counts taken from the backup itself, not from live Supabase.
-3. **Auth moves in the same cutover.** With Supabase Auth gone there is nothing to sign in against, so steps 6 and 7 ship together (section 4.1 item 3). Users are imported into Firebase from the backup's `auth.users`, with sign-ups off until the import is checked.
-4. **Checks before opening:** a Firebase sign-in by an imported user, a tenant read, the isolation check, and a rejected cross-tenant write. Then items 5.7 to 5.10 as written, with the target freeze lifted only after these pass.
-5. **Blocked until done.** Production cutover stays blocked until step 1 (fence) and step 4 (checks) both pass. **If no source exists, step 6 is blocked, the tick stays down, and starting with an empty database is a separate founder decision**, not something this plan assumes.
+1. **Prerequisites.**
+   - The founder's yes to the recovery-point loss (above).
+   - A source for the file bytes as well as the database. The backup holds only `storage.objects` metadata; the documents and avatars themselves live in Supabase Storage (`src/services/storage/chunkedUploadStorage.ts`, `profileMediaStorage.ts`). The source is either a short resume of the project to export the buckets, or an object export from Supabase. Without one, the founder must explicitly decide to abandon those files, and the restore then drops the matching `storage.objects` rows and document references, listed in the closeout.
+2. **Fence the old source.** The founder confirms in the Supabase dashboard that the prod project is paused or otherwise not serving. A request to its `/rest/v1` and `/auth/v1/health` must fail; record both results. If either answers, Supabase is reachable after all: stop and use the normal item 5 sequence instead.
+3. **Maintenance and writers off:** items 5.1 to 5.3. Deploy the step 7 Firebase auth code with maintenance on and Firebase sign-ups disabled.
+4. **Restore into the migrated target.**
+   - Follow item 5.6 with the backup as the source.
+   - Compare per-table row counts with counts taken from the backup itself.
+   - Import users into Firebase from the backup's `auth.users`.
+   - Copy the file bytes into Cloud Storage for Firebase, unless they were abandoned under item 1.
+5. **Freeze the target and switch:** items 5.7 and 5.8.
+6. **Checks:**
+   - a Firebase sign-in by an imported user;
+   - onboarding and a user-attributed write by an imported and a new user (the target is still frozen, so run these on staging in the rehearsal);
+   - a tenant read and the isolation check;
+   - a rejected cross-tenant write;
+   - a document download, if the files were kept.
+7. **Open:** item 5.10. Firebase sign-ups go on after the checks.
+8. **If a check fails there is no old system to return to.** Keep maintenance on and the target frozen. Fix forward, or drop and re-restore the target from the same backup, and repeat items 4 to 6. Production stays closed until step 2 (fence) and step 6 (checks) both pass.
+
+**If no source exists, step 6 is blocked, the tick stays down, and starting with an empty database is a separate founder decision**, not something this plan assumes.
 
 ## 5. DNS cutover and rollback
 
