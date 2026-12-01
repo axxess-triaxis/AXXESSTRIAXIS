@@ -129,7 +129,12 @@ Each step is its own PR with its own live check. Steps 1 to 3 do not depend on t
 
        Supabase's data API stays frozen and sign-ups stay off until step 7. If any check fails, go to item 6 without opening.
 6. **Data rollback.**
-   - **Before item 5.10:** nothing has been written to the target, because it is frozen.
+   - **The rollback boundary is the start of item 5.10's grant restore.** Before it, nothing has been written to the target, because it is frozen, and the four steps below apply as written.
+   - **If anything fails after the target grants are restored** (for example the 5.10 test insert), browser writes may already have reached the target through `/rest/v1`:
+     1. Re-freeze the target at once with the 5.7 revokes.
+     2. Compare its per-table row counts and newest `updated_at`/`created_at` against the counts recorded at 5.6.
+     3. If nothing changed, roll back as below. If rows changed, copy them to Supabase (reverse data copy of the changed rows) before rolling back, and record them in the closeout; the founder decides if they cannot be reconciled.
+   - **Before the boundary:**
      1. Re-apply only Supabase's saved grants (`pg_restore -L acl.list -d <Supabase prod connection> pre_freeze.dump`; rehearsed on staging so it is known to apply cleanly).
      2. Confirm a test insert into Supabase succeeds, connecting straight to Supabase rather than through the app, then delete it.
      3. Only then point the data URL back at Supabase.
