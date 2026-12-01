@@ -1,0 +1,166 @@
+# Render + Firebase Migration Plan (2026-12-01)
+
+Status: **Plan only.** Nothing in this document has been built, deployed, created or bought. No Render or Firebase account, project, service, secret or DNS record was created in writing it.
+
+## Why this exists (evidence chain)
+
+| Step | Evidence |
+| --- | --- |
+| External signal | Since 2026-11-30 all three sites (landing, investor, lite at `*.triaxisventures.com`) return Vercel `402 DEPLOYMENT_DISABLED` ("Payment required"). Recorded in the session memory of 2026-11-30; not re-checked live in this pass. |
+| Knock-on | `.github/workflows/outreach-tick.yml` POSTs to `https://landing.triaxisventures.com/api/outreach/tick` every 15 minutes. It was disabled on 2026-12-01 because the target returns 402. |
+| Product decision | Founder, 2026-12-01: "Any next deployment goes to Render+Firebase. Vercel+Supabase is exhausted." *Founder-stated, source artifact needed* (the ruling is in a session transcript, not in a repo file). |
+| Shipped artifact | None yet. This plan is the first step. |
+| Verification | Inventory below was produced from repo state at `origin/main` `f1a86222` with `grep`/`ls`; counts are exact for that commit. Pricing facts were read from render.com and firebase.google.com on 2026-12-01 and must be re-checked at sign-up. |
+
+## Acceptance criteria for the migration (what "done" will mean)
+
+1. `https://landing.triaxisventures.com/` returns 200 from Render, and `POST /api/outreach/tick` with the tick secret returns 2xx; Outreach Tick re-enabled and its next scheduled run green.
+2. investor and lite return 200 from Render with the same host behaviour as before (`src/proxy.ts` redirects and the Lite allowlist).
+3. Sign-in, a tenant-scoped read and a tenant-scoped write work on landing against the new data layer, and the two-tenant isolation check (`pnpm run supabase:verify:two-tenant-isolation` or its replacement) passes.
+4. Each step has a closeout with a live check (URL, status, timestamp, deployed SHA).
+
+---
+
+## 1. How the app is deployed today
+
+- **One Next.js app, three Vercel projects.** The root app (`package.json` `build: next build`, `next.config.mjs`) is built three times from the same repo. The projects differ only in environment variables (for example `NEXT_PUBLIC_AXXESS_DEMO_MODE=true` on investor) and in hostname, which `src/proxy.ts` uses to decide routing.
+  - landing: `triaxis-www-frontend-import` (`prj_TKNs...`)
+  - investor: `triaxis-product-investor-demo` (`prj_DmQE...`)
+  - lite: `triaxis-product-lite-web` (`prj_NQOB...`). `apps/lite-web/package.json` is only a wrapper that runs the root build.
+  - Source: header of `.github/workflows/deploy-production.yml`.
+- **Data and auth:** Supabase, reached with **plain `fetch` to PostgREST, GoTrue and Storage**. There is no `@supabase/supabase-js` dependency. Staging is in Tokyo, prod in Sydney.
+- **DNS:** `triaxisventures.com` uses **Wix nameservers** (`ns0/ns1.wixdns.net`). Subdomains are `A` records to Vercel's `76.76.21.21`. Source: `docs/readiness/HOSTING_DEPLOYMENT_ARCHITECTURE_2026_07_24.md`, "DNS Delegation Status".
+
+## 2. Every Vercel-specific dependency
+
+| # | Dependency | Where | Render equivalent / action |
+| --- | --- | --- | --- |
+| V1 | Project config: framework, build/install commands, region `syd1` | `vercel.json` | Render Web Service: build `pnpm install --frozen-lockfile && pnpm run build`, start `pnpm start` (the existing `start: next start` script; Render sets `PORT`, which `next start` reads). Region: Render has **Singapore**, no Sydney. Pick Singapore. Keep `vercel.json` until Vercel is gone, then delete it. |
+| V2 | Three Vercel crons: `/api/cron/pilot-command-center-snapshot` (02:00 UTC), `/api/cron/social-connector-sync` (08:00), `/api/cron/brand24-alert-sync` (08:00) | `vercel.json` `crons`; handlers in `src/app/api/cron/*/route.ts` check `Authorization: Bearer $CRON_SECRET` | Render cron jobs are **not free**. Use GitHub Actions schedules, the same pattern as `outreach-tick.yml`: one workflow that curls each path with `CRON_SECRET`. No handler change needed. |
+| V3 | Deploy pipeline: `vercel pull/build/deploy --prebuilt` for three projects | `.github/workflows/deploy-production.yml`; secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_*` | Render auto-deploy from `main` per service, or a Render deploy hook called from a new workflow after CI. Disable the Vercel workflow in the same PR that turns Render on. |
+| V4 | Manual CLI deploy script | `scripts/deploy-vercel.mjs`, `docs/VERCEL_DEPLOYMENT.md` | Retire, or replace with a Render deploy-hook script. |
+| V5 | Investor EOD sync calls the Vercel API | `scripts/investor-eod-sync.mjs`, `.github/workflows/eod-investor-sync.yml` (`VERCEL_TOKEN`, `VERCEL_ORG_ID`) | Re-point at the Render API (list deploys of the investor service) or retire. |
+| V6 | `@vercel/analytics` and `@vercel/speed-insights` | `package.json`; `<Analytics/>`, `<SpeedInsights/>` in `src/app/layout.tsx` | Off Vercel they post to `/_vercel/*` and get 404. Remove both, or render them only when `process.env.VERCEL` is set. PostHog/Mixpanel already cover analytics. |
+| V7 | `NEXT_PUBLIC_VERCEL_ENV`, `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` | `src/lib/observability/faro.ts`, `src/services/analytics/config.ts`, `scripts/faro-sourcemaps.mjs` | Render exposes `RENDER_GIT_COMMIT` and `IS_PULL_REQUEST`. Add a small `deployEnv()` helper that reads either, and map `NEXT_PUBLIC_*` at build time. Without this Faro and analytics report environment `production`/`development` from `NODE_ENV` and no release SHA. |
+| V8 | `env.VERCEL` guard in LangSmith tracing | `src/services/ai/tracing/langsmithTracer.ts:39` | Still safe on Render: the `NODE_ENV === "production"` check one line above keeps tracing off. Add `env.RENDER` to the guard for clarity. |
+| V9 | Function limits `export const maxDuration` (30/60 s) | `src/app/api/ai/agentic-chat/route.ts`, `src/app/api/documents/extract/route.ts`, `src/app/api/documents/upload/complete/route.ts` | Ignored by `next start`; a Render web service has no per-request limit (proxy timeout is long). No change, but long requests now hold the single 512 MB instance. |
+| V10 | File tracing for native modules (`outputFileTracingIncludes`, `serverExternalPackages` for `@napi-rs/canvas`, `pdfjs-dist`, `tesseract.js`) | `next.config.mjs` | Written for Vercel's traced function bundles. On Render the full `node_modules` is on disk, so these are harmless. Verify `/api/documents/extract` OCR once on Render (glibc Linux x64, same as Vercel). |
+| V11 | Middleware on the Edge runtime | `src/proxy.ts` (comments say "Edge Runtime proxy") | `next start` runs it in Node. Host logic is unchanged, but its default host lists use the custom domains, so the `*.onrender.com` hosts must be added via `AXXESS_LITE_HOSTS` (lite) or tested on the custom domain. |
+| V12 | Image optimisation | `next/image` in 2 files under `src`; no `images` block in `next.config.mjs` | Self-hosted Next uses `sharp` in-process. Works; costs CPU/RAM on the free instance. |
+| V13 | Rewrites `/ingest/*` to PostHog, security headers | `next.config.mjs` `rewrites()`/`headers()` | Work the same under `next start`. CSP `connect-src` lists `https://*.supabase.co`; add Firebase hosts (`*.googleapis.com`, `securetoken.googleapis.com`, `identitytoolkit.googleapis.com`, `firebasestorage.googleapis.com`) when auth moves. |
+| V14 | Environment variables | 83 distinct `process.env.*` names in `src`; three Vercel projects each hold their own set | Render **Environment Groups**: one shared group plus one per site. `NEXT_PUBLIC_*` are inlined at build, so each service must build with its own values (three builds per merge, as today). The values have to be copied from Vercel; with the account blocked, the founder must export them (`vercel env pull` per project) or re-enter them. |
+| V15 | Domains and TLS | Vercel project domains; Wix `A 76.76.21.21` records | See section 5. |
+| V16 | Callers that hard-code the landing URL | `outreach-tick.yml` (`TICK_URL`), `workers/lead-sourcing` (`AXXESS_BASE_URL` parameter in `template.yaml`), `NEXT_PUBLIC_APP_URL`, Resend webhook (`/api/outreach/resend-webhook`), Meta/WhatsApp webhooks | Unchanged if the custom domain moves to Render. Only change them if we run on `*.onrender.com` before DNS moves. |
+
+## 3. Every Supabase usage and its Firebase equivalent
+
+Counts are from `supabase/migrations/*.sql` (62 files) at `f1a86222`.
+
+| # | Supabase feature | Size in this repo | Firebase equivalent | Gap |
+| --- | --- | --- | --- | --- |
+| S1 | Postgres tables | **129** tables, multi-tenant (`tenant_id`, `organization_id`) | Firestore (NoSQL documents) **or** Firebase SQL Connect (formerly Data Connect: Postgres on Cloud SQL, GraphQL API) | Firestore means redesigning every table and every join; the repositories (`src/repositories/*`, `supabaseEnterpriseRepositories.ts` alone is 1,840 lines) are written against PostgREST query strings. SQL Connect keeps Postgres but replaces PostgREST with generated GraphQL operations, and Cloud SQL is billed. |
+| S2 | Row Level Security | **261** `create policy` statements; `auth.uid()` used 163 times | Firestore Security Rules (client access) / server-side checks | No 1:1. Tenant isolation is today enforced by the database for every user-JWT request. In Firestore it moves to Security Rules plus code; SQL Connect has `@auth` directives but no RLS. This is the largest security risk of the move. |
+| S3 | SQL functions and triggers | **29** functions (`has_tenant_role`, `can_access_document`, `record_audit_event`, `match_rag_document_chunks`, ...), **64** triggers (audit log, `set_updated_at`, super-admin guards, `sync_user_access`) | Cloud Functions triggers (Blaze only) or app code | Audit-log and guard triggers must be re-implemented in app code or Functions; Cloud Functions need Blaze. |
+| S4 | RPCs called by the app | `rpc/search_rag_chunks_fulltext` (16 call sites), `rpc/match_rag_document_chunks` (10), `rpc/search_documents_fulltext` (2), `rpc/search_knowledge_articles_fulltext` (1), `rpc/record_audit_event` (1) | Firestore has no full-text search; vector search exists (`findNearest`) | Full-text search needs an external index (Algolia/Typesense, extra account) or a Postgres that stays. |
+| S5 | Extensions | `pgvector` (384-dim gte-small embeddings, `20261005120000_rag_chunk_embeddings_gte_small.sql`), `pgcrypto` | Firestore vector search; SQL Connect supports `pgvector` | Fine on SQL Connect; re-embedding needed for Firestore. |
+| S6 | Edge Function | `supabase/functions/embed` (gte-small via `Supabase.ai.Session`, free, no key) | Cloud Functions (Blaze) + a model, or Vertex AI embeddings (billed) | No free built-in model on Firebase. Options: run gte-small inside the Render Node process (`@huggingface/transformers`, about 70 MB more RAM) or call Vertex. |
+| S7 | Auth (GoTrue) | Calls to `/auth/v1/token?grant_type=password`, `/token` (refresh), `/otp`, `/verify`, `/user` (11 sites), `/authorize?provider=google`, `/factors` (MFA), `/logout`. Code: `src/auth/*`, `src/app/api/auth/*`. Session cookie `axxess-access-token` (`src/proxy.ts`). Mobile: `EXPO_PUBLIC_SUPABASE_URL/ANON_KEY` in `apps/mobile`. | Firebase Authentication (email/password, email link, Google, phone, TOTP MFA on Identity Platform) | Users must be exported and re-imported (Firebase supports bcrypt hash import; Supabase hashes are bcrypt). **Firebase UIDs are strings; the schema uses `uuid` user ids** in `auth.users` references. Microsoft sign-in (`NEXT_PUBLIC_AUTH_MICROSOFT_ENABLED`) and TOTP MFA need Identity Platform. Spark caps at 3,000 daily active users. |
+| S8 | Storage | Buckets `axxess-documents`, `axxess-avatars` (with storage RLS policies); code: `src/services/storage/chunkedUploadStorage.ts`, `profileMediaStorage.ts`, `src/app/api/documents/storage-url/route.ts` | Cloud Storage for Firebase | **Requires Blaze** (since 2026-02-03 even the default bucket). Signed URLs and per-tenant path rules must be rewritten as Storage Security Rules. |
+| S9 | Server credentials | `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY` (`src/repositories/supabaseAdmin.ts`), `NEXT_PUBLIC_SUPABASE_URL/ANON_KEY`, `SUPABASE_DB_URL`, `SUPABASE_JWT_SECRET` | Firebase Admin SDK service-account JSON | New secret; store in Render env (or AWS Secrets Manager per the repo's secret rules). |
+| S10 | Migrations and tests | `supabase/migrations`, `supabase/tests` (RLS tests), `scripts/verify-supabase-migrations.mjs`, `.github/workflows/supabase-cli.yml`, `supabase-rls.yml`, `security-isolation-tests.yml` | Firestore has no migrations; SQL Connect uses its own schema files | All Supabase CI gates must be replaced, not just deleted, or tenant isolation loses its test. |
+| S11 | Realtime | Not used by the app (only test files mention it) | n/a | none |
+
+### Recommended data path (needs the founder's call, decision D1)
+
+A full Firestore rewrite touches 129 tables, 261 policies and every repository. That is weeks of work and the highest-risk change this program could make to tenant isolation. Three paths, cheapest risk first:
+
+- **Path A (recommended): Firebase Auth + Storage, keep Postgres.** Move auth to Firebase Authentication and files to Cloud Storage for Firebase. Keep the schema as is on a managed Postgres that is **not** Supabase, served by self-hosted **PostgREST** on Render so the repository layer barely changes. PostgREST verifies Firebase ID tokens via Google's JWKS; a small `auth.uid()` shim reads the `sub` claim and maps it to the existing `uuid` user id through a lookup table. RLS, triggers, RPCs and `pgvector` keep working. Postgres host options: Render Postgres (free instance **expires after 30 days**, then paid from about USD 6/month) or Cloud SQL via Firebase SQL Connect (billed after its trial).
+- **Path B: Firebase SQL Connect for data.** Postgres stays, but PostgREST calls become SQL Connect GraphQL operations: rewrite of the repository layer, RLS replaced by `@auth` directives. Needs Blaze.
+- **Path C: Firestore for data.** Full redesign; full-text search needs a third service; all RLS tests rewritten. Only if the founder wants zero Postgres.
+
+## 4. Order of moves (landing and `/api/outreach/tick` first)
+
+Each step is its own PR with its own live check. Steps 1 to 3 do not depend on the data decision.
+
+| Step | Move | Depends on | Live check |
+| --- | --- | --- | --- |
+| 0 | Founder answers D1 to D7 (section 7). Lower the TTL on the Wix records for `landing`, `investor`, `lite` to the minimum at least a day before step 4. | founder | TTL visible in `nslookup -debug` |
+| 1 | Code PR, no deploy: `deployEnv()` helper (V7), gate `@vercel/analytics`/`speed-insights` (V6), `render.yaml` blueprint with three web services and env groups, GitHub Actions cron workflow for the three crons (V2, created **disabled**). Standard gates: typecheck, lint, test, build. | none | CI green |
+| 2 | **Landing on Render, still on the current Supabase** (only if Supabase prod is still reachable, decision D2). One Render web service in Singapore, landing env group, `OUTREACH_SENDING_ENABLED` left as it was in Vercel. Test on `*.onrender.com`. | step 1, D2, D3, D5 | `GET /` 200 on onrender host; `POST /api/outreach/tick` with secret returns 2xx (or `skipped: sending_disabled`) |
+| 3 | Point `landing.triaxisventures.com` at Render (section 5). Re-enable Outreach Tick. Enable the cron workflow. | step 2, D6 | `curl -I https://landing.triaxisventures.com/` 200 with a Render header; next Outreach Tick run green; lead-sourcing worker's next run reaches `AXXESS_BASE_URL` |
+| 4 | Investor and lite as two more Render services, then their DNS. Investor is demo mode and needs no live data. | step 3, D4 (free hours) | 200 on both; lite blocks `/dashboard` (XLA-21) |
+| 5 | Retire Vercel workflow V3, scripts V4/V5, `vercel.json`. | step 4 | `deploy-production.yml` no longer runs Vercel; a merge deploys all three on Render |
+| 6 | Data move per D1. For Path A: (a) stand up target Postgres, apply `supabase/migrations` in order, `pg_dump` data from Supabase prod and restore; (b) self-hosted PostgREST on Render; (c) switch `NEXT_PUBLIC_SUPABASE_URL`-style config to the new base URL. Staging first. | D1, D2, hosted-migration yes | two-tenant isolation check passes; RLS test suite passes against the new DB |
+| 7 | Auth move: Firebase project, export Supabase users, import with bcrypt hashes, uid mapping table, swap `src/auth/*` and the mobile client, CSP update (V13). Staging first, then prod with a forced re-login. | step 6, D3 | sign-in, MFA, Google sign-in on landing; mobile login on a build |
+| 8 | Storage move: copy `axxess-documents` and `axxess-avatars` objects, rewrite the two storage services and the signed-URL route, Storage Rules per tenant. | step 7, Blaze (D3) | upload, download and cross-tenant denial checked |
+| 9 | Embeddings (S6) and Supabase CI gates (S10) replaced; Supabase projects left paused, not deleted, for 30 days. | step 6 | RAG release gate green |
+
+If Supabase prod is **not** reachable (D2 = no), step 2 still brings the landing page and the tick endpoint up, but the tick will return 503/500 until step 6, because `outboundRepository` reads and writes Postgres. In that case step 6 moves ahead of step 4.
+
+## 5. DNS cutover and rollback
+
+Current: Wix DNS, `A landing.triaxisventures.com 76.76.21.21` (same for `investor`, `lite`, `www`, `beta`; `www` and apex belong to the Wix website and are **not** moved by this plan).
+
+Cutover per hostname (founder does this in Wix, decision D6):
+
+1. Add the custom domain to the Render service; Render shows the target `<service>.onrender.com`.
+2. In Wix: delete the `A` record for the subdomain and add `CNAME landing -> <service>.onrender.com`. (Wix allows CNAME on subdomains.)
+3. Wait for Render to verify and issue the certificate (automatic, Let's Encrypt). Verify: `nslookup landing.triaxisventures.com` shows the CNAME; `curl -I https://landing.triaxisventures.com/` is 200 with a valid certificate.
+4. Re-enable Outreach Tick, then watch its next run.
+
+Rollback:
+
+- **While Vercel is still blocked, rolling DNS back to `76.76.21.21` brings back the 402, not the site.** So the real rollback is on Render: redeploy the previous Render deploy (one click, or `render deploys` on the last good commit) and revert the PR.
+- Once Vercel is unblocked (if ever), DNS rollback is: delete the CNAME, re-add `A <sub> 76.76.21.21`. With a low TTL this takes minutes.
+- Trigger for rollback, decided before cutover: landing `/` not 200 for 10 minutes after DNS resolves, or Outreach Tick returns non-2xx twice in a row, or any cross-tenant read in the isolation check.
+- Outreach Tick is disabled again before any rollback so no email goes out from a half-moved stack.
+
+## 6. Cost on the free tiers
+
+Read 2026-12-01 from render.com and firebase.google.com; re-check at sign-up.
+
+**Render (Hobby/free)**
+- Free web service: 512 MB RAM, spins down after 15 minutes idle, about one minute to wake.
+- **750 free instance hours per workspace per month, shared by all free services.** When used up, every free service is suspended until the next month.
+- Consequence: Outreach Tick hits landing every 15 minutes, so landing never sleeps and uses about 720 to 744 hours a month on its own. **Three free services cannot all fit.** Investor and lite would push the workspace over the cap mid-month and take landing down with them.
+- Cron jobs, background workers and persistent disks are paid. Paid web services start at USD 7/month each.
+- Free Postgres: 1 GB, **expires 30 days after creation** (14-day grace, then deleted). Not usable as the production database.
+- 512 MB may be tight for OCR (`tesseract.js`, `@napi-rs/canvas`) and in-process image optimisation. Unmeasured; check memory on the first deploy.
+
+**Firebase (Spark, no cost)**
+- Authentication: free, but Spark is capped at **3,000 daily active users**; Blaze gives 50,000 monthly active users free. TOTP MFA and Microsoft sign-in need Identity Platform.
+- Firestore: 1 GiB stored, 50,000 reads and 20,000 writes per day; over quota the product stops for the rest of the month.
+- **Cloud Storage for Firebase requires Blaze** (since 2026-02-03), with a no-cost allowance inside Blaze.
+- **Cloud Functions require Blaze.**
+- SQL Connect: 8,300 operations per day on Spark; Cloud SQL itself is billed after its trial.
+
+**Realistic monthly cost (estimate, not a quote)**
+- Minimum to bring landing and the tick back: **USD 0** (one free Render service; existing Supabase if reachable).
+- All three sites up all month: one free service plus two paid at USD 7 = **about USD 14/month**, or keep investor/lite free and accept that they sleep and may be suspended late in the month if landing uses the hours.
+- Path A data: Render Postgres paid (about USD 6 to 7/month for the smallest; check) plus one more web service for PostgREST (free hours are gone, so USD 7) = **about USD 13 to 14/month more**.
+- Firebase on Blaze for Storage: likely USD 0 at current volume, but Blaze needs a card on file and has no hard spend cap; set a budget alert.
+- Against the founder-stated lean model (USD 1,300 lifetime burn, *Founder-stated, source artifact needed*), the full move is roughly USD 30/month, versus USD 0 for landing alone.
+
+## 7. Founder decisions needed
+
+| # | Decision | Why it is the founder's | Recommended |
+| --- | --- | --- | --- |
+| D1 | Data path: A (Firebase Auth + Storage, keep Postgres), B (SQL Connect), or C (Firestore) | Product and security boundary; weeks of difference in effort | A |
+| D2 | Is Supabase prod still reachable and allowed as an **interim** database while landing moves? | Founder ruled Supabase "exhausted"; only the founder knows if that means unusable or just no new work | Yes, interim only, until step 6 |
+| D3 | Create a Render account/workspace and a Firebase project; put Firebase on Blaze (card on file) for Storage | Accounts, spending, card | Render now; Firebase when step 7 starts |
+| D4 | Pay USD 7/month per extra Render service, or keep investor/lite on free and accept sleep/suspension | Spending | Paid for landing only if free hours run short; investor/lite free at first |
+| D5 | Copy secrets into Render: export from the blocked Vercel projects (or re-enter), plus `OUTREACH_TICK_SECRET`, `CRON_SECRET`, Resend and Supabase keys | Secrets | Founder exports; agent maps names only, never values |
+| D6 | DNS changes in Wix for `landing`, `investor`, `lite` (TTL lower, then CNAME) | DNS is outward-facing and in the founder's Wix account | Do landing first |
+| D7 | Re-enable Outreach Tick and keep `OUTREACH_SENDING_ENABLED=true` on Render | Sends real email on the founder's behalf | Yes, after step 3's live check |
+| D8 | Region: Render Singapore (no Sydney) vs Oregon/Frankfurt; Firebase region (asia-south1 Mumbai for India GTM, or australia-southeast1 near the Sydney data) | Data residency for India/UAE customers | Singapore for Render; asia-south1 for Firebase |
+| D9 | Hosted migrations and the `pg_dump` from Supabase prod (production data) | Production data, per the Approval Load rule | Asked once, batched with D2 |
+
+## 8. Scope of this document
+
+- **Changed:** this file only.
+- **Not changed:** no code, workflow, `vercel.json`, env var, DNS record, account or deploy.
+- **Verified:** file paths, counts (129 tables, 261 policies, 29 functions, 64 triggers, 83 env names, RPC call sites) by `grep` on `f1a86222`. Pricing read from vendor pages on 2026-12-01.
+- **Not verified:** that the sites still return 402 today; that Supabase prod is reachable; Render's paid Postgres price and build-minute allowance; memory use of this app on 512 MB; Firebase Identity Platform pricing for TOTP MFA.
+- **Unsupported claim:** none made. Monthly cost figures are estimates from list prices.
+
+Sources: [Render free tier](https://render.com/articles/platforms-with-a-real-free-tier-for-developers-in-2026), [Render free instances](https://render.com/blog/free-tier), [Render Docker hosting pricing](https://render.com/hosting/docker), [Firebase pricing plans](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans), [Firebase Auth limits](https://firebase.google.com/docs/auth/limits), [Cloud Storage for Firebase billing change](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024), [Firebase SQL Connect pricing](https://firebase.google.com/docs/sql-connect/pricing).
