@@ -300,9 +300,21 @@ function withStartLock(fn) {
   }
   writeSync(fd, String(process.pid));
   closeSync(fd);
+  const release = () => rmSync(lock, { force: true });
+  // Ctrl+C during the wait would skip finally(); the owner removes its own lock, which is race-free.
+  const onSignal = () => {
+    release();
+    process.exit(130);
+  };
+  process.once("SIGINT", onSignal);
+  process.once("SIGTERM", onSignal);
   return Promise.resolve()
     .then(fn)
-    .finally(() => rmSync(lock, { force: true }));
+    .finally(() => {
+      process.off("SIGINT", onSignal);
+      process.off("SIGTERM", onSignal);
+      release();
+    });
 }
 
 async function start() {
