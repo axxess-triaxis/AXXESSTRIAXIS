@@ -124,8 +124,44 @@ export function javaArgs({ dist, logsDir, log4jConfig, mainClass, args = [], hea
   ];
 }
 
+/** Written into dist/ and src/ only after an unpack finishes, so a partial unpack never counts. */
+export const COMPLETE_MARKER = ".axxess-complete";
+
+function normalizePath(p, platform) {
+  const s = p.replace(/\\/g, "/");
+  return platform === "win32" ? s.toLowerCase() : s;
+}
+
+/**
+ * True only for our broker: a kafka.Kafka process started with our generated config. A PID in
+ * kafka.pid can outlive the broker (crash, reboot) and be reused by an unrelated process.
+ */
+export function isBrokerCommandLine(commandLine, configPath, platform = process.platform) {
+  if (!commandLine) return false;
+  const cmd = normalizePath(commandLine, platform);
+  return /(^|\s)kafka\.Kafka(\s|$)/.test(commandLine) && cmd.includes(normalizePath(configPath, platform));
+}
+
+/**
+ * Absolute path to java: JAVA_HOME first, then a PATH lookup done here (not by the OS), so the
+ * script never runs a bare "java" resolved implicitly from PATH.
+ */
+export function findJava({ env = process.env, platform = process.platform, exists, join: joinPath }) {
+  const exe = platform === "win32" ? "java.exe" : "java";
+  const candidates = [];
+  if (env.JAVA_HOME) candidates.push(joinPath(env.JAVA_HOME, "bin", exe));
+  const pathVar = env.PATH ?? env.Path ?? "";
+  for (const dir of pathVar.split(platform === "win32" ? ";" : ":")) {
+    // Only absolute directories: a relative or empty PATH entry would resolve against the cwd.
+    if (dir && (platform === "win32" ? /^[A-Za-z]:[\\/]/.test(dir) : dir.startsWith("/"))) candidates.push(joinPath(dir, exe));
+  }
+  return candidates.find((c) => exists(c)) ?? null;
+}
+
 export function parseArgs(argv) {
-  const [command, ...rest] = argv;
+  const [command, ...tail] = argv;
+  // `pnpm run kafka:cli -- <tool>` forwards the "--"; drop only that one leading separator.
+  const rest = tail[0] === "--" ? tail.slice(1) : tail;
   if (!COMMANDS.has(command)) {
     throw new Error(`Usage: kafka-local.mjs <${[...COMMANDS].join("|")}> [options]`);
   }

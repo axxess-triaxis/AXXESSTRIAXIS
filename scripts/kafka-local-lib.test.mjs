@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   BINARY_TARBALL,
   KAFKA_VERSION,
+  findJava,
+  isBrokerCommandLine,
   isSourceTarball,
   javaArgs,
   kafkaHome,
@@ -26,7 +28,33 @@ describe("kafka-local helpers", () => {
     const l = layout("/base");
     expect(l.dist).toMatch(/base[\\/]dist$/);
     expect(l.pidFile).toMatch(/run[\\/]kafka\.pid$/);
-    expect(l.builtTarball).toMatch(new RegExp(`kafka_2\\.13-${KAFKA_VERSION.replace(/\./g, "\\.")}\\.tgz$`));
+    expect(l.builtTarball.endsWith(`kafka_2.13-${KAFKA_VERSION}.tgz`)).toBe(true);
+  });
+
+  it("trusts a PID only when its command line is our kafka.Kafka with our config", () => {
+    const cfg = "C:\\Users\\me\\AppData\\Local\\axxess\\kafka\\4.4.0\\run\\server.properties";
+    const ours = `"C:\\Program Files\\Java\\bin\\java.exe" -Xmx512m -cp C:/k/libs/* kafka.Kafka ${cfg}`;
+    expect(isBrokerCommandLine(ours, cfg, "win32")).toBe(true);
+    // Windows paths compare case-insensitively and with either slash.
+    expect(isBrokerCommandLine(ours.replace(/\\/g, "/").toUpperCase().replace("KAFKA.KAFKA", "kafka.Kafka"), cfg, "win32")).toBe(true);
+    // A reused PID: some other program.
+    expect(isBrokerCommandLine('"C:\\Program Files\\Editor\\editor.exe" --new-window', cfg, "win32")).toBe(false);
+    // Another Kafka broker with a different config is not ours either.
+    expect(isBrokerCommandLine("java -cp libs/* kafka.Kafka C:\\other\\server.properties", cfg, "win32")).toBe(false);
+    // Kafka tools mention kafka.Kafka only as part of a longer class name.
+    expect(isBrokerCommandLine(`java kafka.KafkaTool ${cfg}`, cfg, "win32")).toBe(false);
+    expect(isBrokerCommandLine("", cfg)).toBe(false);
+    expect(isBrokerCommandLine("/usr/bin/java -cp /k/libs/* kafka.Kafka /home/me/run/server.properties", "/home/me/run/server.properties", "linux")).toBe(true);
+  });
+
+  it("finds java by absolute path: JAVA_HOME first, then absolute PATH entries only", () => {
+    const join = (...p) => p.join("/");
+    const has = (set) => (p) => set.has(p);
+    expect(findJava({ env: { JAVA_HOME: "/jdk", PATH: "/usr/bin" }, platform: "linux", exists: has(new Set(["/jdk/bin/java", "/usr/bin/java"])), join })).toBe("/jdk/bin/java");
+    expect(findJava({ env: { PATH: "/usr/bin:/opt/bin" }, platform: "linux", exists: has(new Set(["/opt/bin/java"])), join })).toBe("/opt/bin/java");
+    // Relative and empty PATH entries are skipped, so a java.exe in the working directory never runs.
+    expect(findJava({ env: { Path: ".;;bin;C:\\jdk\\bin" }, platform: "win32", exists: has(new Set([".\\java.exe", "./java.exe", "bin/java.exe", "C:\\jdk\\bin/java.exe"])), join })).toBe("C:\\jdk\\bin/java.exe");
+    expect(findJava({ env: { PATH: "/usr/bin" }, platform: "linux", exists: () => false, join })).toBe(null);
   });
 
   it("parses Apache's spaced, multi-line .sha512 format", () => {
@@ -81,6 +109,10 @@ describe("kafka-local helpers", () => {
     expect(parseArgs(["install", "--tarball", "kafka-4.4.0-src.tgz"]).fromSource).toBe(true);
     expect(parseArgs(["install", "--tarball", "x.tgz"])).toMatchObject({ command: "install", tarball: "x.tgz", fromSource: false });
     expect(parseArgs(["cli", "kafka-topics", "--list"]).rest).toEqual(["kafka-topics", "--list"]);
+    // pnpm forwards the "--" in `pnpm run kafka:cli -- <tool>`; only that one leading separator is dropped.
+    expect(parseArgs(["cli", "--", "kafka-topics", "--", "x"]).rest).toEqual(["kafka-topics", "--", "x"]);
+    expect(parseArgs(["install", "--", "--from-source"]).fromSource).toBe(true);
+    expect(() => parseArgs(["cli", "--"])).toThrow();
     expect(() => parseArgs(["nuke"])).toThrow(/Usage/);
     expect(() => parseArgs(["install", "--tarball"])).toThrow();
     expect(() => parseArgs(["cli"])).toThrow();

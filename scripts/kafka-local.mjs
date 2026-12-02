@@ -9,7 +9,7 @@
 //   pnpm run kafka:cli -- <tool> [args]     e.g. kafka-topics --list --bootstrap-server localhost:9092
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import { basename, join } from "node:path";
 import { Readable } from "node:stream";
@@ -17,8 +17,11 @@ import { pipeline } from "node:stream/promises";
 import {
   BINARY_TARBALL,
   BROKER_PORT,
+  COMPLETE_MARKER,
   KAFKA_VERSION,
   defaultTarball,
+  findJava,
+  isBrokerCommandLine,
   javaArgs,
   kafkaHome,
   layout,
@@ -30,23 +33,41 @@ import {
 } from "./kafka-local-lib.mjs";
 
 const isWin = process.platform === "win32";
+// System tools by absolute path, never looked up through PATH.
+const SYS32 = join(process.env.SystemRoot ?? "C:\\Windows", "System32");
 // Windows' own bsdtar. GNU tar (first on PATH under Git Bash) reads "C:\..." as a remote host:path.
-const TAR = isWin ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe") : "tar";
+const TAR = isWin ? join(SYS32, "tar.exe") : "/usr/bin/tar";
+const TASKKILL = join(SYS32, "taskkill.exe");
+const POWERSHELL = join(SYS32, "WindowsPowerShell", "v1.0", "powershell.exe");
+const PS = "/bin/ps";
 const paths = layout(kafkaHome());
 // See javaArgs() in kafka-local-lib.mjs. Override with KAFKA_LOCAL_SOCKET_TMP (a short path with no spaces).
 // Must be short: Windows caps Unix socket paths near 108 characters and Java adds a long file name, so a
 // folder under %LOCALAPPDATA% (long, with spaces) failed here while C:/kafka-tmp worked.
 const socketTmp = isWin ? (process.env.KAFKA_LOCAL_SOCKET_TMP ?? join(process.env.SystemDrive ?? "C:", "\\", "kafka-tmp")) : null;
 
+class KafkaLocalError extends Error {}
+
+/**
+ * Stops the command with a message and exit code 1. It throws (caught once at the bottom) rather than
+ * calling process.exit(): exiting while a finished fetch() is still closing its sockets crashed Node on
+ * Windows ("Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)", 0xC0000409, seen 2026-11-30).
+ */
 function fail(message) {
-  console.error(`kafka-local: ${message}`);
-  process.exit(1);
+  throw new KafkaLocalError(message);
 }
 
 function run(cmd, args, opts = {}) {
   const res = spawnSync(cmd, args, { stdio: "inherit", ...opts });
   if (res.error) fail(`${cmd} could not start: ${res.error.message}`);
   if (res.status !== 0) fail(`${cmd} ${args.join(" ")} exited with ${res.status}`);
+}
+
+let javaPath;
+function java() {
+  javaPath ??= findJava({ exists: existsSync, join });
+  if (!javaPath) fail("java not found. Install Java 17 or later and set JAVA_HOME or add it to PATH.");
+  return javaPath;
 }
 
 function sha512(file) {
@@ -72,11 +93,15 @@ async function officialSha512(fileName) {
   fail(`could not fetch the official checksum from ${urls.join(" or ")}`);
 }
 
-/** Stops the install unless the file's SHA-512 matches the one Apache publishes for that release file. */
-async function verifySha512(file) {
+/** True when the file's SHA-512 matches the one Apache publishes for that release file. */
+async function sha512Matches(file) {
   const [{ url, hex: expected }, actual] = await Promise.all([officialSha512(basename(file)), sha512(file)]);
-  if (expected !== actual) fail(`SHA-512 mismatch for ${file}\n  expected ${expected} (${url})\n  actual   ${actual}`);
+  if (expected !== actual) {
+    console.error(`kafka-local: SHA-512 mismatch for ${file}\n  expected ${expected} (${url})\n  actual   ${actual}`);
+    return false;
+  }
   console.log(`SHA-512 verified against ${url}`);
+  return true;
 }
 
 async function download(fileName, dest) {
@@ -96,18 +121,24 @@ async function download(fileName, dest) {
   fail(`could not download ${fileName} from ${releaseUrls(fileName).join(" or ")}`);
 }
 
-function isEmptyDir(dir) {
-  return !existsSync(dir) || readdirSync(dir).length === 0;
-}
+const isComplete = (dir) => existsSync(join(dir, COMPLETE_MARKER));
 
-function unpackDist(tarball) {
-  mkdirSync(paths.dist, { recursive: true });
-  run(TAR, ["-xzf", tarball, "-C", paths.dist, "--strip-components=1"]);
-  console.log(`Kafka ${KAFKA_VERSION} installed at ${paths.dist}`);
+/**
+ * Unpacks into <dir>.tmp, marks it complete, then renames it to <dir>. An interrupted unpack
+ * leaves only the .tmp folder (cleared on the next try), never a half-filled <dir>.
+ */
+function unpackInto(tarball, dir) {
+  const tmp = `${dir}.tmp`;
+  rmSync(tmp, { recursive: true, force: true });
+  mkdirSync(tmp, { recursive: true });
+  run(TAR, ["-xzf", tarball, "-C", tmp, "--strip-components=1"]);
+  writeFileSync(join(tmp, COMPLETE_MARKER), `${new Date().toISOString()} ${basename(tarball)}\n`);
+  rmSync(dir, { recursive: true, force: true });
+  renameSync(tmp, dir);
 }
 
 async function install({ tarball, fromSource }) {
-  if (existsSync(join(paths.dist, "libs"))) {
+  if (isComplete(paths.dist)) {
     console.log(`Kafka ${KAFKA_VERSION} already installed at ${paths.dist}`);
     return;
   }
@@ -119,18 +150,24 @@ async function install({ tarball, fromSource }) {
     if (tarball) fail(`tarball not found: ${tarball}`);
     await download(BINARY_TARBALL, file);
   }
-  await verifySha512(file);
-  unpackDist(file);
+  if (!(await sha512Matches(file))) {
+    // Our own cached download is removed so the next run fetches a fresh copy; a --tarball you passed is never deleted.
+    if (!tarball) {
+      rmSync(file, { force: true });
+      fail(`deleted the bad download ${file}; run kafka:install again to fetch a fresh copy`);
+    }
+    fail("the tarball does not match Apache's checksum; use an official copy");
+  }
+  unpackInto(file, paths.dist);
+  console.log(`Kafka ${KAFKA_VERSION} installed at ${paths.dist}`);
 }
 
 async function installFromSource(tarball) {
   if (!existsSync(tarball)) fail(`source tarball not found: ${tarball} (pass --tarball <path>)`);
-  await verifySha512(tarball);
+  if (!(await sha512Matches(tarball))) fail("the source tarball does not match Apache's checksum; use an official copy");
 
-  if (isEmptyDir(paths.src)) {
-    mkdirSync(paths.src, { recursive: true });
-    run(TAR, ["-xzf", tarball, "-C", paths.src, "--strip-components=1"]);
-  }
+  // A source tree only counts once fully unpacked from the verified tarball; build output inside it is reused.
+  if (!isComplete(paths.src)) unpackInto(tarball, paths.src);
 
   if (!existsSync(paths.builtTarball)) {
     // gradlew is a POSIX script (it fetches its own pinned wrapper jar); on Windows run it with Git Bash.
@@ -149,11 +186,12 @@ async function installFromSource(tarball) {
     run("bash", gradleArgs, { cwd: paths.src, env });
   }
 
-  unpackDist(paths.builtTarball);
+  unpackInto(paths.builtTarball, paths.dist);
+  console.log(`Kafka ${KAFKA_VERSION} installed at ${paths.dist}`);
 }
 
 function requireDist() {
-  if (!existsSync(join(paths.dist, "libs"))) fail("Kafka is not installed. Run: pnpm run kafka:install");
+  if (!isComplete(paths.dist)) fail("Kafka is not installed (or the install was interrupted). Run: pnpm run kafka:install");
 }
 
 function mainClass(tool) {
@@ -168,12 +206,6 @@ function toolArgs(tool, args) {
   return javaArgs({ dist: paths.dist, logsDir: paths.logs, log4jConfig: "tools-log4j2.yaml", mainClass: mainClass(tool), args, heap: "256m", socketTmp });
 }
 
-function readPid() {
-  if (!existsSync(paths.pidFile)) return null;
-  const pid = Number(readFileSync(paths.pidFile, "utf8").trim());
-  return Number.isInteger(pid) && pid > 0 ? pid : null;
-}
-
 function alive(pid) {
   try {
     process.kill(pid, 0);
@@ -181,6 +213,26 @@ function alive(pid) {
   } catch {
     return false;
   }
+}
+
+function processCommandLine(pid) {
+  const res = isWin
+    ? spawnSync(POWERSHELL, ["-NoProfile", "-NonInteractive", "-Command", `(Get-CimInstance Win32_Process -Filter "ProcessId=${pid}").CommandLine`], { encoding: "utf8" })
+    : spawnSync(PS, ["-o", "args=", "-p", String(pid)], { encoding: "utf8" });
+  return res.status === 0 ? res.stdout.trim() : "";
+}
+
+/**
+ * The broker's PID, or null. kafka.pid can outlive the broker (crash, reboot) and its PID be reused by
+ * another program, so a PID counts only if that process is our kafka.Kafka with our config. A stale
+ * file is removed, and nothing is ever signalled on its say-so.
+ */
+function brokerPid() {
+  if (!existsSync(paths.pidFile)) return null;
+  const pid = Number(readFileSync(paths.pidFile, "utf8").trim());
+  if (Number.isInteger(pid) && pid > 0 && alive(pid) && isBrokerCommandLine(processCommandLine(pid), paths.config)) return pid;
+  rmSync(paths.pidFile, { force: true });
+  return null;
 }
 
 function portOpen(port, timeoutMs = 1000) {
@@ -196,11 +248,25 @@ function portOpen(port, timeoutMs = 1000) {
   });
 }
 
+/** Succeeds only once port 9092 is open; fails if the broker process exits first or 3 minutes pass. */
+async function waitReady(pid) {
+  for (let i = 0; i < 180; i += 1) {
+    if (await portOpen(BROKER_PORT)) {
+      console.log(`Kafka ${KAFKA_VERSION} running (pid ${pid}) on localhost:${BROKER_PORT}. Logs: ${paths.logFile}`);
+      return;
+    }
+    if (!alive(pid)) break;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  fail(`broker did not open port ${BROKER_PORT}; see ${paths.logFile}`);
+}
+
 async function start() {
   requireDist();
-  const pid = readPid();
-  if (pid && alive(pid)) {
-    console.log(`Kafka already running (pid ${pid}) on localhost:${BROKER_PORT}`);
+  const existing = brokerPid();
+  if (existing) {
+    // Already started (maybe by an earlier start that timed out): report ready only once it listens.
+    await waitReady(existing);
     return;
   }
   if (await portOpen(BROKER_PORT)) fail(`port ${BROKER_PORT} is already in use by another process`);
@@ -211,40 +277,38 @@ async function start() {
   writeFileSync(paths.config, serverProperties({ dataDir: paths.data }));
 
   if (!existsSync(join(paths.data, "meta.properties"))) {
-    const uuid = spawnSync("java", toolArgs("kafka-storage", ["random-uuid"]), { encoding: "utf8" });
+    const uuid = spawnSync(java(), toolArgs("kafka-storage", ["random-uuid"]), { encoding: "utf8" });
     const clusterId = uuid.stdout?.trim().split(/\r?\n/).pop();
-    if (uuid.status !== 0 || !clusterId) fail(`kafka-storage random-uuid failed: ${uuid.stderr}`);
-    run("java", toolArgs("kafka-storage", ["format", "--standalone", "-t", clusterId, "-c", paths.config]));
+    if (uuid.status !== 0 || !clusterId) fail(`kafka-storage random-uuid failed: ${uuid.error?.message ?? uuid.stderr}`);
+    run(java(), toolArgs("kafka-storage", ["format", "--standalone", "-t", clusterId, "-c", paths.config]));
   }
 
   const out = openSync(paths.logFile, "a");
   const child = spawn(
-    "java",
+    java(),
     javaArgs({ dist: paths.dist, logsDir: paths.logs, log4jConfig: "log4j2.yaml", mainClass: "kafka.Kafka", args: [paths.config], heap: "512m", socketTmp }),
     { detached: true, stdio: ["ignore", out, out], windowsHide: true },
   );
+  let spawnError = null;
+  child.once("error", (error) => {
+    spawnError = error;
+  });
+  if (!child.pid) {
+    await new Promise((r) => setTimeout(r, 100)); // lets the "error" event report why
+    fail(`could not start the broker process: ${spawnError?.message ?? "no process id"}`);
+  }
   child.unref();
   writeFileSync(paths.pidFile, String(child.pid));
-
-  for (let i = 0; i < 180; i += 1) {
-    if (await portOpen(BROKER_PORT)) {
-      console.log(`Kafka ${KAFKA_VERSION} running (pid ${child.pid}) on localhost:${BROKER_PORT}. Logs: ${paths.logFile}`);
-      return;
-    }
-    if (!alive(child.pid)) break;
-    await new Promise((r) => setTimeout(r, 1000));
-  }
-  fail(`broker did not open port ${BROKER_PORT}; see ${paths.logFile}`);
+  await waitReady(child.pid);
 }
 
 async function stop() {
-  const pid = readPid();
-  if (!pid || !alive(pid)) {
+  const pid = brokerPid();
+  if (!pid) {
     console.log("Kafka is not running");
-    rmSync(paths.pidFile, { force: true });
     return;
   }
-  if (isWin) spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
+  if (isWin) spawnSync(TASKKILL, ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
   else process.kill(pid, "SIGTERM");
   for (let i = 0; i < 30 && alive(pid); i += 1) await new Promise((r) => setTimeout(r, 1000));
   if (alive(pid)) fail(`pid ${pid} did not stop`);
@@ -257,29 +321,34 @@ async function stop() {
 }
 
 async function status() {
-  const pid = readPid();
-  const running = Boolean(pid && alive(pid));
+  const pid = brokerPid();
   const listening = await portOpen(BROKER_PORT);
-  console.log(`installed: ${existsSync(join(paths.dist, "libs")) ? paths.dist : "no"}`);
-  console.log(`process:   ${running ? `running (pid ${pid})` : "stopped"}`);
+  console.log(`installed: ${isComplete(paths.dist) ? paths.dist : "no"}`);
+  console.log(`process:   ${pid ? `running (pid ${pid})` : "stopped"}`);
   console.log(`port ${BROKER_PORT}: ${listening ? "open" : "closed"}`);
-  process.exitCode = running && listening ? 0 : 3;
+  process.exitCode = pid && listening ? 0 : 3;
 }
 
 function cli([tool, ...args]) {
   requireDist();
   mkdirSync(paths.logs, { recursive: true });
   if (socketTmp) mkdirSync(socketTmp, { recursive: true });
-  const res = spawnSync("java", toolArgs(tool, args), { stdio: "inherit" });
+  const res = spawnSync(java(), toolArgs(tool, args), { stdio: "inherit" });
+  if (res.error) fail(`could not start java: ${res.error.message}`);
   process.exitCode = res.status ?? 1;
 }
 
-let parsed;
 try {
-  parsed = parseArgs(process.argv.slice(2));
+  let parsed;
+  try {
+    parsed = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    fail(error.message);
+  }
+  const handlers = { install: () => install(parsed), start, stop, status, cli: () => cli(parsed.rest) };
+  await handlers[parsed.command]();
 } catch (error) {
-  fail(error.message);
+  if (!(error instanceof KafkaLocalError)) throw error;
+  console.error(`kafka-local: ${error.message}`);
+  process.exitCode = 1;
 }
-
-const handlers = { install: () => install(parsed), start, stop, status, cli: () => cli(parsed.rest) };
-await handlers[parsed.command]();
