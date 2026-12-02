@@ -14,13 +14,13 @@ Issue ID: none (founder request in session, 2026-11-26)
 Title: Local single-node Kafka 4.4.0 dev broker
 Origin plan: session plan file (plan mode, approved 2026-11-26); scope changed to the prebuilt release by founder choice the same day
 Research artifact: none separate; findings are in Errors below and in `docs/KAFKA_LOCAL.md` Troubleshooting
-Implementation commit(s): on branch `feat/kafka-local-broker` (see PR)
-PR: see the PR opened from `feat/kafka-local-broker`
+Implementation commit(s): `f7495636` (broker scripts), `d6abaf9f` (stop waits for the port; this closeout), `bfe6ef77` (review fixes, 2026-12-02)
+PR: axxess-triaxis/AXXESSTRIAXIS#614 (open, not merged)
 Branch: `feat/kafka-local-broker`, rebased on `main` at `f1a86222` on 2026-11-30
 Files changed:
 - `scripts/kafka-local.mjs` (new): `install`, `start`, `stop`, `status`, `cli`
 - `scripts/kafka-local-lib.mjs` (new): pure helpers
-- `scripts/kafka-local-lib.test.mjs` (new): 9 tests
+- `scripts/kafka-local-lib.test.mjs` (new): 11 tests
 - `docs/KAFKA_LOCAL.md` (new)
 - `package.json`: `kafka:install`, `kafka:start`, `kafka:stop`, `kafka:status`, `kafka:cli`
 - this closeout
@@ -49,9 +49,9 @@ Acceptance criteria (as stated before the work began, 2026-11-26), with outcome:
 2. `kafka:install` installs into `%LOCALAPPDATA%\axxess\kafka\4.4.0`, nothing in the repo -- met, with the prebuilt release (founder's choice) instead of the source build.
 3. `kafka:start` / `kafka:status` / `kafka:stop` run a KRaft single node on `localhost:9092` -- met.
 4. Smoke test: create topic, produce, consume -- met (round trip matched, twice).
-5. Standard suite passes with exact counts -- **not met locally** (memory); typecheck and mobile typecheck passed before the rebase; the rest is delegated to PR CI.
+5. Standard suite passes with exact counts -- **not met locally** (memory). Met in CI on `d6abaf9f`: "Build, Lint, Type Check", playwright, RAG release gate and pilot acceptance gate passed on PR 614 (read 2026-12-02). CI on `bfe6ef77` is recorded on the PR.
 
-Regression test: not a bug fix. New pure helpers have 9 unit tests, including the Windows-specific flags (`-Xms64m`, `-XX:ErrorFile`, `-Djdk.net.unixdomain.tmpdir`).
+Regression test: the 2026-12-02 review fixes are bug fixes. Their 3 new or extended tests (PID identity, absolute java path, `--` strip) failed against the committed library (`Tests 3 failed | 8 passed (11)`) and pass on the fix (`Tests 11 passed (11)`), run with a one-worker Vitest config in a scratch folder because the repo-wide `vitest run` produced no output in 300 s on this machine. Before that, the new pure helpers had 9 unit tests, including the Windows-specific flags (`-Xms64m`, `-XX:ErrorFile`, `-Djdk.net.unixdomain.tmpdir`).
 
 Errors hit this session (each fixed and re-run, or recorded):
 - Error: Gradle wrapper `Downloading ... gradle-9.6.1-bin.zip failed: timeout (10000ms)` (Java, on the redirect to GitHub).
@@ -77,9 +77,27 @@ Decision outcomes:
 - Decision: prebuilt Apache release instead of the source build (founder, 2026-11-26), because the source build needs about 4 GB of free memory.
   Outcome: install verified by SHA-512 and broker smoke test passed.
 - Decision: run the full lint/test/build gates in PR CI rather than locally (Claude, 2026-11-30), because local runs failed on memory three times.
-  Outcome: Pending, review by 2026-12-07 (recorded on the PR when CI completes).
+  Outcome: CI passed "Build, Lint, Type Check" on `d6abaf9f` (read 2026-12-02). Local ESLint on the review fixes again timed out (240 s, 2026-12-02); CI lints `bfe6ef77`.
 
-Final status: Code complete
+## Review fixes (2026-12-02)
+
+Mergestorm, CodeRabbit, Gitar, CodeQL and SonarCloud flagged 13 threads and a failed Sonar gate (Security B: 4x S4036 bare `java` on `PATH`). Fixed in `bfe6ef77`:
+- Stale `kafka.pid`: a PID counts only if `isBrokerCommandLine()` matches `kafka.Kafka` plus our `server.properties`; otherwise the file is removed and nothing is signalled. `start` with a live broker waits for port 9092 instead of reporting success.
+- Partial unpack: unpack to `<dir>.tmp`, write `.axxess-complete`, then rename. A bad cached download is deleted with a message; a `--tarball` you passed is never deleted.
+- `java` (via `JAVA_HOME` or an absolute `PATH` folder), `tar`, `taskkill`, `powershell`, `ps` run by absolute path. Missing Java gives `kafka-local: java not found...`, exit 1; a failed spawn never writes a PID.
+- `pnpm run kafka:cli -- <tool>`: the leading `--` is dropped.
+- Test: `RegExp` built from a version string replaced with `endsWith` (CodeQL alert 55).
+
+Live check on this machine (2026-12-02, Windows 11):
+- Unrelated process (pid 30472) written into `kafka.pid`, then `kafka:stop` -> `Kafka is not running`, exit 0; pid 30472 still alive; `kafka.pid` removed.
+- Same stale PID, then `kafka:start` -> `Kafka 4.4.0 running (pid 33712) on localhost:9092`, exit 0; pid 30472 still alive. `kafka:status` -> running, port open, exit 0.
+- `pnpm run -s kafka:cli -- kafka-topics --bootstrap-server localhost:9092 --list` -> `__consumer_offsets`, `axxess-smoke`, `axxess-smoke-1130`, exit 0.
+- `kafka:stop` -> `Kafka stopped (pid 33712)`, exit 0.
+- No `JAVA_HOME`, `PATH=C:\Windows\System32`: `kafka:cli` -> `kafka-local: java not found. Install Java 17 or later and set JAVA_HOME or add it to PATH.`, exit 1.
+
+Not checked live: interrupted unpack and a corrupted download (logic covered by the marker and delete paths in code, no automated test since they need `tar` and the network); macOS and Linux paths.
+
+Final status: Code complete and live-checked on Windows; not merged. PR 614 merges only once its checks pass and Vercel (account blocked since 2026-11-30) deploys again.
 Remaining risk:
 - Nothing in the app uses Kafka. Any future producer or consumer needs its own design, tests and hosting decision.
 - Windows-specific fixes are verified on one machine only; macOS and Linux paths (`bin/*.sh` main classes, `SIGTERM` stop) are covered by unit tests, not a live run.

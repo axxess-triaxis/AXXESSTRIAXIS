@@ -6,7 +6,7 @@ A single-node Apache Kafka 4.4.0 broker (KRaft: broker and controller in one pro
 
 ## Prerequisites
 
-- Java 17 or later (`java -version`). Checked with Temurin 17.0.19.
+- Java 17 or later (`java -version`). Checked with Temurin 17.0.19. The script runs `%JAVA_HOME%\bin\java` when `JAVA_HOME` is set, otherwise the first `java` in an absolute `PATH` folder; relative `PATH` entries are skipped.
 - About 512 MB of memory for the broker.
 
 ## Commands
