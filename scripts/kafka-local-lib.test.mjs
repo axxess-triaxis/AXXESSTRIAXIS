@@ -46,6 +46,10 @@ describe("kafka-local helpers", () => {
     // Kafka tools mention kafka.Kafka only as part of a longer class name.
     expect(isBrokerCommandLine(`java kafka.KafkaTool ${cfg}`, cfg, "win32")).toBe(false);
     expect(isBrokerCommandLine("", cfg)).toBe(false);
+    // The config must be the whole argument: a longer path that starts or ends with ours is not ours.
+    expect(isBrokerCommandLine(`java kafka.Kafka ${cfg}.backup`, cfg, "win32")).toBe(false);
+    expect(isBrokerCommandLine(`java kafka.Kafka X${cfg}`, cfg, "win32")).toBe(false);
+    expect(isBrokerCommandLine(`java kafka.Kafka "${cfg}"`, cfg, "win32")).toBe(true);
     expect(isBrokerCommandLine("/usr/bin/java -cp /k/libs/* kafka.Kafka /home/me/run/server.properties", "/home/me/run/server.properties", "linux")).toBe(true);
   });
 
@@ -76,6 +80,8 @@ describe("kafka-local helpers", () => {
     // A relative JAVA_HOME is skipped too, so ./bin/java in the working tree never runs.
     expect(findJava({ env: { JAVA_HOME: ".", PATH: "/usr/bin" }, platform: "linux", exists: has(new Set(["./bin/java", "/usr/bin/java"])), join })).toBe("/usr/bin/java");
     expect(findJava({ env: { JAVA_HOME: "C:\\Program Files\\jdk" }, platform: "win32", exists: has(new Set(["C:\\Program Files\\jdk/bin/java.exe"])), join })).toBe("C:\\Program Files\\jdk/bin/java.exe");
+    expect(findJava({ env: { JAVA_HOME: "\\\\server\\tools\\jdk" }, platform: "win32", exists: has(new Set(["\\\\server\\tools\\jdk/bin/java.exe"])), join })).toBe("\\\\server\\tools\\jdk/bin/java.exe");
+    expect(findJava({ env: { JAVA_HOME: "C:jdk", PATH: "\\\\server" }, platform: "win32", exists: () => true, join })).toBe(null);
     expect(findJava({ env: { JAVA_HOME: "jdk" }, platform: "win32", exists: has(new Set(["jdk/bin/java.exe"])), join })).toBe(null);
   });
 

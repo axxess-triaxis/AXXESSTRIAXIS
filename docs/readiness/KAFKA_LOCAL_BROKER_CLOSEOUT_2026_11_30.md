@@ -121,6 +121,14 @@ Fourth review round (CodeQL alert 58, Mergestorm on `230d8dda`), fixed in the co
 - Live check of the signal handler (2026-12-02): `SIGINT` raised inside the process 4 s into `start` -> exit 130, lock removed; then `start` -> `Kafka 4.4.0 running (pid 30568)`, exit 0, lock removed; `stop` -> `Kafka stopped (pid 30568)`; `status` -> stopped, port closed. Not checked: a real Ctrl+C keypress. From another process, `child.kill("SIGINT")` on Windows force-terminates without running handlers, and that test left a lock, which was deleted by hand.
 - CI at `230d8dda`: every check passed except the vulnerability gate (cross-spawn on `main`, above), the four Vercel checks (`Account is blocked.`) and CodeQL (alert 58, fixed here).
 
+Fifth review round (Mergestorm, CodeRabbit on `56402c3f`), fixed in the commit after it:
+- `isBrokerCommandLine` matched the config path as a substring, so a `kafka.Kafka` started with `.../run/server.properties.backup` counted as ours and `stop` could kill it. The config must now be a whole argument, bounded by whitespace, a quote or the ends of the line.
+- A UNC `JAVA_HOME` (`\server\share\jdk`) was rejected as relative. Complete UNC paths now count as absolute; drive-relative (`C:jdk`) and incomplete UNC paths are still skipped.
+- Tests: new assertions for `.backup`, a prefixed path, a quoted path, UNC and drive-relative `JAVA_HOME`; `Tests 13 passed (13)`; ESLint exit 0.
+- Live check (2026-12-02): `start` -> `Kafka 4.4.0 running (pid 26664)`, exit 0 (real command line, config path with a space, still matched); `status` -> running, port open, exit 0; `stop` -> `Kafka stopped (pid 26664)`; `status` -> exit 3.
+- CodeRabbit's four architecture notes are recorded, not changed: (1) the archive is hashed, then reopened by path for `tar`; (2) two installs into one Kafka home at once are not serialized, and a source build archive is reused when it exists; (3) a broker started but not yet written to `kafka.pid` (interrupt or write failure) is untracked, and `stop`/`status` clean PID records outside the start lock; (4) the open port is not bound to the recorded process. All four assume a second actor or a second concurrent install in the developer's own per-user folder; this is a single-user local dev tool, so they are known limits, not fixed here.
+- CI at `56402c3f`: every check passed except the vulnerability gate (cross-spawn on `main`) and the four Vercel checks (`Account is blocked.`).
+
 Corrupted download, checked live 2026-11-30: a file containing `corrupted` saved as `download/kafka_2.13-4.4.0.tgz` under a scratch `KAFKA_LOCAL_HOME` -> SHA-512 mismatch reported, file deleted, `deleted the bad download ...; run kafka:install again`, exit 1 (after the Node exit crash was fixed by throwing instead of `process.exit`).
 
 Not checked live: an interrupted unpack (covered by the `.tmp` rename and completion marker; no automated test, since it needs `tar`); macOS and Linux paths.

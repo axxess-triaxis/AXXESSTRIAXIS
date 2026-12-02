@@ -139,8 +139,16 @@ function normalizePath(p, platform) {
  */
 export function isBrokerCommandLine(commandLine, configPath, platform = process.platform) {
   if (!commandLine) return false;
+  if (!/(^|\s)kafka\.Kafka(\s|$)/.test(commandLine)) return false;
   const cmd = normalizePath(commandLine, platform);
-  return /(^|\s)kafka\.Kafka(\s|$)/.test(commandLine) && cmd.includes(normalizePath(configPath, platform));
+  const cfg = normalizePath(configPath, platform);
+  // The config must be a whole argument (bounded by whitespace, a quote or the ends), so
+  // ".../server.properties.backup" or ".../xrun/server.properties" does not match.
+  const edge = (ch) => ch === undefined || /[\s"']/.test(ch);
+  for (let i = cmd.indexOf(cfg); i !== -1; i = cmd.indexOf(cfg, i + 1)) {
+    if (edge(cmd[i - 1]) && edge(cmd[i + cfg.length])) return true;
+  }
+  return false;
 }
 
 /**
@@ -166,8 +174,10 @@ export function checkBinaryTarball(path) {
  */
 export function findJava({ env = process.env, platform = process.platform, exists, join: joinPath }) {
   const exe = platform === "win32" ? "java.exe" : "java";
-  // Only absolute directories: a relative or empty entry would resolve against the cwd.
-  const absolute = (dir) => Boolean(dir) && (platform === "win32" ? /^[A-Za-z]:[\\/]/.test(dir) : dir.startsWith("/"));
+  // Only absolute directories (drive-qualified or a complete UNC \\server\share on Windows): a
+  // relative, drive-relative or empty entry would resolve against the cwd.
+  const winAbsolute = /^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/]+)/;
+  const absolute = (dir) => Boolean(dir) && (platform === "win32" ? winAbsolute.test(dir) : dir.startsWith("/"));
   const candidates = [];
   if (absolute(env.JAVA_HOME)) candidates.push(joinPath(env.JAVA_HOME, "bin", exe));
   const pathVar = env.PATH ?? env.Path ?? "";
