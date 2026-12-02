@@ -16,8 +16,11 @@ WORKDIR /app
 ENV NODE_ENV=production
 RUN corepack enable
 COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/.next ./.next
+COPY --from=builder --chown=node:node /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/node_modules ./node_modules
+# SonarCloud docker:S6471: run as the image's unprivileged `node` user, not root. Port 3000 needs
+# no root, and .next is owned by node so `next start` can write its image/ISR cache.
+USER node
 EXPOSE 3000
 CMD ["pnpm", "run", "start"]
