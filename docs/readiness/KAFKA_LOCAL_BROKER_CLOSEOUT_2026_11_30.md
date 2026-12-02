@@ -103,9 +103,21 @@ Second review round (Mergestorm, Gitar, CodeRabbit on `bfe6ef77`), fixed in `3b9
 - Tests: the 2 new tests failed before the fix (`Tests 2 failed | 11 passed (13)`) and pass after (`Tests 13 passed (13)`).
 - Live check (2026-12-02): stale PID of an unrelated process -> `stop` says not running, process alive; two starts 3 s apart -> second exits 1 with `another kafka:start is running`, first `Kafka 4.4.0 running (pid 29900)`, lock removed; `start` again -> reports pid 29900; `stop` -> `Kafka stopped (pid 29900)`; `install --tarball /tmp/kafka_2.13-4.3.0.tgz` -> exit 1 with `expected kafka_2.13-4.4.0.tgz`.
 
-Not checked live: interrupted unpack and a corrupted download (logic covered by the marker and delete paths in code, no automated test since they need `tar` and the network); macOS and Linux paths.
+Third review round (CodeQL, Mergestorm, CodeRabbit, Gitar CI summary on `26c15659`), fixed in the commit after it:
+- Lint (CI "Build, Lint, Type Check", job 143404801817): `'isBrokerCommandLine' is defined but never used` in `scripts/kafka-local.mjs`, also CodeQL alert 57. Import removed.
+- Readiness accepted an "unknown" PID (failed command-line lookup) as our broker. `waitReady` now requires `classifyPid(...) === "ours"`; "unknown" stops with a message and keeps `kafka.pid`.
+- Start lock: the stale-lock check and delete ran before the exclusive create, so two starts could both hold the lock (CodeRabbit; also CodeQL alert 56, file-system race). The lock is now only created atomically (`wx`, our PID inside) and removed by its creator; a leftover lock is reported, never deleted automatically.
+- `mainClassFromScript` rejected two-part class names, so `kafka:cli -- kafka-server-start` failed. Now accepts `kafka.Kafka`.
+- Tests: `Tests 13 passed (13)`; ESLint on the three scripts: exit 0.
+- Live check (2026-12-02, from `26c15659` plus these changes): `pnpm run --silent kafka:cli -- kafka-server-start --version` -> `4.4.0`; lock left with dead pid 999999 -> `start` exit 1, `a previous kafka:start (pid 999999) did not finish...`, lock kept; lock held by live pid 23024 -> `start` exit 1, `another kafka:start (pid 23024) is running`; then `start` -> `Kafka 4.4.0 running (pid 6320)`, exit 0; topic `axxess-smoke-1202`, sent and received `hello-axxess-1796220430` (`ROUNDTRIP MATCH`); `stop` -> `Kafka stopped (pid 6320)`; `status` -> stopped, port closed.
+- Not caused by this PR: "pnpm Critical Vulnerability Gate" (job 143404801756) fails on `cross-spawn@7.0.6` (GHSA-ghv9-86vm-4v8m, critical, published 2026-12-01 02:58 UTC, fixed in 7.1.0). It is in `main`'s lockfile; this PR changes no dependency files. Every CI run fails this gate until `main` updates `cross-spawn`.
 
-Final status: Code complete and live-checked on Windows; not merged. PR 614 merges only once its checks pass and Vercel (account blocked since 2026-11-30) deploys again.
+Corrupted download, checked live 2026-11-30: a file containing `corrupted` saved as `download/kafka_2.13-4.4.0.tgz` under a scratch `KAFKA_LOCAL_HOME` -> SHA-512 mismatch reported, file deleted, `deleted the bad download ...; run kafka:install again`, exit 1 (after the Node exit crash was fixed by throwing instead of `process.exit`).
+
+Not checked live: an interrupted unpack (covered by the `.tmp` rename and completion marker; no automated test, since it needs `tar`); macOS and Linux paths.
+
+Final status: Code complete
+Status note: live-checked on Windows; not merged. PR 614 merges only once its checks pass, which needs `main`'s `cross-spawn` update and Vercel deploying again (account blocked since 2026-11-30).
 Remaining risk:
 - Nothing in the app uses Kafka. Any future producer or consumer needs its own design, tests and hosting decision.
 - Windows-specific fixes are verified on one machine only; macOS and Linux paths (`bin/*.sh` main classes, `SIGTERM` stop) are covered by unit tests, not a live run.

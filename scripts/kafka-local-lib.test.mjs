@@ -96,7 +96,10 @@ describe("kafka-local helpers", () => {
     expect(mainClassFromScript('#!/bin/bash\nexec $(dirname $0)/kafka-run-class.sh org.apache.kafka.tools.TopicCommand "$@"\n')).toBe(
       "org.apache.kafka.tools.TopicCommand",
     );
-    expect(mainClassFromScript('exec $(dirname $0)/kafka-run-class.sh -name kafkaServer -loggc kafka.Kafka "$@"')).toBe(null);
+    // kafka-server-start.sh: options before a two-part class name.
+    expect(mainClassFromScript('exec $base_dir/kafka-run-class.sh $EXTRA_ARGS kafka.Kafka "$@"')).toBe("kafka.Kafka");
+    expect(mainClassFromScript('exec $(dirname $0)/kafka-run-class.sh -name kafkaServer -loggc kafka.Kafka "$@"')).toBe("kafka.Kafka");
+    expect(mainClassFromScript('exec $(dirname $0)/kafka-run-class.sh kafka.tools.StorageTool "$@"')).toBe("kafka.tools.StorageTool");
     expect(mainClassFromScript("echo nothing here")).toBe(null);
   });
 

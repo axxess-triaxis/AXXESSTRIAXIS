@@ -9,7 +9,7 @@
 //   pnpm run kafka:cli -- <tool> [args]     e.g. kafka-topics --list --bootstrap-server localhost:9092
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { closeSync, createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { connect } from "node:net";
 import { basename, join } from "node:path";
 import { Readable } from "node:stream";
@@ -23,7 +23,6 @@ import {
   KAFKA_VERSION,
   defaultTarball,
   findJava,
-  isBrokerCommandLine,
   javaArgs,
   kafkaHome,
   layout,
@@ -260,32 +259,53 @@ function portOpen(port, timeoutMs = 1000) {
   });
 }
 
-/** Succeeds only once port 9092 is open; fails if the broker process exits first or 3 minutes pass. */
+/**
+ * Succeeds only once port 9092 is open while the recorded PID is verified as our broker ("ours").
+ * Fails if the process exits, turns out not to be ours, cannot be verified, or 3 minutes pass.
+ */
 async function waitReady(pid) {
   for (let i = 0; i < 180; i += 1) {
-    // The port counts only while our broker process is alive and still ours.
-    if ((await portOpen(BROKER_PORT)) && alive(pid) && classifyPid({ alive: true, commandLine: processCommandLine(pid), configPath: paths.config }) !== "stale") {
-      console.log(`Kafka ${KAFKA_VERSION} running (pid ${pid}) on localhost:${BROKER_PORT}. Logs: ${paths.logFile}`);
-      return;
-    }
     if (!alive(pid)) break;
+    if (await portOpen(BROKER_PORT)) {
+      const kind = classifyPid({ alive: alive(pid), commandLine: processCommandLine(pid), configPath: paths.config });
+      if (kind === "ours") {
+        console.log(`Kafka ${KAFKA_VERSION} running (pid ${pid}) on localhost:${BROKER_PORT}. Logs: ${paths.logFile}`);
+        return;
+      }
+      // Never report a listener as our broker without verifying the process; kafka.pid is kept for a retry.
+      if (kind === "unknown") fail(`port ${BROKER_PORT} is open but the command line of pid ${pid} could not be read to check it is Kafka; ${paths.pidFile} kept`);
+      fail(`port ${BROKER_PORT} is open but pid ${pid} is not this broker; see ${paths.logFile}`);
+    }
     await new Promise((r) => setTimeout(r, 1000));
   }
   fail(`broker did not open port ${BROKER_PORT}; see ${paths.logFile}`);
 }
 
-/** One start at a time: two concurrent starts could both see no broker and launch two. */
+/**
+ * One start at a time: two concurrent starts could both see no broker and launch two. The lock is
+ * created atomically ("wx") with our PID inside, and only its creator removes it. A lock left by an
+ * interrupted start is never deleted automatically: deciding it is stale and deleting it are two
+ * steps, and another start could take the lock in between, so the user is told to remove it instead.
+ */
 function withStartLock(fn) {
   const lock = join(paths.run, "start.lock");
   mkdirSync(paths.run, { recursive: true });
-  // A lock older than the 3-minute readiness wait plus margin is left by a killed start.
-  if (existsSync(lock) && Date.now() - statSync(lock).mtimeMs > 5 * 60 * 1000) rmSync(lock, { force: true });
   let fd;
   try {
     fd = openSync(lock, "wx");
-  } catch {
-    fail(`another kafka:start is running (${lock}); wait for it, or delete the file if it was interrupted`);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    let owner = "";
+    try {
+      owner = readFileSync(lock, "utf8").trim(); // only for the message; nothing is decided on it
+    } catch {
+      // removed by its owner in the meantime
+    }
+    const ownerPid = Number(owner);
+    if (Number.isInteger(ownerPid) && ownerPid > 0 && alive(ownerPid)) fail(`another kafka:start (pid ${ownerPid}) is running; wait for it to finish`);
+    fail(`a previous kafka:start${owner ? ` (pid ${owner})` : ""} did not finish and left ${lock}; if no kafka:start is running, delete that file and run kafka:start again`);
   }
+  writeSync(fd, String(process.pid));
   closeSync(fd);
   return Promise.resolve()
     .then(fn)

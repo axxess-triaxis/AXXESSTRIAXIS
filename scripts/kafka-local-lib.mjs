@@ -95,7 +95,8 @@ export function mainClassFromScript(shText) {
   const line = shText.split(/\r?\n/).find((l) => /kafka-run-class\.sh/.test(l) && /^\s*exec\b/.test(l));
   if (!line) return null;
   const tokens = line.split(/\s+/).filter(Boolean);
-  const cls = tokens.find((t) => /^[a-z]+(\.[A-Za-z0-9_$]+){2,}$/.test(t));
+  // A dotted Java class name, two parts or more: kafka-server-start.sh runs plain "kafka.Kafka".
+  const cls = tokens.find((t) => /^[a-z]+(\.[A-Za-z0-9_$]+)+$/.test(t));
   return cls ?? null;
 }
 
