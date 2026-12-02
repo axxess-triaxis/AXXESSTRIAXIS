@@ -9,7 +9,7 @@
 //   pnpm run kafka:cli -- <tool> [args]     e.g. kafka-topics --list --bootstrap-server localhost:9092
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import { basename, join } from "node:path";
 import { Readable } from "node:stream";
@@ -17,6 +17,8 @@ import { pipeline } from "node:stream/promises";
 import {
   BINARY_TARBALL,
   BROKER_PORT,
+  checkBinaryTarball,
+  classifyPid,
   COMPLETE_MARKER,
   KAFKA_VERSION,
   defaultTarball,
@@ -138,6 +140,11 @@ function unpackInto(tarball, dir) {
 }
 
 async function install({ tarball, fromSource }) {
+  // Checked before anything else, so a wrong --tarball is reported even when Kafka is already installed.
+  if (tarball && !fromSource) {
+    const refused = checkBinaryTarball(tarball);
+    if (refused) fail(refused);
+  }
   if (isComplete(paths.dist)) {
     console.log(`Kafka ${KAFKA_VERSION} already installed at ${paths.dist}`);
     return;
@@ -219,7 +226,8 @@ function processCommandLine(pid) {
   const res = isWin
     ? spawnSync(POWERSHELL, ["-NoProfile", "-NonInteractive", "-Command", `(Get-CimInstance Win32_Process -Filter "ProcessId=${pid}").CommandLine`], { encoding: "utf8" })
     : spawnSync(PS, ["-o", "args=", "-p", String(pid)], { encoding: "utf8" });
-  return res.status === 0 ? res.stdout.trim() : "";
+  // null = the lookup itself failed (ps or PowerShell missing or blocked): that says nothing about the process.
+  return !res.error && res.status === 0 ? res.stdout.trim() : null;
 }
 
 /**
@@ -230,7 +238,11 @@ function processCommandLine(pid) {
 function brokerPid() {
   if (!existsSync(paths.pidFile)) return null;
   const pid = Number(readFileSync(paths.pidFile, "utf8").trim());
-  if (Number.isInteger(pid) && pid > 0 && alive(pid) && isBrokerCommandLine(processCommandLine(pid), paths.config)) return pid;
+  const valid = Number.isInteger(pid) && pid > 0;
+  const isAlive = valid && alive(pid);
+  const kind = classifyPid({ alive: isAlive, commandLine: isAlive ? processCommandLine(pid) : null, configPath: paths.config });
+  if (kind === "ours") return pid;
+  if (kind === "unknown") fail(`could not read the command line of pid ${pid} to check it is Kafka; ${paths.pidFile} kept`);
   rmSync(paths.pidFile, { force: true });
   return null;
 }
@@ -251,7 +263,8 @@ function portOpen(port, timeoutMs = 1000) {
 /** Succeeds only once port 9092 is open; fails if the broker process exits first or 3 minutes pass. */
 async function waitReady(pid) {
   for (let i = 0; i < 180; i += 1) {
-    if (await portOpen(BROKER_PORT)) {
+    // The port counts only while our broker process is alive and still ours.
+    if ((await portOpen(BROKER_PORT)) && alive(pid) && classifyPid({ alive: true, commandLine: processCommandLine(pid), configPath: paths.config }) !== "stale") {
       console.log(`Kafka ${KAFKA_VERSION} running (pid ${pid}) on localhost:${BROKER_PORT}. Logs: ${paths.logFile}`);
       return;
     }
@@ -259,6 +272,24 @@ async function waitReady(pid) {
     await new Promise((r) => setTimeout(r, 1000));
   }
   fail(`broker did not open port ${BROKER_PORT}; see ${paths.logFile}`);
+}
+
+/** One start at a time: two concurrent starts could both see no broker and launch two. */
+function withStartLock(fn) {
+  const lock = join(paths.run, "start.lock");
+  mkdirSync(paths.run, { recursive: true });
+  // A lock older than the 3-minute readiness wait plus margin is left by a killed start.
+  if (existsSync(lock) && Date.now() - statSync(lock).mtimeMs > 5 * 60 * 1000) rmSync(lock, { force: true });
+  let fd;
+  try {
+    fd = openSync(lock, "wx");
+  } catch {
+    fail(`another kafka:start is running (${lock}); wait for it, or delete the file if it was interrupted`);
+  }
+  closeSync(fd);
+  return Promise.resolve()
+    .then(fn)
+    .finally(() => rmSync(lock, { force: true }));
 }
 
 async function start() {
@@ -309,7 +340,13 @@ async function stop() {
     return;
   }
   if (isWin) spawnSync(TASKKILL, ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
-  else process.kill(pid, "SIGTERM");
+  else {
+    try {
+      process.kill(pid, "SIGTERM");
+    } catch (error) {
+      if (error.code !== "ESRCH") throw error; // exited on its own since brokerPid() checked it
+    }
+  }
   for (let i = 0; i < 30 && alive(pid); i += 1) await new Promise((r) => setTimeout(r, 1000));
   if (alive(pid)) fail(`pid ${pid} did not stop`);
   rmSync(paths.pidFile, { force: true });
@@ -345,7 +382,7 @@ try {
   } catch (error) {
     fail(error.message);
   }
-  const handlers = { install: () => install(parsed), start, stop, status, cli: () => cli(parsed.rest) };
+  const handlers = { install: () => install(parsed), start: () => withStartLock(start), stop, status, cli: () => cli(parsed.rest) };
   await handlers[parsed.command]();
 } catch (error) {
   if (!(error instanceof KafkaLocalError)) throw error;

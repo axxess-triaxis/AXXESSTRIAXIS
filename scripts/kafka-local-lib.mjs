@@ -143,6 +143,23 @@ export function isBrokerCommandLine(commandLine, configPath, platform = process.
 }
 
 /**
+ * What a PID in kafka.pid is: "ours" (our kafka.Kafka with our config), "stale" (dead, or another
+ * program), or "unknown" (alive, but its command line could not be read, so commandLine is null).
+ * Only "stale" justifies deleting kafka.pid.
+ */
+export function classifyPid({ alive, commandLine, configPath, platform = process.platform }) {
+  if (!alive) return "stale";
+  if (commandLine === null) return "unknown";
+  return isBrokerCommandLine(commandLine, configPath, platform) ? "ours" : "stale";
+}
+
+/** null when the path names the pinned binary release, else why it is refused. */
+export function checkBinaryTarball(path) {
+  const name = path.split(/[\\/]/).pop();
+  return name === BINARY_TARBALL ? null : `expected ${BINARY_TARBALL}, got ${name}; this script installs Kafka ${KAFKA_VERSION} only`;
+}
+
+/**
  * Absolute path to java: JAVA_HOME first, then a PATH lookup done here (not by the OS), so the
  * script never runs a bare "java" resolved implicitly from PATH.
  */

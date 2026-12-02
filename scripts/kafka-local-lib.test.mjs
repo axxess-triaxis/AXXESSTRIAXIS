@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   BINARY_TARBALL,
   KAFKA_VERSION,
+  checkBinaryTarball,
+  classifyPid,
   findJava,
   isBrokerCommandLine,
   isSourceTarball,
@@ -45,6 +47,22 @@ describe("kafka-local helpers", () => {
     expect(isBrokerCommandLine(`java kafka.KafkaTool ${cfg}`, cfg, "win32")).toBe(false);
     expect(isBrokerCommandLine("", cfg)).toBe(false);
     expect(isBrokerCommandLine("/usr/bin/java -cp /k/libs/* kafka.Kafka /home/me/run/server.properties", "/home/me/run/server.properties", "linux")).toBe(true);
+  });
+
+  it("classifies a recorded PID: ours, stale, or unknown when the lookup itself failed", () => {
+    const cfg = "/home/me/run/server.properties";
+    const ours = `/usr/bin/java -cp /k/libs/* kafka.Kafka ${cfg}`;
+    expect(classifyPid({ alive: true, commandLine: ours, configPath: cfg, platform: "linux" })).toBe("ours");
+    expect(classifyPid({ alive: true, commandLine: "/usr/bin/vim notes.txt", configPath: cfg, platform: "linux" })).toBe("stale");
+    expect(classifyPid({ alive: false, commandLine: null, configPath: cfg, platform: "linux" })).toBe("stale");
+    // ps or PowerShell missing or failing says nothing about the process: keep kafka.pid.
+    expect(classifyPid({ alive: true, commandLine: null, configPath: cfg, platform: "linux" })).toBe("unknown");
+  });
+
+  it("accepts only the pinned binary release as --tarball", () => {
+    expect(checkBinaryTarball(`C:\\Users\\me\\Downloads\\${BINARY_TARBALL}`)).toBe(null);
+    expect(checkBinaryTarball(`/tmp/${BINARY_TARBALL}`)).toBe(null);
+    expect(checkBinaryTarball("/tmp/kafka_2.13-4.3.0.tgz")).toContain(`expected ${BINARY_TARBALL},`);
   });
 
   it("finds java by absolute path: JAVA_HOME first, then absolute PATH entries only", () => {
