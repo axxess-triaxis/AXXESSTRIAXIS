@@ -14,13 +14,13 @@ Issue ID: none (founder request in session, 2026-11-26)
 Title: Local single-node Kafka 4.4.0 dev broker
 Origin plan: session plan file (plan mode, approved 2026-11-26); scope changed to the prebuilt release by founder choice the same day
 Research artifact: none separate; findings are in Errors below and in `docs/KAFKA_LOCAL.md` Troubleshooting
-Implementation commit(s): `f7495636` (broker scripts), `d6abaf9f` (stop waits for the port; this closeout), `bfe6ef77` (review fixes, 2026-12-02)
+Implementation commit(s): `f7495636` (broker scripts), `d6abaf9f` (stop waits for the port; this closeout), `bfe6ef77` (review fixes, 2026-12-02), `3b92e055` (second review round, 2026-12-02)
 PR: axxess-triaxis/AXXESSTRIAXIS#614 (open, not merged)
 Branch: `feat/kafka-local-broker`, rebased on `main` at `f1a86222` on 2026-11-30
 Files changed:
 - `scripts/kafka-local.mjs` (new): `install`, `start`, `stop`, `status`, `cli`
 - `scripts/kafka-local-lib.mjs` (new): pure helpers
-- `scripts/kafka-local-lib.test.mjs` (new): 11 tests
+- `scripts/kafka-local-lib.test.mjs` (new): 13 tests
 - `docs/KAFKA_LOCAL.md` (new)
 - `package.json`: `kafka:install`, `kafka:start`, `kafka:stop`, `kafka:status`, `kafka:cli`
 - this closeout
@@ -94,6 +94,14 @@ Live check on this machine (2026-12-02, Windows 11):
 - `pnpm run -s kafka:cli -- kafka-topics --bootstrap-server localhost:9092 --list` -> `__consumer_offsets`, `axxess-smoke`, `axxess-smoke-1130`, exit 0.
 - `kafka:stop` -> `Kafka stopped (pid 33712)`, exit 0.
 - No `JAVA_HOME`, `PATH=C:\Windows\System32`: `kafka:cli` -> `kafka-local: java not found. Install Java 17 or later and set JAVA_HOME or add it to PATH.`, exit 1.
+
+Second review round (Mergestorm, Gitar, CodeRabbit on `bfe6ef77`), fixed in `3b92e055`:
+- A failed command-line lookup is now "unknown" (`classifyPid`): `kafka.pid` is kept and the command stops with a message, instead of deleting the file and orphaning a live broker.
+- `--tarball` must be named `kafka_2.13-4.4.0.tgz` (`checkBinaryTarball`), checked before anything else.
+- `ESRCH` on POSIX stop counts as already stopped. One start at a time via `run/start.lock`. Ready only while the recorded PID is alive and still ours.
+- Disputed, not changed: "do not advertise the CONTROLLER listener". With `controller.quorum.bootstrap.servers` (dynamic quorum, `format --standalone`), Kafka 4.x expects the controller listener in `advertised.listeners`; the broker with this exact config started and served topics in every live run above.
+- Tests: the 2 new tests failed before the fix (`Tests 2 failed | 11 passed (13)`) and pass after (`Tests 13 passed (13)`).
+- Live check (2026-12-02): stale PID of an unrelated process -> `stop` says not running, process alive; two starts 3 s apart -> second exits 1 with `another kafka:start is running`, first `Kafka 4.4.0 running (pid 29900)`, lock removed; `start` again -> reports pid 29900; `stop` -> `Kafka stopped (pid 29900)`; `install --tarball /tmp/kafka_2.13-4.3.0.tgz` -> exit 1 with `expected kafka_2.13-4.4.0.tgz`.
 
 Not checked live: interrupted unpack and a corrupted download (logic covered by the marker and delete paths in code, no automated test since they need `tar` and the network); macOS and Linux paths.
 
