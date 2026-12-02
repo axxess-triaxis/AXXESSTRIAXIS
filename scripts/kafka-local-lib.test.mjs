@@ -73,6 +73,10 @@ describe("kafka-local helpers", () => {
     // Relative and empty PATH entries are skipped, so a java.exe in the working directory never runs.
     expect(findJava({ env: { Path: ".;;bin;C:\\jdk\\bin" }, platform: "win32", exists: has(new Set([".\\java.exe", "./java.exe", "bin/java.exe", "C:\\jdk\\bin/java.exe"])), join })).toBe("C:\\jdk\\bin/java.exe");
     expect(findJava({ env: { PATH: "/usr/bin" }, platform: "linux", exists: () => false, join })).toBe(null);
+    // A relative JAVA_HOME is skipped too, so ./bin/java in the working tree never runs.
+    expect(findJava({ env: { JAVA_HOME: ".", PATH: "/usr/bin" }, platform: "linux", exists: has(new Set(["./bin/java", "/usr/bin/java"])), join })).toBe("/usr/bin/java");
+    expect(findJava({ env: { JAVA_HOME: "C:\\Program Files\\jdk" }, platform: "win32", exists: has(new Set(["C:\\Program Files\\jdk/bin/java.exe"])), join })).toBe("C:\\Program Files\\jdk/bin/java.exe");
+    expect(findJava({ env: { JAVA_HOME: "jdk" }, platform: "win32", exists: has(new Set(["jdk/bin/java.exe"])), join })).toBe(null);
   });
 
   it("parses Apache's spaced, multi-line .sha512 format", () => {

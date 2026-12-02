@@ -295,15 +295,8 @@ function withStartLock(fn) {
     fd = openSync(lock, "wx");
   } catch (error) {
     if (error.code !== "EEXIST") throw error;
-    let owner = "";
-    try {
-      owner = readFileSync(lock, "utf8").trim(); // only for the message; nothing is decided on it
-    } catch {
-      // removed by its owner in the meantime
-    }
-    const ownerPid = Number(owner);
-    if (Number.isInteger(ownerPid) && ownerPid > 0 && alive(ownerPid)) fail(`another kafka:start (pid ${ownerPid}) is running; wait for it to finish`);
-    fail(`a previous kafka:start${owner ? ` (pid ${owner})` : ""} did not finish and left ${lock}; if no kafka:start is running, delete that file and run kafka:start again`);
+    // The lock is not read or checked here: any step between finding it and acting on it would race.
+    fail(`${lock} exists: another kafka:start is running, or an earlier one did not finish. Wait for a running one; if none is running, delete that file and run kafka:start again`);
   }
   writeSync(fd, String(process.pid));
   closeSync(fd);

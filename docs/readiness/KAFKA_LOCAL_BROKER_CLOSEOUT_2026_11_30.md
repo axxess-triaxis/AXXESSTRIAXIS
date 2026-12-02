@@ -112,6 +112,13 @@ Third review round (CodeQL, Mergestorm, CodeRabbit, Gitar CI summary on `26c1565
 - Live check (2026-12-02, from `26c15659` plus these changes): `pnpm run --silent kafka:cli -- kafka-server-start --version` -> `4.4.0`; lock left with dead pid 999999 -> `start` exit 1, `a previous kafka:start (pid 999999) did not finish...`, lock kept; lock held by live pid 23024 -> `start` exit 1, `another kafka:start (pid 23024) is running`; then `start` -> `Kafka 4.4.0 running (pid 6320)`, exit 0; topic `axxess-smoke-1202`, sent and received `hello-axxess-1796220430` (`ROUNDTRIP MATCH`); `stop` -> `Kafka stopped (pid 6320)`; `status` -> stopped, port closed.
 - Not caused by this PR: "pnpm Critical Vulnerability Gate" (job 143404801756) fails on `cross-spawn@7.0.6` (GHSA-ghv9-86vm-4v8m, critical, published 2026-12-01 02:58 UTC, fixed in 7.1.0). It is in `main`'s lockfile; this PR changes no dependency files. Every CI run fails this gate until `main` updates `cross-spawn`.
 
+Fourth review round (CodeQL alert 58, Mergestorm on `230d8dda`), fixed in the commit after it:
+- Start lock still read the existing lock file after the failed create (CodeQL alert 58, file-system race). The lock is no longer read or checked at all: an existing lock stops `start` with one message (a start is running, or an earlier one did not finish; delete the file if none is running). The owner PID is still written into the lock for the user to see.
+- A relative `JAVA_HOME` (for example `.`) was used as is, so `./bin/java` in the working tree could run. `JAVA_HOME` now gets the same absolute-path check as `PATH` entries.
+- Tests: new assertions for a relative and an absolute Windows `JAVA_HOME`; `Tests 13 passed (13)`; ESLint on the three scripts: exit 0.
+- Live check (2026-12-02): lock file present -> `start` exit 1 with the new message, nothing launched; `kafka:cli kafka-server-start --version` -> `4.4.0` (Java found through the absolute `JAVA_HOME`).
+- CI at `230d8dda`: every check passed except the vulnerability gate (cross-spawn on `main`, above), the four Vercel checks (`Account is blocked.`) and CodeQL (alert 58, fixed here).
+
 Corrupted download, checked live 2026-11-30: a file containing `corrupted` saved as `download/kafka_2.13-4.4.0.tgz` under a scratch `KAFKA_LOCAL_HOME` -> SHA-512 mismatch reported, file deleted, `deleted the bad download ...; run kafka:install again`, exit 1 (after the Node exit crash was fixed by throwing instead of `process.exit`).
 
 Not checked live: an interrupted unpack (covered by the `.tmp` rename and completion marker; no automated test, since it needs `tar`); macOS and Linux paths.

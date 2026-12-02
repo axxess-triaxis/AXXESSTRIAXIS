@@ -161,17 +161,18 @@ export function checkBinaryTarball(path) {
 }
 
 /**
- * Absolute path to java: JAVA_HOME first, then a PATH lookup done here (not by the OS), so the
+ * Absolute path to java: an absolute JAVA_HOME first, then a PATH lookup done here (not by the OS), so the
  * script never runs a bare "java" resolved implicitly from PATH.
  */
 export function findJava({ env = process.env, platform = process.platform, exists, join: joinPath }) {
   const exe = platform === "win32" ? "java.exe" : "java";
+  // Only absolute directories: a relative or empty entry would resolve against the cwd.
+  const absolute = (dir) => Boolean(dir) && (platform === "win32" ? /^[A-Za-z]:[\\/]/.test(dir) : dir.startsWith("/"));
   const candidates = [];
-  if (env.JAVA_HOME) candidates.push(joinPath(env.JAVA_HOME, "bin", exe));
+  if (absolute(env.JAVA_HOME)) candidates.push(joinPath(env.JAVA_HOME, "bin", exe));
   const pathVar = env.PATH ?? env.Path ?? "";
   for (const dir of pathVar.split(platform === "win32" ? ";" : ":")) {
-    // Only absolute directories: a relative or empty PATH entry would resolve against the cwd.
-    if (dir && (platform === "win32" ? /^[A-Za-z]:[\\/]/.test(dir) : dir.startsWith("/"))) candidates.push(joinPath(dir, exe));
+    if (absolute(dir)) candidates.push(joinPath(dir, exe));
   }
   return candidates.find((c) => exists(c)) ?? null;
 }
