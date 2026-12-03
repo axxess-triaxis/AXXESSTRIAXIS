@@ -106,6 +106,20 @@ Errors hit this session:
 - Synthetics wizard (`npx.cmd @grafana/cloud-setup synthetics`): still waiting at npm's install prompt in
   the founder's terminal; no synthetic checks exist. Owner: founder.
 
+- PR #621 review (CodeRabbit, 2026-12-04), confirmed against faro-cli 0.13.4 `cli.cjs` before acting:
+  (a) `findMapFiles(dir, recursive = false)` only searched `.next/static` itself, while Turbopack writes
+  maps under `static/chunks/...`, so the upload would have found no maps; (b) without
+  `keepSourcemaps` the CLI deletes each map after upload (`uploadFilesInChunks`), before Sentry's own
+  upload, which would have silently broken Sentry symbolication once the Faro key is set; (c) `execFile`
+  had no timeout, so a hung `curl` would hang `next build`. Resolution: `--recursive`,
+  `--keep-sourcemaps`, and `FARO_UPLOAD_EXEC_OPTIONS` (5 min timeout, 16 MiB buffer). Regression tests
+  failed first (`Tests 3 failed | 6 passed (9)`), then `Tests 16 passed (16)` across both Faro files.
+- PR #621 CI, "pnpm Critical Vulnerability Gate": `pnpm audit --prod --audit-level critical` reports
+  `cross-spawn` `>=7.0.0 <7.1.0` (command injection on Windows), path `apps__mobile>expo>@expo/cli>...`
+  only; not from Faro. Repo-wide since 2026-12-03; patched 7.1.0 is installable under
+  `minimumReleaseAge` after 2026-12-05 18:48 UTC. Owner: the cross-spawn override PR, not this one.
+- PR #621 CI, 4 Vercel checks: "Account is blocked." Founder-side account state, not this change.
+
 Decision outcomes:
 - Decision: SDK + faro-cli upload in the Sentry-wrapped after-compile hook, runtime bundle ID.
   Outcome: Pending, review by 2026-12-10 (needs the founder's env vars and one real error in Grafana with

@@ -38,14 +38,24 @@ export function planFaroUpload({ distDir, env }) {
       bundleId,
       "--output-path",
       path.join(distDir, "static"),
+      // Turbopack writes maps under static/chunks/...; faro-cli only searches the top folder without it.
+      "--recursive",
+      // faro-cli deletes each map after upload by default, before Sentry (which runs after this hook)
+      // uploads them. Sentry stays the one that deletes the maps.
+      "--keep-sourcemaps",
       "--gzip-contents",
     ],
   };
 }
 
+// A hung upload (faro-cli shells out to curl) must not hang `next build`: the timeout kills the child
+// and rejects, which uploadFaroSourcemaps turns into "failed". The larger buffer keeps verbose CLI
+// output from killing the child at execFile's 1 MiB default.
+export const FARO_UPLOAD_EXEC_OPTIONS = { timeout: 5 * 60_000, maxBuffer: 16 * 1024 * 1024 };
+
 function runNode(script, args) {
   return new Promise((resolve, reject) => {
-    execFile(process.execPath, [script, ...args], { env: process.env }, (error, stdout, stderr) => {
+    execFile(process.execPath, [script, ...args], { env: process.env, ...FARO_UPLOAD_EXEC_OPTIONS }, (error, stdout, stderr) => {
       if (stdout) process.stdout.write(stdout);
       if (stderr) process.stderr.write(stderr);
       if (error) reject(error);

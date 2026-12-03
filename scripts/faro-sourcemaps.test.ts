@@ -1,6 +1,11 @@
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { FARO_SOURCEMAP_SETTINGS, planFaroUpload, uploadFaroSourcemaps } from "./faro-sourcemaps.mjs";
+import {
+  FARO_SOURCEMAP_SETTINGS,
+  FARO_UPLOAD_EXEC_OPTIONS,
+  planFaroUpload,
+  uploadFaroSourcemaps,
+} from "./faro-sourcemaps.mjs";
 
 const ready = { FARO_SOURCEMAP_API_KEY: "test-key", VERCEL_GIT_COMMIT_SHA: "21ab9c0f" };
 
@@ -29,6 +34,27 @@ describe("planFaroUpload", () => {
     );
     expect(args).not.toContain("test-key");
     expect(args).not.toContain("--api-key");
+  });
+
+  // PR #621 review: Turbopack writes maps under .next/static/chunks/..., and faro-cli 0.13.4 only
+  // searches the top folder unless --recursive is passed (findMapFiles(dir, recursive = false)).
+  it("searches nested folders for maps", () => {
+    expect(planFaroUpload({ distDir: ".next", env: ready }).args).toContain("--recursive");
+  });
+
+  // PR #621 review: without --keep-sourcemaps faro-cli deletes each map after uploading it, before
+  // Sentry (which runs after this hook) can upload them. Sentry must stay the one that deletes.
+  it("keeps the maps for Sentry's upload", () => {
+    expect(planFaroUpload({ distDir: ".next", env: ready }).args).toContain("--keep-sourcemaps");
+  });
+});
+
+describe("FARO_UPLOAD_EXEC_OPTIONS", () => {
+  // PR #621 review: a hung curl must not hang `next build`; a timeout rejects into the "failed" path.
+  it("bounds the CLI child process in time and output", () => {
+    expect(FARO_UPLOAD_EXEC_OPTIONS.timeout).toBeGreaterThan(0);
+    expect(FARO_UPLOAD_EXEC_OPTIONS.timeout).toBeLessThanOrEqual(5 * 60_000);
+    expect(FARO_UPLOAD_EXEC_OPTIONS.maxBuffer).toBeGreaterThan(1024 * 1024);
   });
 });
 
