@@ -3,6 +3,8 @@
 // log_agent_call). CALLISMATIC_URL and CALLISMATIC_API_KEY are server-only environment variables;
 // without them nothing is sent.
 
+import { trimCharEnd } from "../../utils/string";
+
 export type AgentCallRequest = {
   jobId: string;
   leadId: string;
@@ -31,7 +33,7 @@ export async function startAgentCall(request: AgentCallRequest, fetchImpl: typeo
 
   let response: Response;
   try {
-    response = await fetchImpl(`${base.replace(/\/+$/, "")}/api/outbound-calls`, {
+    response = await fetchImpl(`${trimCharEnd(base, "/")}/api/outbound-calls`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key },
       body: JSON.stringify({

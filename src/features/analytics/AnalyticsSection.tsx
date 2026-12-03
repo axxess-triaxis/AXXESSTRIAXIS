@@ -17,6 +17,7 @@ import {
   getDashboardProjects,
 } from "../dashboard/data";
 import { getApprovalCycleTimeTrend, type ApprovalCycleTimePoint } from "./data";
+import { parseMillions } from "./money";
 import { ExportReportModal } from "./ExportReportModal";
 
 type LiveProject = Awaited<ReturnType<typeof getDashboardProjects>>[number];
@@ -95,8 +96,8 @@ export const AnalyticsSection = () => {
     let isMounted = true;
     fetchDashboardProjectsAndPrograms(tenantScope)
       .then((prefetched) => {
-        if (!isMounted) return;
-        getDashboardProjects(tenantScope, prefetched).then((rows) => {
+        if (!isMounted) return undefined;
+        return getDashboardProjects(tenantScope, prefetched).then((rows) => {
           if (isMounted) setLiveProjects(rows);
         });
       })
@@ -104,9 +105,13 @@ export const AnalyticsSection = () => {
         if (isMounted) setLiveProjects([]);
       });
 
-    getApprovalCycleTimeTrend(tenantScope).then((rows) => {
-      if (isMounted) setLiveApprovalCycleTrend(rows);
-    });
+    getApprovalCycleTimeTrend(tenantScope)
+      .then((rows) => {
+        if (isMounted) setLiveApprovalCycleTrend(rows);
+      })
+      .catch(() => {
+        if (isMounted) setLiveApprovalCycleTrend([]);
+      });
 
     return () => {
       isMounted = false;
@@ -127,7 +132,7 @@ export const AnalyticsSection = () => {
   // it by risk would be circular). Demo mode's filter state never changes (no UI to change it), so
   // this is a no-op there -- demoProjects flows through unfiltered, matching pre-Sprint-2 behavior.
   const departmentOptions = useMemo(
-    () => Array.from(new Set(liveProjects.map((project) => project.dept))).sort(),
+    () => Array.from(new Set(liveProjects.map((project) => project.dept))).sort((a, b) => a.localeCompare(b)),
     [liveProjects],
   );
   const projectOptions = useMemo(
@@ -402,8 +407,8 @@ export const AnalyticsSection = () => {
           {demoMode ? (
             <div className="space-y-3">
               {demoProjects.slice(0, 5).map((project) => {
-                const spent = parseFloat(project.spent.replace("$", "").replace("M", ""));
-                const budget = parseFloat(project.budget.replace("$", "").replace("M", ""));
+                const spent = parseMillions(project.spent);
+                const budget = parseMillions(project.budget);
                 const util = Math.round((spent / budget) * 100);
                 return (
                   <div key={project.id}>
@@ -522,8 +527,8 @@ export const AnalyticsSection = () => {
                       {demoMode ? (
                         (() => {
                           const demoProject = project as unknown as { spent: string; budget: string };
-                          const spent = parseFloat(demoProject.spent.replace("$", "").replace("M", ""));
-                          const budget = parseFloat(demoProject.budget.replace("$", "").replace("M", ""));
+                          const spent = parseMillions(demoProject.spent);
+                          const budget = parseMillions(demoProject.budget);
                           const util = Math.round((spent / budget) * 100);
                           return (
                             <td className="px-4 py-2.5 font-mono text-[10px] text-[#5F6B73]">{demoProject.spent} / {demoProject.budget} <span className={util > 90 ? "text-[#8B1E2D]" : ""}>({util}%)</span></td>

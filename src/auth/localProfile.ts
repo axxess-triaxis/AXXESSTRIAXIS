@@ -31,21 +31,47 @@ export function mergeUserProfile(user: UserContext, profile: LocalUserProfile): 
   };
 }
 
-export function loadStoredUserProfile(user: UserContext): LocalUserProfile | undefined {
+// Display preferences only. The email address is deliberately not kept in localStorage (CodeQL
+// js/clear-text-storage-of-sensitive-data): it always comes from the signed-in session or the
+// server profile, so a copy on the device adds nothing but exposure.
+type StoredProfileField = "displayName" | "avatarInitials" | "avatarPath" | "availability" | "department" | "title" | "timezone";
+export type StoredUserProfile = Partial<Pick<UserContext, StoredProfileField>>;
+
+const storedTextFields = ["displayName", "avatarInitials", "avatarPath", "department", "title", "timezone"] as const;
+const availabilityValues = new Set<string>(["public", "private", "inactive"]);
+
+function pickStoredFields(source: Record<string, unknown>): StoredUserProfile {
+  const picked: Record<string, string> = {};
+  for (const field of storedTextFields) {
+    const value = source[field];
+    if (typeof value === "string") picked[field] = value;
+  }
+  const availability = source.availability;
+  if (typeof availability === "string" && availabilityValues.has(availability)) picked.availability = availability;
+  return picked as StoredUserProfile;
+}
+
+export function loadStoredUserProfile(user: UserContext): StoredUserProfile | undefined {
   if (typeof window === "undefined") return undefined;
   const raw = window.localStorage.getItem(profileStorageKey(user));
   if (!raw) return undefined;
 
   try {
-    return JSON.parse(raw) as LocalUserProfile;
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? pickStoredFields(parsed as Record<string, unknown>) : undefined;
   } catch {
     return undefined;
   }
 }
 
-export function saveStoredUserProfile(user: UserContext, profile: LocalUserProfile) {
+/**
+ * Saves the user's own profile edits (`edits`, what they typed) on top of what is already stored.
+ * Values from the auth session are not written here: they are reloaded from the session each time.
+ */
+export function saveStoredUserProfile(user: UserContext, edits: LocalUserProfile) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(profileStorageKey(user), JSON.stringify(profile));
+  const next = { ...(loadStoredUserProfile(user) ?? {}), ...pickStoredFields(edits as Record<string, unknown>) };
+  window.localStorage.setItem(profileStorageKey(user), JSON.stringify(next));
 }
 
 export function createUserProfile(user: UserContext, input: LocalUserProfile) {

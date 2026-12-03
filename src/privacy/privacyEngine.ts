@@ -23,7 +23,9 @@ export type PrivacyExecutionStep = {
   requiresApproval: boolean;
 };
 
-const piiPattern = /(?:[\w.%+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d -]{7,}\d)/gi;
+// Bounded repetition (RFC 5321 length limits for e-mail, 32 characters for a phone number) keeps
+// every match attempt short, so masking stays linear on long input (Sonar S8786).
+const piiPattern = /(?:[\w.%+-]{1,64}@[\w.-]{1,253}\.[a-z]{2,24}|\+?\d[\d -]{7,30}\d)/gi;
 
 export function maskPii(input: string): string {
   return input.replace(piiPattern, "[redacted]");

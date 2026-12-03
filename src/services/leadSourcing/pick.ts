@@ -100,7 +100,7 @@ export type PickOptions = { verify?: Verifier; budget?: Budget; date: string };
 export async function pickCandidate(site: SiteResult, options: PickOptions): Promise<Candidate | undefined> {
   const person = bestPerson(site);
   if (!person) return undefined;
-  const evidence = [`${person.role} named on ${person.via === "registry" ? person.url : person.url} (${person.via})`];
+  const evidence = [`${person.role} named on ${person.url} (${person.via})`];
   if (person.doctor) evidence.push("site writes Dr. before the name");
   let score = roleRank(person.role) * 10;
   const base = { seed: site.seed, contactName: person.name, role: person.role };
