@@ -147,12 +147,12 @@ function applyAndroid() {
   );
 
   replaceOrWarn(buildGradle, [
-    [/namespace\s*=?\s*['"][^'"]+['"]/, "namespace resolvedApplicationId"],
-    [/compileSdk(?:Version)?\s*=?\s*(?:rootProject\.ext\.\w+|\d+)/, "compileSdk 36"],
-    [/applicationId\s*=?\s*['"][^'"]+['"]/, "applicationId resolvedApplicationId"],
-    [/targetSdk(?:Version)?\s*=?\s*(?:rootProject\.ext\.\w+|\d+)/, "targetSdk 36"],
-    [/versionCode\s*=?\s*\d+/, "versionCode resolvedVersionCode"],
-    [/versionName\s*=?\s*['"][^'"]+['"]/, "versionName resolvedVersionName"],
+    [/namespace\s*(?:=\s*)?['"][^'"]+['"]/, "namespace resolvedApplicationId"],
+    [/compileSdk(?:Version)?\s*(?:=\s*)?(?:rootProject\.ext\.\w+|\d+)/, "compileSdk 36"],
+    [/applicationId\s*(?:=\s*)?['"][^'"]+['"]/, "applicationId resolvedApplicationId"],
+    [/targetSdk(?:Version)?\s*(?:=\s*)?(?:rootProject\.ext\.\w+|\d+)/, "targetSdk 36"],
+    [/versionCode\s*(?:=\s*)?\d+/, "versionCode resolvedVersionCode"],
+    [/versionName\s*(?:=\s*)?['"][^'"]+['"]/, "versionName resolvedVersionName"],
   ]);
 
   const buildGradleSource = readOptional(buildGradle);
@@ -178,7 +178,7 @@ function applyAndroid() {
 
     if (!source.includes("signingConfigs")) {
       source = source.replace(
-        /(\n\s*buildTypes\s*\{)/,
+        /(\n[ \t]*buildTypes\s*\{)/,
         [
           "",
           "    signingConfigs {",

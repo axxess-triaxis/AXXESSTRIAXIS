@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pointsAtLiteSurface } from "./lib/lite-target.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const liteConfigPath = join(repoRoot, "apps/mobile-lite-capacitor/capacitor.config.ts");
@@ -21,7 +22,7 @@ if (!existsSync(liteConfigPath)) {
   if (liteConfig.includes("CAPACITOR_APP_ID") || liteConfig.includes("ANDROID_APPLICATION_ID") || liteConfig.includes("IOS_BUNDLE_IDENTIFIER")) {
     failures.push("Lite Capacitor config must not reuse X0 mobile app identity variables.");
   }
-  if (!liteConfig.includes("/lite") && !liteConfig.includes("lite.triaxisventures.com")) {
+  if (!pointsAtLiteSurface(liteConfig)) {
     failures.push("Lite Capacitor server URL must point at the Lite surface, not the X0 root.");
   }
   if (!liteConfig.includes("mobile-lite-capacitor") && !liteConfig.includes("AXXESS Lite Mobile")) {

@@ -1,5 +1,6 @@
 import type { NavSection } from "../navigation";
 import type { RoleName } from "../../domain";
+import { trimCharBoth } from "../../utils/string";
 
 export type AppRoute = {
   id: string;
@@ -59,7 +60,7 @@ export function routeForSection(section: NavSection) {
 }
 
 export function routeForPath(pathname: string) {
-  const normalized = pathname.replace(/^\/+/, "").replace(/\/+$/, "") || "dashboard";
+  const normalized = trimCharBoth(pathname, "/") || "dashboard";
   const firstSegment = normalized.split("/")[0];
   return appRoutes.find((route) => route.path === normalized) ?? appRoutes.find((route) => route.path === firstSegment) ?? appRoutes[1];
 }

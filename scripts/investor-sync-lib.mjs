@@ -2,6 +2,30 @@
 // of network and filesystem access so every gate the workflow relies on is unit-tested directly in
 // scripts/investor-sync-lib.test.mjs. The I/O wrapper is scripts/investor-eod-sync.mjs.
 
+// The workflow copies only this file and investor-eod-sync.mjs out of the repository before it
+// runs them, so the two output guards below cannot be imported from scripts/lib/script-safety.mjs.
+// They are kept identical to it; scripts/investor-sync-lib.test.mjs checks that they agree.
+const LINE_BREAKS = /[\r\n\u2028\u2029]/g;
+const CONTROL_CHARS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g;
+
+/** One log or summary line: line breaks and control characters become spaces; long values are cut. */
+export function safeLogText(value, maxLength = 2000) {
+  const text = String(value).replaceAll(LINE_BREAKS, " ").replaceAll(CONTROL_CHARS, " ");
+  return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
+}
+
+const OUTPUT_KEY = /^[a-z][a-z0-9_]{0,63}$/;
+const OUTPUT_VALUE = /^[A-Za-z0-9._:/@+-]{0,200}$/;
+
+/** One `key=value` line for $GITHUB_OUTPUT; throws on anything that could start a second output. */
+export function githubOutputLine(key, value) {
+  const text = String(value ?? "");
+  if (!OUTPUT_KEY.test(key) || !OUTPUT_VALUE.test(text)) {
+    throw new Error(`Refusing GITHUB_OUTPUT entry ${JSON.stringify(safeLogText(key, 64))}.`);
+  }
+  return `${key}=${text}\n`;
+}
+
 export const LANDING_HOST = "landing.triaxisventures.com";
 export const INVESTOR_HOST = "investor.triaxisventures.com";
 
@@ -111,8 +135,10 @@ export function envNames(dotenvText) {
 /** Read one value from a dotenv file, used only for the non-secret demo-mode flag. */
 export function envValue(dotenvText, name) {
   for (const line of dotenvText.split(/\r?\n/)) {
-    const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(line);
-    if (match && match[1] === name) return match[2].trim().replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1");
+    // The name is matched up to "=" and the value is the rest of the line, read without a regex:
+    // the old `\s*=\s*(.*)$` pattern backtracked super-linearly (Sonar S8786).
+    const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(line);
+    if (match && match[1] === name) return line.slice(match[0].length).trim().replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1");
   }
   return undefined;
 }

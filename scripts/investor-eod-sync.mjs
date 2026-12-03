@@ -16,7 +16,27 @@ import {
   isOnMain,
   planSync,
   statusesAsCheckRuns,
+  githubOutputLine,
+  safeLogText,
 } from "./investor-sync-lib.mjs";
+
+// Values from the Vercel and GitHub APIs and from argv are checked before they reach a request
+// path, a log line, $GITHUB_OUTPUT or the step summary: a commit SHA must be 40 hex characters and
+// the repository must be a plain owner/name (Sonar S7044 / S8476 / S5145, CodeQL
+// js/http-to-file-access).
+const SHA = /^[0-9a-f]{40}$/;
+const REPOSITORY = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
+
+function checkedSha(value, label) {
+  if (typeof value !== "string" || !SHA.test(value)) throw new Error(`${label} is not a 40-character commit SHA.`);
+  return value;
+}
+
+function repository() {
+  const repo = requireEnv("GITHUB_REPOSITORY");
+  if (!REPOSITORY.test(repo)) throw new Error("GITHUB_REPOSITORY is not an owner/name pair.");
+  return repo;
+}
 
 function requireEnv(name) {
   const value = process.env[name];
@@ -28,17 +48,19 @@ function requireEnv(name) {
 }
 
 function output(key, value) {
-  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, githubOutputLine(key, value));
 }
 
 function summary(markdown) {
-  console.log(markdown);
-  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
+  // Each line is cleaned on its own, so a value can never start a new log or summary line.
+  const lines = markdown.split("\n").map((line) => safeLogText(line));
+  for (const line of lines) console.log(line);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
 }
 
 async function getJson(url, headers) {
   const response = await fetch(url, { headers });
-  if (!response.ok) throw new Error(`${url} -> HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`);
+  if (!response.ok) throw new Error(`${url} -> HTTP ${response.status}: ${safeLogText((await response.text()).slice(0, 300))}`);
   return response.json();
 }
 
@@ -54,8 +76,9 @@ function githubHeaders() {
   return { Authorization: `Bearer ${requireEnv("GITHUB_TOKEN")}`, Accept: "application/vnd.github+json" };
 }
 
-async function checkRunsFor(sha) {
-  const repo = requireEnv("GITHUB_REPOSITORY");
+async function checkRunsFor(rawSha) {
+  const repo = repository();
+  const sha = checkedSha(rawSha, "Landing commit");
   const runs = [];
   for (let page = 1; page <= 10; page += 1) {
     const body = await getJson(`https://api.github.com/repos/${repo}/commits/${sha}/check-runs?per_page=100&page=${page}`, githubHeaders());
@@ -71,14 +94,15 @@ async function checkRunsFor(sha) {
   return runs;
 }
 
-async function compareWithMain(sha) {
-  const repo = requireEnv("GITHUB_REPOSITORY");
+async function compareWithMain(rawSha) {
+  const repo = repository();
+  const sha = checkedSha(rawSha, "Landing commit");
   const body = await getJson(`https://api.github.com/repos/${repo}/compare/main...${sha}`, githubHeaders());
   return body.status;
 }
 
 async function activeMergeDeploys() {
-  const repo = requireEnv("GITHUB_REPOSITORY");
+  const repo = repository();
   const counts = await Promise.all(
     ["queued", "in_progress", "waiting", "pending"].map(async (status) => {
       const body = await getJson(`https://api.github.com/repos/${repo}/actions/workflows/deploy-production.yml/runs?status=${status}&per_page=1`, githubHeaders());
@@ -92,8 +116,8 @@ async function plan() {
   const [landing, investor] = await Promise.all([vercelDeployment(LANDING_HOST), vercelDeployment(INVESTOR_HOST)]);
   const decision = planSync(landing, investor);
   summary(`### EOD investor sync\n\n| Domain | Deployment | Commit |\n|---|---|---|\n| ${LANDING_HOST} | ${landing.id} | ${decision.landingSha ?? "none"} |\n| ${INVESTOR_HOST} | ${investor.id} | ${decision.investorSha ?? "none"} |\n\n**Decision:** ${decision.action} -- ${decision.reason}`);
-  output("landing_sha", decision.landingSha ?? "");
-  output("investor_sha", decision.investorSha ?? "");
+  output("landing_sha", decision.landingSha ? checkedSha(decision.landingSha, "Landing commit") : "");
+  output("investor_sha", decision.investorSha ? checkedSha(decision.investorSha, "Investor commit") : "");
 
   if (decision.action === "fail") process.exit(1);
   if (decision.action === "in-sync") {
@@ -133,7 +157,8 @@ function guardEnv(file) {
   summary("Partition guard passed: demo mode forced on, no live credential names in the investor env.");
 }
 
-async function verify(sha) {
+async function verify(rawSha) {
+  const sha = checkedSha(rawSha, "The verify argument");
   const investor = await vercelDeployment(INVESTOR_HOST);
   const served = deploymentSha(investor);
   const response = await fetch(`https://${INVESTOR_HOST}/`, { redirect: "follow" });
@@ -152,6 +177,6 @@ try {
     process.exit(1);
   }
 } catch (error) {
-  console.error(`[investor-sync] ${error.message}`);
+  console.error(`[investor-sync] ${safeLogText(error.message)}`);
   process.exit(1);
 }

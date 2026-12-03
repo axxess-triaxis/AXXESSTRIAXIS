@@ -273,13 +273,16 @@ export function DashboardSection() {
     let isMounted = true;
     fetchDashboardProjectsAndPrograms(tenantScope)
       .then((prefetched) => {
-        if (!isMounted) return;
-        getDashboardProjects(tenantScope, prefetched).then((projectRows) => {
-          if (isMounted) setProjects(projectRows);
-        });
-        getDashboardStrategicObjectives(tenantScope, prefetched).then((objectiveRows) => {
-          if (isMounted) setObjectives(objectiveRows);
-        });
+        if (!isMounted) return undefined;
+        // Returned so a failure in either call reaches the .catch below instead of going unhandled.
+        return Promise.all([
+          getDashboardProjects(tenantScope, prefetched).then((projectRows) => {
+            if (isMounted) setProjects(projectRows);
+          }),
+          getDashboardStrategicObjectives(tenantScope, prefetched).then((objectiveRows) => {
+            if (isMounted) setObjectives(objectiveRows);
+          }),
+        ]);
       })
       .catch(() => {
         if (!isMounted) return;

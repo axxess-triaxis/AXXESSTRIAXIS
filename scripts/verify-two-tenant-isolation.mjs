@@ -50,7 +50,14 @@
 //   true`. Any `false` there is a real tenant-isolation failure and must block a release, not be
 //   waved through.
 
-const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "").replace(/\/$/, "");
+import { assertAllowedHttpUrl, assertSafeId, safeLogText } from "./lib/script-safety.mjs";
+
+// Only a hosted Supabase project (https://<ref>.supabase.co) or a local Supabase stack is accepted, so
+// the service-role key in this script can never be sent to another host (Sonar S8476).
+const RAW_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "";
+const SUPABASE_URL = RAW_SUPABASE_URL
+  ? assertAllowedHttpUrl(RAW_SUPABASE_URL, { hostSuffixes: [".supabase.co"], allowLocalhost: true }).origin
+  : "";
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY ?? "";
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
@@ -69,6 +76,8 @@ function requireConfig() {
   }
 }
 
+// Request paths are built here from fixed strings and ids that assertSafeId has checked, so a value
+// returned by the API cannot add path segments or PostgREST filters (Sonar S7044).
 async function adminRequest(path, { method = "GET", body, prefer } = {}) {
   const response = await fetch(`${SUPABASE_URL}${path}`, {
     method,
@@ -134,7 +143,7 @@ async function setUpTenant(label, runId) {
     body: { name: `QA Isolation Test Org ${label.toUpperCase()} (${runId})`, slug, sector: "other" },
   });
 
-  const userId = await createTestUser(email, password);
+  const userId = assertSafeId(await createTestUser(email, password), "user id");
   await adminRequest("/rest/v1/profiles", {
     method: "POST",
     prefer: "return=minimal",
@@ -167,7 +176,7 @@ async function setUpTenant(label, runId) {
   });
 
   const accessToken = await signIn(email, password);
-  return { orgId: org.id, userId, email, roleId: role.id, accessToken };
+  return { orgId: assertSafeId(org.id, "organization id"), userId: assertSafeId(userId, "user id"), email, roleId: assertSafeId(role.id, "role id"), accessToken };
 }
 
 async function cleanUpTenant(tenant) {
@@ -179,7 +188,7 @@ async function cleanUpTenant(tenant) {
 }
 
 async function checkResourceIsolation(tenantA, tenantB, config) {
-  const result = { resource: config.resource, created: false, crossTenantReadBlocked: null, crossTenantWriteBlocked: null, error: null };
+  const result = { resource: config.resource, created: false, crossTenantReadBlocked: false, crossTenantWriteBlocked: false, error: null };
   try {
     const createResponse = await userRequest(tenantA.accessToken, config.createPath ?? `/rest/v1/${config.resource}`, {
       method: "POST",
@@ -188,13 +197,14 @@ async function checkResourceIsolation(tenantA, tenantB, config) {
     });
     if (!createResponse.ok) throw new Error(`Tenant A could not create a ${config.resource} row: ${createResponse.status} ${JSON.stringify(createResponse.body)}`);
     const created = Array.isArray(createResponse.body) ? createResponse.body[0] : createResponse.body;
+    const createdId = assertSafeId(created?.id, `${config.resource} id`);
     result.created = true;
 
-    const readAsB = await userRequest(tenantB.accessToken, `/rest/v1/${config.resource}?id=eq.${created.id}`);
+    const readAsB = await userRequest(tenantB.accessToken, `/rest/v1/${config.resource}?id=eq.${createdId}`);
     const visibleToB = Array.isArray(readAsB.body) && readAsB.body.length > 0;
     result.crossTenantReadBlocked = !visibleToB;
 
-    const writeAsB = await userRequest(tenantB.accessToken, `/rest/v1/${config.resource}?id=eq.${created.id}`, {
+    const writeAsB = await userRequest(tenantB.accessToken, `/rest/v1/${config.resource}?id=eq.${createdId}`, {
       method: "PATCH",
       prefer: "return=representation",
       body: config.updateBody,
@@ -214,8 +224,8 @@ async function main() {
 
   const tenantA = await setUpTenant("a", runId);
   const tenantB = await setUpTenant("b", runId);
-  console.log(`[two-tenant-isolation] Tenant A org=${tenantA.orgId} user=${tenantA.userId}`);
-  console.log(`[two-tenant-isolation] Tenant B org=${tenantB.orgId} user=${tenantB.userId}`);
+  console.log(`[two-tenant-isolation] Tenant A org=${safeLogText(tenantA.orgId)} user=${safeLogText(tenantA.userId)}`);
+  console.log(`[two-tenant-isolation] Tenant B org=${safeLogText(tenantB.orgId)} user=${safeLogText(tenantB.userId)}`);
 
   const resourceConfigs = [
     {
@@ -265,7 +275,7 @@ async function main() {
   const cleanupErrors = [...(await cleanUpTenant(tenantA)), ...(await cleanUpTenant(tenantB))];
 
   const coverageMissing = REQUIRED_COVERAGE.filter((resource) => !results.some((result) => result.resource === resource));
-  const failures = results.filter((result) => result.error || result.crossTenantReadBlocked === false || result.crossTenantWriteBlocked === false);
+  const failures = results.filter((result) => result.error || !result.crossTenantReadBlocked || !result.crossTenantWriteBlocked);
 
   const summary = {
     status: failures.length === 0 && coverageMissing.length === 0 ? "passed" : "failed",

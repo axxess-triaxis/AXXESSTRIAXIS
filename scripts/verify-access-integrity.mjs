@@ -61,7 +61,7 @@ async function createUser(label, organizationId, role) {
 }
 
 const rolesOf = async (user) =>
-  (await admin(`/rest/v1/user_roles?user_id=eq.${user.id}&organization_id=eq.${user.organizationId}&select=role:roles(name)`)).rows.map((row) => row.role.name).sort();
+  (await admin(`/rest/v1/user_roles?user_id=eq.${user.id}&organization_id=eq.${user.organizationId}&select=role:roles(name)`)).rows.map((row) => row.role.name).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 const memberStatus = async (user) =>
   (await admin(`/rest/v1/organization_members?user_id=eq.${user.id}&organization_id=eq.${user.organizationId}&select=status`)).rows[0]?.status;
 const roleOf = async (user) => (await admin(`/rest/v1/users?id=eq.${user.id}&select=role`)).rows[0]?.role;
@@ -192,7 +192,7 @@ try {
   const mineId = mineLead.rows[0]?.id;
   const otherId = otherLead.rows[0]?.id;
   check("L18 Employee sees exactly their own leads", JSON.stringify(ids(await rows("/rest/v1/crm_leads?select=id", employee))) === JSON.stringify([mineId]));
-  check("L18 Manager sees both leads", JSON.stringify(ids(await rows("/rest/v1/crm_leads?select=id", manager))) === JSON.stringify([mineId, otherId].sort()));
+  check("L18 Manager sees both leads", JSON.stringify(ids(await rows("/rest/v1/crm_leads?select=id", manager))) === JSON.stringify([mineId, otherId].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))));
   const assignedAway = await call("/rest/v1/crm_leads", { method: "POST", token: employee.token, body: { organization_id: orgA, title: `Away ${run}`, owner_user_id: employee2.id, created_by: employee.id } });
   check("L18 Employee cannot create a lead owned by someone else", refused(assignedAway), assignedAway.status);
   for (const [label, user] of [["Guest", guest], ["Consultant", consultant]]) {
