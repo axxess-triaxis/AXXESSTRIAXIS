@@ -7,8 +7,8 @@ export const githubProfileUrl = "https://github.com/axxess-triaxis";
 // - contributions and commits: GraphQL `contributionsCollection` for the last year
 // - merged pull requests: search `org:axxess-triaxis is:pr is:merged`
 // - public repositories: REST `GET /user`
-// The profile README card (github-readme-stats) counts all-time authored commits and PRs, so its numbers
-// are expected to differ from these; it is not a stale copy of them.
+// The profile README card (github-readme-stats) is refreshed separately and counts PRs over all time, not
+// merged org PRs, so its numbers can differ from these; it is not a stale copy of them.
 export const githubStatsAsOf = "3 December 2026";
 export const githubStats = [
   { value: "3,005", label: "GitHub contributions since July 2026" },
