@@ -188,7 +188,7 @@ async function cleanUpTenant(tenant) {
 }
 
 async function checkResourceIsolation(tenantA, tenantB, config) {
-  const result = { resource: config.resource, created: false, crossTenantReadBlocked: null, crossTenantWriteBlocked: null, error: null };
+  const result = { resource: config.resource, created: false, crossTenantReadBlocked: false, crossTenantWriteBlocked: false, error: null };
   try {
     const createResponse = await userRequest(tenantA.accessToken, config.createPath ?? `/rest/v1/${config.resource}`, {
       method: "POST",
@@ -275,7 +275,7 @@ async function main() {
   const cleanupErrors = [...(await cleanUpTenant(tenantA)), ...(await cleanUpTenant(tenantB))];
 
   const coverageMissing = REQUIRED_COVERAGE.filter((resource) => !results.some((result) => result.resource === resource));
-  const failures = results.filter((result) => result.error || result.crossTenantReadBlocked !== true || result.crossTenantWriteBlocked !== true);
+  const failures = results.filter((result) => result.error || !result.crossTenantReadBlocked || !result.crossTenantWriteBlocked);
 
   const summary = {
     status: failures.length === 0 && coverageMissing.length === 0 ? "passed" : "failed",

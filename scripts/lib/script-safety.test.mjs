@@ -4,9 +4,43 @@ import {
   assertSafeGitRef,
   assertSafeId,
   githubOutputLine,
+  resolveExecutable,
   safeLogText,
 } from "./script-safety.mjs";
 import { pointsAtLiteSurface } from "./lite-target.mjs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { delimiter, join, relative } from "node:path";
+
+describe("resolveExecutable (Sonar S4036: no command lookup through relative PATH entries)", () => {
+  const executableName = process.platform === "win32" ? "fake-tool.exe" : "fake-tool";
+
+  function withTree(run) {
+    const root = mkdtempSync(join(tmpdir(), "resolve-exe-"));
+    try {
+      run(root);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+
+  it("returns the absolute path from the first absolute PATH directory that has the tool", () => {
+    withTree((root) => {
+      const bin = join(root, "bin");
+      mkdirSync(bin);
+      writeFileSync(join(bin, executableName), "", { mode: 0o755 });
+      expect(resolveExecutable("fake-tool", { PATH: [join(root, "empty"), bin].join(delimiter), PATHEXT: ".EXE" })).toBe(join(bin, executableName));
+    });
+  });
+
+  it("ignores relative PATH entries even when they lead to the tool", () => {
+    withTree((root) => {
+      writeFileSync(join(root, executableName), "", { mode: 0o755 });
+      const relativeToCwd = relative(process.cwd(), root);
+      expect(() => resolveExecutable("fake-tool", { PATH: [".", relativeToCwd].join(delimiter), PATHEXT: ".EXE" })).toThrow(/not found/);
+    });
+  });
+});
 
 describe("safeLogText (log injection, Sonar S5145)", () => {
   it("removes CR, LF and other control characters so one value cannot forge a second log line", () => {

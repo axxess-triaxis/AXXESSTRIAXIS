@@ -2,6 +2,8 @@
 // (see the PR that added this file): log injection, indirect command injection through git
 // arguments, client-side request forgery / API traversal, and GITHUB_OUTPUT injection.
 import { execFileSync } from "node:child_process";
+import { statSync } from "node:fs";
+import { delimiter, isAbsolute, join } from "node:path";
 
 const LINE_BREAKS = /[\r\n\u2028\u2029]/g;
 const CONTROL_CHARS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g;
@@ -45,9 +47,36 @@ export function assertSafeGitRef(value, label = "ref") {
   return name;
 }
 
-/** Runs git with an argument array (no shell) and returns trimmed stdout. */
+/**
+ * Finds `name` on PATH and returns its absolute path, looking only in absolute PATH directories.
+ * A relative entry such as "." or "bin" would resolve against whatever directory the script runs
+ * in, which lets a file planted there run instead of the real tool (Sonar S4036). On Windows the
+ * PATHEXT extensions are tried. Throws if no absolute directory has the tool.
+ */
+export function resolveExecutable(name, env = process.env) {
+  const extensions = process.platform === "win32"
+    ? (env.PATHEXT ?? ".EXE;.CMD;.BAT").split(";").filter(Boolean).map((ext) => ext.toLowerCase())
+    : [""];
+  for (const dir of (env.PATH ?? env.Path ?? "").split(delimiter)) {
+    if (!dir || !isAbsolute(dir)) continue;
+    for (const ext of extensions) {
+      const candidate = join(dir, `${name}${ext}`);
+      try {
+        if (statSync(candidate).isFile()) return candidate;
+      } catch {
+        // not in this directory
+      }
+    }
+  }
+  throw new Error(`${name} not found in an absolute PATH directory.`);
+}
+
+let gitPath;
+
+/** Runs git (resolved by resolveExecutable) with an argument array, no shell; returns trimmed stdout. */
 export function runGit(args, options = {}) {
-  const output = execFileSync("git", args, { encoding: "utf8", ...options });
+  gitPath ??= resolveExecutable("git");
+  const output = execFileSync(gitPath, args, { encoding: "utf8", ...options });
   return typeof output === "string" ? output.trim() : "";
 }
 
