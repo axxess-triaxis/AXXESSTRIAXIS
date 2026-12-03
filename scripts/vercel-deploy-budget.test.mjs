@@ -103,7 +103,8 @@ describe("deploy-production.yml builds each production site once", () => {
     expect(byId["deploy-investor-demo"]).not.toContain("if:");
     expect(byId["deploy-lite"]).toContain("needs: deploy-investor-demo");
     for (const id of Object.keys(byId)) {
-      expect(byId[id]).toContain("npx vercel deploy --prebuilt --prod --archive=tgz");
+      // Any pinned vercel CLI invocation (npx vercel or pnpm dlx vercel@x.y.z), always as one tarball.
+      expect(byId[id]).toMatch(/vercel(@[\d.]+)? deploy --prebuilt --prod --archive=tgz/);
     }
   });
 });
