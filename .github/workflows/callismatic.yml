@@ -34,7 +34,7 @@ jobs:
       # Dependencies come from a hash-locked file (regenerate with the command at its top) and only
       # as wheels, so no package's setup script runs. pytest is in it: it isn't a dependency of the
       # package, and without it every run failed with "pytest: command not found" (exit 127).
-      - run: pip install --only-binary :all: --require-hashes --no-deps -r ../../.github/requirements/callismatic-ci.txt
+      - run: "pip install --only-binary :all: --require-hashes --no-deps -r ../../.github/requirements/callismatic-ci.txt"
       # The package itself is not installed: tests import it from src/ instead of building it.
       # Tests write digests, blocklists and reminders under CALLISMATIC_DATA_DIR; keep them out
       # of the checkout.

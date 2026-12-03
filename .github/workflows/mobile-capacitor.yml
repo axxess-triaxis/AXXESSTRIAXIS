@@ -172,7 +172,8 @@ jobs:
     # Keep iOS preview manual so production web deploys are not gated by macOS runner queues.
     if: github.event_name == 'workflow_dispatch'
     needs: validate
-    runs-on: macos-13
+    # macos-13 images were retired by GitHub; same image as mobile-capacitor-release.yml.
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
