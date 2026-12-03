@@ -14,13 +14,15 @@ RUN pnpm run build
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-RUN corepack enable
+RUN corepack enable && chown node:node /app
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder --chown=node:node /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/node_modules ./node_modules
 # SonarCloud docker:S6471: run as the image's unprivileged `node` user, not root. Port 3000 needs
-# no root, and .next is owned by node so `next start` can write its image/ISR cache.
+# no root. .next is owned by node so `next start` can write its image/ISR cache, and /app itself
+# is owned by node so tesseract.js can cache its language data in the working directory (its
+# default cachePath), as it could when this ran as root.
 USER node
 EXPOSE 3000
 CMD ["pnpm", "run", "start"]
