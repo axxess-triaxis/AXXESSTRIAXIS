@@ -10,7 +10,7 @@
 // Part B truncates rag_document_chunks, so this refuses to start outside CI.
 
 import { execFileSync } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -48,10 +48,24 @@ harness.assertLocalBackend(backend.url);
 
 const readJson = (version, file) => JSON.parse(readFileSync(path.join(ROOT, EVALUATION, "golden", version, file), "utf8"));
 
+/**
+ * docker from an absolute PATH directory only: a relative entry such as "." would resolve against the
+ * working directory, where a planted file could run instead (Sonar S4036).
+ */
+function resolveDocker() {
+  for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
+    if (!path.isAbsolute(dir)) continue;
+    const candidate = path.join(dir, "docker");
+    if (existsSync(candidate)) return candidate;
+  }
+  return notMeasured("docker is not in an absolute PATH directory.");
+}
+const DOCKER = resolveDocker();
+
 /** supabase_admin is the local image's superuser; "postgres" is its published local default password. */
 function psql(sql, { stderr = false } = {}) {
   const output = execFileSync(
-    "docker",
+    DOCKER,
     ["exec", "-i", "-e", "PGPASSWORD=postgres", DATABASE_CONTAINER, "sh", "-c",
       `psql -h 127.0.0.1 -U supabase_admin -d postgres -XqAt -v ON_ERROR_STOP=1 ${stderr ? "2>&1" : ""}`],
     { input: sql, encoding: "utf8", maxBuffer: 1 << 30 },

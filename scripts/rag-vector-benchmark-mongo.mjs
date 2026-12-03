@@ -40,8 +40,16 @@ if (!args.export) notMeasured("Pass --export with the export.json.gz from a CI r
 const atlas = Boolean(args["atlas-host"]);
 if (atlas && !args["atlas-user"]) notMeasured("--atlas-host also needs --atlas-user.");
 const rowCap = args["max-rows"] === undefined ? Infinity : Number(args["max-rows"]);
-if (!Number.isInteger(rowCap) && rowCap !== Infinity) notMeasured("--max-rows must be a whole number of rows, such as 20000.");
+// Infinity only when the flag is left out; "Infinity" or 1e309 typed by hand is not a row count.
+if (args["max-rows"] !== undefined && !Number.isSafeInteger(rowCap)) notMeasured("--max-rows must be a whole number of rows, such as 20000.");
 if (rowCap <= 0) notMeasured("--max-rows must be greater than 0.");
+// The export comes from a CI artifact saved under test-results/; reading only there keeps a mistyped or
+// supplied path from pointing the script at any other file.
+const EXPORTS = path.join(ROOT, "test-results");
+const exportPath = path.resolve(ROOT, args.export);
+if (!exportPath.startsWith(EXPORTS + path.sep) || !exportPath.endsWith(".json.gz")) {
+  notMeasured("--export must be a .json.gz file under test-results/, such as test-results/ci-<run>/export.json.gz.");
+}
 
 const { runnerImport } = await import("vite");
 const load = async (file) => (await runnerImport(path.join(ROOT, "src/services/rag/evaluation/vectorBenchmark", file), { root: ROOT, configFile: false, logLevel: "error" })).module;
@@ -65,7 +73,7 @@ const client = atlas
   ? new MongoClient(`mongodb+srv://${host}/?compressors=zlib`, { auth: { username: args["atlas-user"], password: await askHidden(`Password for ${args["atlas-user"]} (hidden): `) } })
   : new MongoClient(`mongodb://127.0.0.1:${LOCAL_PORT}/?directConnection=true`);
 
-const exported = JSON.parse(gunzipSync(readFileSync(args.export)).toString("utf8"));
+const exported = JSON.parse(gunzipSync(readFileSync(exportPath)).toString("utf8"));
 const golden = exported.golden.map((set) => ({ ...set, rows: set.rows.map((row) => ({ ...row, vector: Float32Array.from(row.vector) })) }));
 const base = golden.flatMap((set) => set.rows.map((row) => row.vector));
 const queryBase = golden.flatMap((set) => set.searches.map((search) => search.request.vector));
