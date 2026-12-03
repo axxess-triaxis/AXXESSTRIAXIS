@@ -39,6 +39,9 @@ const { values: args } = parseArgs({
 if (!args.export) notMeasured("Pass --export with the export.json.gz from a CI run.");
 const atlas = Boolean(args["atlas-host"]);
 if (atlas && !args["atlas-user"]) notMeasured("--atlas-host also needs --atlas-user.");
+const rowCap = args["max-rows"] === undefined ? Infinity : Number(args["max-rows"]);
+if (!Number.isInteger(rowCap) && rowCap !== Infinity) notMeasured("--max-rows must be a whole number of rows, such as 20000.");
+if (rowCap <= 0) notMeasured("--max-rows must be greater than 0.");
 
 const { runnerImport } = await import("vite");
 const load = async (file) => (await runnerImport(path.join(ROOT, "src/services/rag/evaluation/vectorBenchmark", file), { root: ROOT, configFile: false, logLevel: "error" })).module;
@@ -66,7 +69,9 @@ const exported = JSON.parse(gunzipSync(readFileSync(args.export)).toString("utf8
 const golden = exported.golden.map((set) => ({ ...set, rows: set.rows.map((row) => ({ ...row, vector: Float32Array.from(row.vector) })) }));
 const base = golden.flatMap((set) => set.rows.map((row) => row.vector));
 const queryBase = golden.flatMap((set) => set.searches.map((search) => search.request.vector));
-const maxRows = Math.min(Number(args["max-rows"] ?? Infinity), atlas ? ATLAS_MAX_ROWS : Infinity);
+const maxRows = Math.min(rowCap, atlas ? ATLAS_MAX_ROWS : Infinity);
+// A cap below every size would skip Part B and the breakage checks, and still look like a clean run.
+if (!exported.sizes.some((value) => value <= maxRows)) notMeasured(`--max-rows ${maxRows} is below every size in the export (${exported.sizes.join(", ")}).`);
 
 const results = { target: atlas ? "atlas" : "local container", exportCommit: exported.commit, measuredAt: new Date().toISOString(), partA: [], partB: [], breakages: [], failures: [] };
 
