@@ -1,4 +1,5 @@
 import { withSentryConfig } from "@sentry/nextjs";
+import { uploadFaroSourcemaps } from "./scripts/faro-sourcemaps.mjs";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -17,7 +18,9 @@ const contentSecurityPolicy = [
   // https://*.ingest.us.sentry.io: the Sentry browser SDK's error/tracing beacon (instrumentation-client.ts).
   // Same failure mode as the Facebook SDK note above -- without this in connect-src, Sentry.init()
   // runs fine but every captureException/transaction POST is silently blocked by the browser.
-  "connect-src 'self' https://*.supabase.co https://api.mixpanel.com https://*.mixpanel.com https://us.i.posthog.com https://us-assets.i.posthog.com https://app.posthog.com https://*.posthog.com https://graph.facebook.com https://www.facebook.com https://*.ingest.us.sentry.io",
+  // https://faro-collector-prod-ap-south-1.grafana.net: the Grafana Faro collector
+  // (src/lib/observability/faro.ts, on only when NEXT_PUBLIC_FARO_URL is set). Same failure mode.
+  "connect-src 'self' https://*.supabase.co https://api.mixpanel.com https://*.mixpanel.com https://us.i.posthog.com https://us-assets.i.posthog.com https://app.posthog.com https://*.posthog.com https://graph.facebook.com https://www.facebook.com https://*.ingest.us.sentry.io https://faro-collector-prod-ap-south-1.grafana.net",
   // Facebook Login/social plugins render inside Meta-hosted iframes -- with no frame-src directive
   // this falls back to default-src 'self' and silently blocks them, same failure mode as above.
   "frame-src https://www.facebook.com https://staticxx.facebook.com",
@@ -32,6 +35,14 @@ const nextConfig = {
   reactStrictMode: true,
   typedRoutes: true,
   skipTrailingSlashRedirect: true,
+  // Grafana Faro source map upload (scripts/faro-sourcemaps.mjs). withSentryConfig runs this hook
+  // before its own upload and deletion of the browser maps, so Faro gets them and they are still
+  // deleted afterwards. Skips unless FARO_SOURCEMAP_API_KEY is set; never fails the build.
+  compiler: {
+    runAfterProductionCompile: async ({ distDir }) => {
+      await uploadFaroSourcemaps({ distDir });
+    },
+  },
   // Real document extraction (documentTextExtraction.ts) depends on @napi-rs/canvas, a native
   // (prebuilt binary) addon pdf-parse's internal pdfjs-dist uses for PDF page rendering/OCR.
   // Without this, Turbopack tries to bundle it into JS instead of leaving it as a real

@@ -1,0 +1,78 @@
+import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import {
+  FARO_SOURCEMAP_SETTINGS,
+  FARO_UPLOAD_EXEC_OPTIONS,
+  planFaroUpload,
+  uploadFaroSourcemaps,
+} from "./faro-sourcemaps.mjs";
+
+const ready = { FARO_SOURCEMAP_API_KEY: "test-key", VERCEL_GIT_COMMIT_SHA: "21ab9c0f" };
+
+describe("planFaroUpload", () => {
+  it("skips without an API key", () => {
+    expect(planFaroUpload({ distDir: ".next", env: {} }).skip).toMatch(/FARO_SOURCEMAP_API_KEY/);
+  });
+
+  it("skips without a commit SHA to use as bundle ID", () => {
+    expect(planFaroUpload({ distDir: ".next", env: { FARO_SOURCEMAP_API_KEY: "k" } }).skip).toMatch(
+      /VERCEL_GIT_COMMIT_SHA/,
+    );
+  });
+
+  it("uploads the static maps with the commit SHA and never passes the key as an argument", () => {
+    const { args } = planFaroUpload({ distDir: ".next", env: ready });
+    expect(args).toEqual(
+      expect.arrayContaining([
+        "upload",
+        FARO_SOURCEMAP_SETTINGS.endpoint,
+        "2533",
+        "1939884",
+        "21ab9c0f",
+        path.join(".next", "static"),
+      ]),
+    );
+    expect(args).not.toContain("test-key");
+    expect(args).not.toContain("--api-key");
+  });
+
+  // PR #621 review: Turbopack writes maps under .next/static/chunks/..., and faro-cli 0.13.4 only
+  // searches the top folder unless --recursive is passed (findMapFiles(dir, recursive = false)).
+  it("searches nested folders for maps", () => {
+    expect(planFaroUpload({ distDir: ".next", env: ready }).args).toContain("--recursive");
+  });
+
+  // PR #621 review: without --keep-sourcemaps faro-cli deletes each map after uploading it, before
+  // Sentry (which runs after this hook) can upload them. Sentry must stay the one that deletes.
+  it("keeps the maps for Sentry's upload", () => {
+    expect(planFaroUpload({ distDir: ".next", env: ready }).args).toContain("--keep-sourcemaps");
+  });
+});
+
+describe("FARO_UPLOAD_EXEC_OPTIONS", () => {
+  // PR #621 review: a hung curl must not hang `next build`; a timeout rejects into the "failed" path.
+  it("bounds the CLI child process in time and output", () => {
+    expect(FARO_UPLOAD_EXEC_OPTIONS.timeout).toBeGreaterThan(0);
+    expect(FARO_UPLOAD_EXEC_OPTIONS.timeout).toBeLessThanOrEqual(5 * 60_000);
+    expect(FARO_UPLOAD_EXEC_OPTIONS.maxBuffer).toBeGreaterThan(1024 * 1024);
+  });
+});
+
+describe("uploadFaroSourcemaps", () => {
+  it("does not run the CLI when skipped", async () => {
+    const run = vi.fn();
+    await expect(uploadFaroSourcemaps({ env: {}, run })).resolves.toBe("skipped");
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it("runs the CLI when configured", async () => {
+    const run = vi.fn().mockResolvedValue(undefined);
+    await expect(uploadFaroSourcemaps({ env: ready, run })).resolves.toBe("uploaded");
+    expect(run).toHaveBeenCalledWith(expect.stringMatching(/cli\.cjs$/), expect.arrayContaining(["upload"]));
+  });
+
+  it("never fails the build when the upload fails", async () => {
+    const run = vi.fn().mockRejectedValue(new Error("curl: (6) could not resolve host"));
+    await expect(uploadFaroSourcemaps({ env: ready, run })).resolves.toBe("failed");
+  });
+});
