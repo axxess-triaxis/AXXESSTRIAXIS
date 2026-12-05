@@ -1,3 +1,0 @@
-# Test-only tool for the Callismatic workflow; the package dependencies come from
-# apps/callismatic/pyproject.toml. Regenerate the lock with the command in callismatic-ci.txt.
-pytest

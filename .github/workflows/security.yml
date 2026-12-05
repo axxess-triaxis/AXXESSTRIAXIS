@@ -27,11 +27,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # python: apps/callismatic. java-kotlin: workers/opennlp. build-mode none needs no compile
-        # step for any of the three. No Swift or Ruby code exists in this repository.
+        # java-kotlin: workers/opennlp. build-mode none needs no compile step for either. No Python
+        # (apps/callismatic was retired in 8e019599), Swift or Ruby code exists in this repository;
+        # CodeQL fails a language with no source, so add one here only when its code lands.
         language:
           - javascript-typescript
-          - python
           - java-kotlin
     steps:
       - name: Checkout
