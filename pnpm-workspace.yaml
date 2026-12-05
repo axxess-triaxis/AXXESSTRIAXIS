@@ -26,6 +26,11 @@ supportedArchitectures:
     - glibc
 # Refuse packages published < 7 days ago, matching the root pnpm-workspace.yaml.
 minimumReleaseAge: 10080
+# Exception approved by the founder on 2026-12-03, exact version only: cross-spawn 7.1.2 (published
+# 2026-11-29 03:57 UTC) fixes critical GHSA-ghv9-86vm-4v8m and would otherwise clear this gate on
+# 2026-12-06. Same three dependencies and maintainer as 7.0.6. Remove this entry after 2026-12-06.
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
 allowBuilds:
   '@sentry/cli': true
   '@swc/core': true
@@ -44,6 +49,10 @@ allowBuilds:
   tesseract.js: true
   unrs-resolver: true
 overrides:
+  # GHSA-ghv9-86vm-4v8m (critical): command injection on Windows when spawning batch files, in
+  # cross-spawn >=7.0.0 <7.1.0, reached through apps/mobile > expo > @expo/cli. Pinned to the
+  # exempted 7.1.2 (see minimumReleaseAgeExclude above).
+  cross-spawn@>=7.0.0 <7.1.0: 7.1.2
   # Dependabot #77 (high, superseded by #85 below): path traversal in previous-sourcemap
   # auto-loading, originally fixed upstream in 8.5.18. Transitive via @expo/metro-config
   # (mobile build tooling).
