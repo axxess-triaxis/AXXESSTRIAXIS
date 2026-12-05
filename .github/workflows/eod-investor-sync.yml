@@ -127,4 +127,5 @@ jobs:
       - name: Verify investor serves landing's commit
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: node "$RUNNER_TEMP/investor-eod-sync.mjs" verify ${{ needs.plan.outputs.landing_sha }}
+          LANDING_SHA: ${{ needs.plan.outputs.landing_sha }}
+        run: node "$RUNNER_TEMP/investor-eod-sync.mjs" verify "$LANDING_SHA"
