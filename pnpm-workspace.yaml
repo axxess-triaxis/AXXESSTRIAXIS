@@ -26,6 +26,16 @@ supportedArchitectures:
     - glibc
 # Refuse packages published < 7 days ago, matching the root pnpm-workspace.yaml.
 minimumReleaseAge: 10080
+# Gate exception, approved by the founder 2026-12-03: cross-spawn critical advisory
+# GHSA-ghv9-86vm-4v8m (command injection on Windows when spawning batch files, >=7.0.0 <7.1.0)
+# fails the pnpm Critical Vulnerability Gate on every PR. Its only fix, 7.1.0, was published
+# 2026-11-28 18:48 UTC and is inside this 7-day window until 2026-12-05 18:48 UTC. The exception
+# covers that one exact version only. Risk: a version under 7 days old has had less time for a
+# compromised publish to be caught. Remove this entry after 2026-12-05 18:48 UTC, when 7.1.0
+# passes the gate on its own; roll back (drop the entry and the override) if 7.1.0 is reported
+# compromised or breaks expo/react-native tooling.
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.0
 allowBuilds:
   '@sentry/cli': true
   '@swc/core': true
@@ -65,6 +75,12 @@ overrides:
   brace-expansion@>=4.0.0 <5.0.12: '^5.0.12'
   # Dependabot #42 (medium): process crash via PAX numeric path type confusion, fixed
   # upstream in 7.5.18. Transitive via @capacitor/cli and expo (mobile build tooling).
+  # Dependabot #228 (high), 2026-12-02: GHSA-25mm-r35j-6hgm (UnpackSync hang after a failing
+  # entry) affects >=7.5.22 <8.0.0, fixed only in 8.0.0. NOT overridden: tar 8 is a full API
+  # rewrite (no Node streams, no `sync` option, promise-only commands, per its CHANGELOG), and
+  # every consumer here asks for ^7 (@capacitor/cli, @grafana/faro-cli, @mapbox/node-pre-gyp via
+  # the Vercel CLI), so forcing 8.x would break them. 8.0.0 was also published 2026-11-28, inside
+  # the minimumReleaseAge window. All consumers are build tooling. Left open until they move to 8.
   tar@<=7.5.17: '>=7.5.18'
   # Dependabot #66 (high): inherited libvips CVEs (CVE-2026-33327/33328/35590/35591), fixed
   # upstream in 0.35.0. Transitive via next.js's own image-optimization dependency -- runtime-
@@ -90,7 +106,14 @@ overrides:
   # Dependabot #202 (medium), 2026-11-20: DoS via globparts amplification, fixed only in 11.0.1
   # (no backport to 7-10). Widened from '>=10.0.0 <10.2.3' to cover #50 too. Transitive via
   # @expo/fingerprint and glob (build tooling). minimatch 3.x (eslint) is outside the range.
-  minimatch@>=7.0.0 <11.0.1: '^11.0.1'
+  # Dependabot #227 (high), 2026-12-02: GHSA-cf2h-pxjq-68xw affects >=11.0.0 <=11.0.6, fixed in
+  # 11.0.7 (published 2026-11-10, past minimumReleaseAge). Lockfile still had 11.0.4 via the old
+  # '^11.0.1' target; widened to '<11.0.7' and retargeted to '^11.0.7' (same major).
+  minimatch@>=7.0.0 <11.0.7: '^11.0.7'
+  # pnpm audit critical, 2026-12-03: cross-spawn GHSA-ghv9-86vm-4v8m, fixed in 7.1.0 (same
+  # major). Transitive via expo/@expo/cli and react-native tooling. Pinned exact to the one
+  # version minimumReleaseAgeExclude allows (see the top of this file).
+  cross-spawn@>=7.0.0 <7.1.0: '7.1.0'
   # Dependabot #200 (medium), 2026-11-20: AbortSignal cancellation bypass, fixed in 14.0.2.
   # Transitive via rimraf, @expo/*, @sentry/bundler-plugins and @vercel/nft (build tooling).
   glob@>=9.0.0 <14.0.2: '^14.0.2'
