@@ -13,18 +13,24 @@ AXXESS is an enterprise product surface, so contributions should be careful, foc
 - Prefer small, typed, testable changes over broad rewrites.
 - Keep documentation current when behavior, setup, or deployment expectations change.
 
-## Local Setup
+## Where the code lives (cloud only)
+
+This repository exists only on GitHub (decision of 2026-12-06, `CLAUDE.md` "Cloud-Only Code and Fixed Cloud
+Pipeline"). Do not clone it, check it out, pull or push it on a local machine, and do not deploy from one.
+Work in a cloud session (Claude Code on the web or another cloud environment, Codex cloud). Inside that
+session:
 
 ```bash
 pnpm install
 pnpm run dev
 ```
 
-Open `http://localhost:3000/dashboard`.
+and open the session's preview of `/dashboard`.
 
 ## Required Checks
 
-Run the full verification suite before opening a pull request:
+Run the full verification suite in your cloud session before opening a pull request; GitHub Actions runs it again
+on the pull request, and that run is the gate:
 
 ```bash
 pnpm run typecheck
@@ -59,6 +65,12 @@ fix(dashboard): preserve KPI spacing during refactor
 docs(security): document secret handling
 ```
 
+## Pipeline
+
+One path to production, no side doors: cloud session -> branch -> pull request -> GitHub Actions checks -> merge to
+`main` -> hosted deploy -> live check against the deployed SHA. No direct push to `main`, and no deploy, release or
+migration started from a local machine.
+
 ## Pull Requests
 
 Pull requests should include:
@@ -67,7 +79,7 @@ Pull requests should include:
 - Linked issue or decision record when available.
 - Screenshots or screen recordings for UI changes.
 - Notes on RBAC, tenant, environment, or migration impact.
-- Confirmation that required checks passed locally.
+- Confirmation that required checks passed in CI on the pull request (not on a local machine).
 
 ## Practice Standards
 
