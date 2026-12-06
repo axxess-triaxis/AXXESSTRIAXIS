@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { authProviderEnabled } from "../../../../../auth/authApi";
+import { supabaseAuthUrl } from "../../../../../lib/supabaseEndpoints";
 
 type Provider = "google" | "microsoft" | "apple";
 
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: `${provider} OAuth is not enabled for this deployment.` }, { status: 400 });
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const supabaseUrl = supabaseAuthUrl();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "http://localhost:3000";
   if (!supabaseUrl) {
     return NextResponse.json({ error: "Supabase Auth configuration is required for OAuth." }, { status: 503 });

@@ -64,18 +64,18 @@ jobs:
       IOS_UPLOAD_TO_TESTFLIGHT: ${{ vars.IOS_UPLOAD_TO_TESTFLIGHT }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.7.0
           run_install: false
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
@@ -127,7 +127,7 @@ jobs:
         run: RELEASE_PLATFORM=${{ steps.target.outputs.target }} node scripts/generate-release-checklist.mjs
 
       - name: Upload release checklist artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-checklist-${{ github.run_number }}
           path: |
@@ -161,24 +161,24 @@ jobs:
       ANDROID_UPLOAD_TO_PLAY: ${{ vars.ANDROID_UPLOAD_TO_PLAY }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.7.0
           run_install: false
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
 
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
@@ -240,7 +240,7 @@ jobs:
         # Set the `ANDROID_PLAY_LISTING_EXISTS` Actions variable to `true` after
         # the app listing has been created in Play Console.
         if: ${{ env.ANDROID_UPLOAD_TO_PLAY == 'true' && env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' && vars.ANDROID_PLAY_LISTING_EXISTS == 'true' }}
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ vars.ANDROID_APPLICATION_ID }}
@@ -252,7 +252,7 @@ jobs:
         run: RELEASE_PLATFORM=android node scripts/generate-release-checklist.mjs
 
       - name: Upload Android release artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: capacitor-android-release-${{ github.run_number }}
@@ -288,18 +288,18 @@ jobs:
       STORE_RELEASE: "true"
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.7.0
           run_install: false
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
@@ -355,7 +355,7 @@ jobs:
         run: RELEASE_PLATFORM=ios node scripts/generate-release-checklist.mjs
 
       - name: Upload iOS release artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: capacitor-ios-release-${{ github.run_number }}
@@ -390,24 +390,24 @@ jobs:
       RUN_IOS: ${{ needs.release-checklist.outputs.run_ios }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download release checklist artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-checklist-${{ github.run_number }}
           path: artifacts/release-checklist
 
       - name: Download Android release artifact
         if: ${{ env.RUN_ANDROID == 'true' }}
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: capacitor-android-release-${{ github.run_number }}
           path: artifacts/android
 
       - name: Download iOS release artifact
         if: ${{ env.RUN_IOS == 'true' }}
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: capacitor-ios-release-${{ github.run_number }}
           path: artifacts/ios
@@ -583,7 +583,7 @@ jobs:
             --output=apps/mobile-capacitor/build-metadata/release-manifest.json
 
       - name: Upload release manifest artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-manifest-${{ github.run_number }}
           path: apps/mobile-capacitor/build-metadata/release-manifest.json

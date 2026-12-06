@@ -1,0 +1,85 @@
+name: App crons (replaces Vercel crons)
+
+# Render + Firebase migration plan 2026-12-01, item V2. vercel.json's three crons stop running once
+# the app leaves Vercel, and Render cron jobs are paid, so GitHub Actions calls the same routes on the
+# same schedule. The handlers are unchanged: each checks `Authorization: Bearer $CRON_SECRET`.
+#
+# OFF until the cutover: the schedule does nothing unless the repo variable APP_CRONS_ENABLED is
+# "true". Turn it on only after landing serves from Render (plan step 3) and the Vercel crons cannot
+# fire, so no sync endpoint is called twice.
+#
+# Needs: repo variable APP_CRONS_BASE_URL (for example https://landing.triaxisventures.com, no
+# trailing slash) and repo secret CRON_SECRET (the same value as the landing service's CRON_SECRET).
+# GitHub schedules can run late or skip runs under load; each job is idempotent per day.
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # pilot-command-center-snapshot
+    - cron: "0 8 * * *" # social-connector-sync, brand24-alert-sync
+  workflow_dispatch:
+    inputs:
+      path:
+        description: Which cron route to call
+        type: choice
+        options:
+          - /api/cron/pilot-command-center-snapshot
+          - /api/cron/social-connector-sync
+          - /api/cron/brand24-alert-sync
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-crons-${{ github.event.schedule || inputs.path }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch' || vars.APP_CRONS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      paths: ${{ steps.pick.outputs.paths }}
+    steps:
+      - id: pick
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_PATH: ${{ inputs.path }}
+        run: |
+          case "$SCHEDULE" in
+            "0 2 * * *") paths='["/api/cron/pilot-command-center-snapshot"]' ;;
+            "0 8 * * *") paths='["/api/cron/social-connector-sync","/api/cron/brand24-alert-sync"]' ;;
+            *) paths="[\"$INPUT_PATH\"]" ;;
+          esac
+          echo "paths=$paths" >> "$GITHUB_OUTPUT"
+
+  call:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        path: ${{ fromJSON(needs.plan.outputs.paths) }}
+    steps:
+      - name: Call ${{ matrix.path }}
+        env:
+          BASE_URL: ${{ vars.APP_CRONS_BASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          CRON_PATH: ${{ matrix.path }}
+        run: |
+          if [ -z "$BASE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::notice::APP_CRONS_BASE_URL or CRON_SECRET is not set; nothing called."
+            exit 0
+          fi
+          case "$BASE_URL" in
+            https://*) ;;
+            *) echo "::error::APP_CRONS_BASE_URL must be https"; exit 1 ;;
+          esac
+          status=$(curl -sS -o body.json -w '%{http_code}' -m 300 \
+            -H "Authorization: Bearer $CRON_SECRET" "${BASE_URL%/}$CRON_PATH")
+          echo "HTTP $status"
+          head -c 2000 body.json; echo
+          case "$status" in
+            2??) ;;
+            *) echo "::error::$CRON_PATH failed with HTTP $status"; exit 1 ;;
+          esac
