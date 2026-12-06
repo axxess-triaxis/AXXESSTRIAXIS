@@ -3,16 +3,18 @@
 
 export const githubProfileUrl = "https://github.com/axxess-triaxis";
 
-// Read 2026-11-24 with the GitHub API as the `axxess-triaxis` account (created 2026-07-02):
+// Read 2026-12-03 (06:37 UTC) with the GitHub API as the `axxess-triaxis` account (created 2026-07-02):
 // - contributions and commits: GraphQL `contributionsCollection` for the last year
 // - merged pull requests: search `org:axxess-triaxis is:pr is:merged`
 // - public repositories: REST `GET /user`
-export const githubStatsAsOf = "24 November 2026";
+// The profile README card (github-readme-stats) is refreshed separately and counts PRs over all time, not
+// merged org PRs, so its numbers can differ from these; it is not a stale copy of them.
+export const githubStatsAsOf = "3 December 2026";
 export const githubStats = [
-  { value: "2,683", label: "GitHub contributions since July 2026" },
-  { value: "2,177", label: "commits" },
-  { value: "538", label: "merged pull requests" },
-  { value: "18", label: "public repositories" },
+  { value: "3,005", label: "GitHub contributions since July 2026" },
+  { value: "2,404", label: "commits" },
+  { value: "588", label: "merged pull requests" },
+  { value: "23", label: "public repositories" },
 ];
 
 // Read from https://profile.codersrank.io/user/axxess-triaxis/ on 2026-11-24: score 623.7, rank Top 2%
