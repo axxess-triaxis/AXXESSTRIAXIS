@@ -29,7 +29,8 @@ deploy was refused. The full measurement is in
 The rules behind this table:
 
 - `vercel.json` `git.deploymentEnabled` turns off Git deployments for `dependabot/**` and `docs/**`
-  branches. No deployment is created for them at all, so they also get no Vercel status on the PR.
+  branches. No deployment is created for them at all. Their PRs get no project status, but the team status
+  `Vercel Deployments – …` stays pending (observed on PR 592). That pending team status is a usual skip.
 - Do not add an `ignoreCommand` to save deployments. Vercel's documentation says canceled builds
   still count as full deployments.
 - Each production site is built once per merge. Landing is built by Git integration only, because it

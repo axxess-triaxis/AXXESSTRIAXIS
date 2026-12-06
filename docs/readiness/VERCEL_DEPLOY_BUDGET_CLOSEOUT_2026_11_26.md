@@ -110,7 +110,7 @@ Each is reversible. Do them after the merge.
 
 | Case | What GitHub shows |
 |---|---|
-| `docs/**` and `dependabot/**` PRs | No Vercel status at all (no deployment exists), so nothing is pending or failed |
+| `docs/**` and `dependabot/**` PRs | No project status (no deployment exists). The team status `Vercel Deployments – …` stays pending (observed on PR 592, 2026-11-26). Treat it as a usual skip |
 | After steps 1 and 2 | One Vercel status per PR (landing) |
 | `deploy-app`, while the variable is unset | Skipped |
 
@@ -194,7 +194,7 @@ Decision outcomes:
 
 Final status: Merged and live checked (repository part). Founder steps 1 and 2 not done.
 Remaining risk:
-- How a `docs/*` PR looks with no Vercel status is not yet observed. It is first visible on the next `docs/*` PR after merge.
+- Observed on PR 592 (`docs/vercel-budget-live-check`): 0 deployments, no project status, and the team status stayed pending from 16:07 to 16:12 IST. The "no Vercel status at all" claim was corrected in `TEST_GOVERNANCE.md`, `GOVERNANCE_RULES.md` and `VERCEL_DEPLOYMENT.md`.
 - The founder steps are not done.
 - Deployments from other repositories on the account are unmeasured.
 

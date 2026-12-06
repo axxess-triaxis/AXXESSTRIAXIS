@@ -30,8 +30,11 @@ Three rules apply to every row (`CLAUDE.md`, "Paxel 9.5 Practice Standards -- St
 **Usual Vercel skips (2026-11-26, `docs/VERCEL_DEPLOYMENT.md` "Who deploys what").** These are expected and
 do not mean a check failed:
 
-- `docs/**` and `dependabot/**` PRs have no Vercel status at all, because `vercel.json` creates no deployment
-  for them.
+- `docs/**` and `dependabot/**` PRs get no project status (`Vercel – <project>`), because `vercel.json`
+  creates no deployment for them. The team status `Vercel Deployments – AXXESS TRIaxis powered by Triaxis
+  Ventures` still appears and stays **pending** ("Required and affected projects deploying"). This was
+  observed on PR 592, from 16:07 to 16:12 IST on 2026-11-26, with 0 deployments. On these PRs that pending
+  team status is a usual skip.
 - Once Git is disconnected on `triaxis-product-investor-demo` and `axxesstriaxis`, PRs show only the landing
   Vercel status.
 - The `deploy-app` job in `deploy-production.yml` shows as skipped while `vars.VERCEL_APP_DEPLOY_VIA_CLI` is
