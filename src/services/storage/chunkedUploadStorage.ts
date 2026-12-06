@@ -3,11 +3,12 @@
 // caller's own session access token so RLS is enforced exactly as it is for every other
 // Supabase-backed write in this app -- no elevated/service-role credential involved.
 import { DOCUMENT_STORAGE_BUCKET } from "./documentStorage";
+import { supabaseStorageUrl } from "../../lib/supabaseEndpoints";
 
 export type SupabaseStorageConfig = { url: string; anonKey: string };
 
 export function getSupabaseConfig(): SupabaseStorageConfig | undefined {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseStorageUrl();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) return undefined;
   return { url, anonKey };
