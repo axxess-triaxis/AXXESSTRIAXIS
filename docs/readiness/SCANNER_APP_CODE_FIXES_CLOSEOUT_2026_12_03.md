@@ -76,6 +76,21 @@ Branch `fix/codeql-sonar-app-code`, based on `main` at `f1a86222`.
 | `node scripts/investor-eod-sync.mjs verify x` | refused: not a 40-character SHA |
 | Lambda bootstrap, with boto3, mangum and web stubbed | key file and data directory created in a private temp directory (file since removed by #623) |
 
+## Review round (commit 47ab36d5) and merge of main (4e25a19e), 2026-12-06
+
+Fixed 18 review findings on `dd3e17f9` (listed in the 47ab36d5 commit message), each with a test
+written first where a unit test was possible. Then merged `origin/main` at `0216da3f`; the one
+conflict (`apps/callismatic/lambda_handler.py`, deleted by #623) kept the deletion.
+
+| Command (on 4e25a19e unless stated) | Result |
+|---|---|
+| `pnpm run typecheck` | exit 0 |
+| `pnpm --dir apps/mobile run typecheck` | exit 0 |
+| `pnpm run lint` | exit 0, 0 warnings |
+| `vitest run --no-file-parallelism` on the 22 affected test files | 22 files passed; 207 tests passed, 1 skipped (POSIX-only execute-permission test, runs in CI) |
+| `pnpm run build` (on 47ab36d5's tree, before the merge) | exit 0 |
+| Full `pnpm run test` | not completed locally: Node exits 139 (segfault) mid-run on this machine, also at start-up with 750 MB free (same as OPENNLP-E1). Chunks 00 and 01 of 10 (90 files) passed; the full suite result is the PR's CI run. |
+
 ## Partial or unverified
 
 - Whether CodeQL and SonarCloud mark these findings fixed is decided by their runs on the PR. Check
