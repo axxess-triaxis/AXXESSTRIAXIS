@@ -1,3 +1,5 @@
+import { supabaseDataApiUrl } from "../lib/supabaseEndpoints";
+
 type AdminRestOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   query?: URLSearchParams;
@@ -12,14 +14,14 @@ type AdminRestOptions = {
 // present, unused, in every environment. Preferred here, with the legacy var as a fallback for any
 // environment that hasn't been migrated yet.
 function getSupabaseAdminConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseDataApiUrl();
   const serviceRoleKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceRoleKey) throw new Error("Supabase admin runtime is not configured.");
   return { url, serviceRoleKey };
 }
 
 export function isSupabaseAdminConfigured() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY));
+  return Boolean(supabaseDataApiUrl() && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY));
 }
 
 // 2026-11-15: production outreach tick 05:03Z failed with 401 PGRST303 "JWT issued at future".

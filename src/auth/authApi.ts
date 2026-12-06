@@ -1,9 +1,10 @@
 import { parseSupabaseAuthErrorResponse } from "./supabaseAuthError";
+import { supabaseAuthUrl } from "../lib/supabaseEndpoints";
 
 type SupabaseAuthResponse = Record<string, unknown> | undefined;
 
 function supabaseAuthConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseAuthUrl();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   return { url, anonKey };
 }
@@ -37,7 +38,7 @@ export async function callSupabaseAuth(path: string, body: Record<string, unknow
 }
 
 export async function updateSupabasePassword(accessToken: string, password: string): Promise<SupabaseAuthResponse> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseAuthUrl();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) throw new Error("Supabase Auth is not configured.");
 
