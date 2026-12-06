@@ -80,7 +80,11 @@ Merge When Ready condition 2 (`CLAUDE.md`) allows no pending check. So every doc
   - `pnpm run build`: exit 0.
   - `pnpm run test`, full local run: did not finish. Node segfaulted (exit 139) after a Vitest worker for `src/app/api/rag/query/route.test.ts` was "torn down or never initialized", and `DashboardSection.test.tsx` ED3-04 timed out at 18 s. This is the known local worker pattern (`FAILED_OR_TIMED_OUT_CHECKS.md`, "Known recurring pattern: Vitest Worker exited unexpectedly"; also seen in the #590 closeout). This PR changes no `src/` file. Rerun of just those two files: `pnpm exec vitest run src/app/api/rag/query/route.test.ts src/features/dashboard/DashboardSection.test.tsx`, 2 files and 20 of 20 tests passed.
   - CI full suite on the PR head: CI_RESULT
-- Shown on a new docs PR: TEST_DOCS_PR
+- Shown on a new docs PR, #601 (branch `docs/vercel-status-exception-check`, head `12a93977`, one new file under `docs/readiness/`):
+  - Commit statuses, read 2026-12-06 with `gh api .../commits/12a93977.../statuses`: one status, `Vercel Deployments – AXXESS TRIaxis powered by Triaxis Ventures`, `pending`, "Required and affected projects deploying", created 2026-11-27T04:47:46Z. No `Vercel – <project>` status. Still pending 9 days later.
+  - Check runs on the same head, all completed: success for Build, Lint, Type Check; CodeQL (2); Secret Scan; Sprint 27/29 Pilot Acceptance Gate; dependency-review; mobile-validate; playwright; pnpm Critical Vulnerability Gate; rls-artifact-check. Supabase Preview was skipped.
+  - `node scripts/docs-pr-vercel-skip.mjs 601`: `{"pr":601,"head":"12a93977166f26affce4604d1ba872b2094376f2","branch":"docs/vercel-status-exception-check","ok":true,"problems":[]}`, exit 0. The first two tries on 2026-11-27 printed `"ok":false` ("could not read the PR from GitHub: ... TLS handshake timeout") with exit 1, which is the fail-closed path.
+  - #601 is not merged by this task. It needs a head that contains the current `main`, and this PR has to land first.
 
 ## Remains partial or unsupported
 
