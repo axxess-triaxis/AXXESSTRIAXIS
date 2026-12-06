@@ -53,6 +53,7 @@ from local `.env.local`. Required for the deployed app to function at all:
 | `NEXT_PUBLIC_AXXESS_DEMO_MODE` | `true` only for the investor/demo preview deployment; `false` for real tenant environments |
 | `NEXT_PUBLIC_AXXESS_APP_VERSION` | Matches `package.json` version, or a build-specific override |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | The real (Cloud) Supabase project's public values |
+| `NEXT_PUBLIC_AXXESS_DATA_API_URL`, `NEXT_PUBLIC_AXXESS_AUTH_URL`, `NEXT_PUBLIC_AXXESS_STORAGE_URL` (optional, 2026-12-06) | Leave unset. Each moves one API (`/rest/v1`, `/auth/v1`, `/storage/v1`) off `NEXT_PUBLIC_SUPABASE_URL` during the Render + Firebase migration (plan steps 6-8); unset, it falls back to `NEXT_PUBLIC_SUPABASE_URL`. The new base must serve the same paths. Read only through `src/lib/supabaseEndpoints.ts` |
 | `NEXT_PUBLIC_ANALYTICS_PROVIDER`, `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_MIXPANEL_TOKEN`, `NEXT_PUBLIC_ANALYTICS_DISABLED` | See `docs/MIXPANEL.md`/`docs/POSTHOG.md` |
 
 **Server-only:**

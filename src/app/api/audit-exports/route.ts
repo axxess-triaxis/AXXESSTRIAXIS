@@ -5,6 +5,7 @@ import JSZip from "jszip";
 import { getServerAuthSession } from "../../../auth/serverSession";
 import type { AuditLog } from "../../../domain";
 import { auditLogsRepository, tenantScopeFromUser } from "../../../repositories/supabaseEnterpriseRepositories";
+import { supabaseDataApiUrl } from "../../../lib/supabaseEndpoints";
 
 const adminRoles = ["Super Admin", "Organization Admin"];
 
@@ -43,7 +44,7 @@ type WorkflowTimelineRow = {
 };
 
 function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseDataApiUrl();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) throw new Error("Supabase is not configured.");
   return { url, anonKey };
