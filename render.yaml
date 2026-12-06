@@ -1,0 +1,167 @@
+# Render Blueprint for AXXESS: STAGING ONLY (Render + Firebase migration plan 2026-12-01, step 1).
+#
+# Not applied anywhere yet. Creating these services, entering any secret value, and every DNS or
+# production change wait on the founder's explicit yes (plan decisions D3-D6). Production services
+# are added in a later PR, after the staging services pass their live checks.
+#
+# - Three web services from one Next.js build, as on Vercel today: landing, investor (demo mode)
+#   and lite. They differ only in environment, exactly like the three Vercel projects.
+# - Region: Singapore (Render has no Sydney; decision D8). Plan: free (750 instance hours a month
+#   shared by every free service in the workspace; decision D4).
+# - autoDeploy is off: a deploy is started by hand (or by a deploy hook in a later PR).
+# - `sync: false` values are entered in the Render dashboard; no value is committed here. The full
+#   list of names the app reads, and where each one goes, is docs/readiness/RENDER_ENV_VARS.md.
+# - NEXT_PUBLIC_* values are inlined at build time, so each service builds with its own values.
+# - The three Vercel crons become .github/workflows/app-crons.yml (off until cutover).
+
+envVarGroups:
+  - name: axxess-staging
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: NEXT_PUBLIC_DEPLOY_ENV
+        value: staging
+      - key: NEXT_PUBLIC_AXXESS_AUTH_SHELL
+        value: "true"
+      # Never send real email from staging (plan step 2). Flipping this is decision D7, production only.
+      - key: OUTREACH_SENDING_ENABLED
+        value: "false"
+
+
+services:
+  # landing: the full app (was Vercel project triaxis-www-frontend-import).
+  - type: web
+    name: axxess-landing-staging
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: false
+    buildCommand: pnpm install --frozen-lockfile && NEXT_PUBLIC_DEPLOY_COMMIT_SHA="$RENDER_GIT_COMMIT" pnpm run build
+    startCommand: pnpm start
+    healthCheckPath: /
+    envVars:
+      - fromGroup: axxess-staging
+      - key: NEXT_PUBLIC_AXXESS_DEMO_MODE
+        value: "false"
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: AXXESS_OAUTH_STATE_SECRET
+        sync: false
+      - key: AXXESS_TOKEN_VAULT_KEY
+        sync: false
+      - key: AXXESS_TOKEN_VAULT_KEY_ID
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: EMBED_FUNCTION_SECRET
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_KEY
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_HOST
+        sync: false
+      - key: NEXT_PUBLIC_MIXPANEL_TOKEN
+        sync: false
+      - key: AXXESS_PLATFORM_OPERATOR_ORGANIZATION_ID
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: OUTREACH_TICK_SECRET
+        sync: false
+      - key: OUTREACH_UNSUBSCRIBE_SECRET
+        sync: false
+      - key: OUTREACH_RESEND_API_KEY
+        sync: false
+      - key: OUTREACH_RESEND_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_WEBHOOK_SECRET
+        sync: false
+      - key: LEAD_SOURCING_WORKER_SECRET
+        sync: false
+      - key: STACK_RESULTS_SECRET
+        sync: false
+
+  # investor: demo mode, no live data (was triaxis-product-investor-demo).
+  - type: web
+    name: axxess-investor-staging
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: false
+    buildCommand: pnpm install --frozen-lockfile && NEXT_PUBLIC_DEPLOY_COMMIT_SHA="$RENDER_GIT_COMMIT" pnpm run build
+    startCommand: pnpm start
+    healthCheckPath: /
+    envVars:
+      - fromGroup: axxess-staging
+      - key: NEXT_PUBLIC_AXXESS_DEMO_MODE
+        value: "true"
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_KEY
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_HOST
+        sync: false
+      - key: NEXT_PUBLIC_MIXPANEL_TOKEN
+        sync: false
+
+  # lite: AXXESS_SURFACE=lite locks the whole service to /lite and the Lite API allowlist on any host,
+  # including *.onrender.com, so AXXESS_LITE_HOSTS is not needed (was triaxis-product-lite-web).
+  - type: web
+    name: axxess-lite-staging
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: false
+    buildCommand: pnpm install --frozen-lockfile && NEXT_PUBLIC_DEPLOY_COMMIT_SHA="$RENDER_GIT_COMMIT" pnpm run build
+    startCommand: pnpm start
+    healthCheckPath: /lite
+    envVars:
+      - fromGroup: axxess-staging
+      - key: NEXT_PUBLIC_AXXESS_DEMO_MODE
+        value: "false"
+      - key: AXXESS_SURFACE
+        value: "lite"
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: AXXESS_OAUTH_STATE_SECRET
+        sync: false
+      - key: AXXESS_TOKEN_VAULT_KEY
+        sync: false
+      - key: AXXESS_TOKEN_VAULT_KEY_ID
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: EMBED_FUNCTION_SECRET
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_KEY
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_HOST
+        sync: false
+      - key: NEXT_PUBLIC_MIXPANEL_TOKEN
+        sync: false

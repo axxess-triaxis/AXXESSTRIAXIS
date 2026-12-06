@@ -55,6 +55,7 @@ import type {
   TenantUpdateInput,
   UsersRepository,
 } from "./interfaces";
+import { supabaseDataApiUrl } from "../lib/supabaseEndpoints";
 
 export type ResourceName =
   | "organizations"
@@ -385,7 +386,7 @@ export function tenantScopeFromUser(user: UserContext, accessToken?: string): Te
 }
 
 function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseDataApiUrl();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) throw new Error("Supabase repository runtime is not configured.");
   return { url, anonKey };

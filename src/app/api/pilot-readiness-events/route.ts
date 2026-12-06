@@ -3,6 +3,7 @@ import { getServerAuthSession } from "../../../auth/serverSession";
 import { auditLogsRepository, tenantScopeFromUser } from "../../../repositories/supabaseEnterpriseRepositories";
 import { sanitizeAnalyticsProperties } from "../../../services/analytics/sanitize";
 import type { RepositoryQuery } from "../../../repositories/interfaces";
+import { supabaseDataApiUrl } from "../../../lib/supabaseEndpoints";
 
 const pilotStepIds = [
   "organization",
@@ -36,7 +37,7 @@ type PilotReadinessEventRow = {
 const adminRoles = ["Super Admin", "Organization Admin"];
 
 function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseDataApiUrl();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) throw new Error("Supabase is not configured.");
   return { url, anonKey };
