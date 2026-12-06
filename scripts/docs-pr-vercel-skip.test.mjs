@@ -6,7 +6,14 @@
 // skip only when the branch deploys nothing, every changed file is documentation, no per-project
 // Vercel status exists, and the summary status is that exact pending one.
 import { describe, expect, it } from "vitest";
-import { SUMMARY_CONTEXT, SUMMARY_PENDING_DESCRIPTION, checkDocsPrVercelSkip } from "./docs-pr-vercel-skip.mjs";
+import {
+  SUMMARY_CONTEXT,
+  SUMMARY_PENDING_DESCRIPTION,
+  changedPaths,
+  checkDocsPrVercelSkip,
+  globMatches,
+  isDocsFile,
+} from "./docs-pr-vercel-skip.mjs";
 
 const pendingSummary = { context: SUMMARY_CONTEXT, state: "pending", description: SUMMARY_PENDING_DESCRIPTION };
 const base = {
@@ -17,7 +24,7 @@ const base = {
 
 describe("checkDocsPrVercelSkip", () => {
   it("allows the real #597 shape: docs branch, docs files, only the pending summary", () => {
-    expect(checkDocsPrVercelSkip(base)).toEqual({ ok: true, problems: [] });
+    expect(checkDocsPrVercelSkip(base)).toEqual({ ok: true, exception_needed: true, problems: [] });
   });
 
   it("names the exact status Vercel posts", () => {
@@ -26,7 +33,25 @@ describe("checkDocsPrVercelSkip", () => {
   });
 
   it("is not needed when there is no Vercel status at all", () => {
-    expect(checkDocsPrVercelSkip({ ...base, statuses: [] })).toEqual({ ok: true, problems: [] });
+    expect(checkDocsPrVercelSkip({ ...base, statuses: [] })).toEqual({ ok: true, exception_needed: false, problems: [] });
+  });
+
+  // Review finding (#599): ok:true must never be printed for a PR that is not docs-only, even when the
+  // summary is absent or successful, so the output cannot be recorded as exception evidence.
+  it.each([[[]], [[{ context: SUMMARY_CONTEXT, state: "success", description: "All required and affected projects deployed" }]]])(
+    "refuses a code PR even when the summary is absent or successful (%#)",
+    (statuses) => {
+      const r = checkDocsPrVercelSkip({ branch: "feat/x", files: ["src/app/page.tsx"], statuses });
+      expect(r.ok).toBe(false);
+      expect(r.exception_needed).toBe(false);
+    },
+  );
+
+  it("refuses an unknown Vercel status, such as a renamed summary", () => {
+    const renamed = { context: "Vercel Deployments – Renamed Team", state: "pending", description: SUMMARY_PENDING_DESCRIPTION };
+    const r = checkDocsPrVercelSkip({ ...base, statuses: [renamed] });
+    expect(r.ok).toBe(false);
+    expect(r.problems.join(" ")).toMatch(/renamed/);
   });
 
   it("refuses a branch that is not disabled in vercel.json", () => {
@@ -40,7 +65,7 @@ describe("checkDocsPrVercelSkip", () => {
     expect(r.ok).toBe(false);
   });
 
-  it.each([["src/app/page.tsx"], ["vercel.json"], [".github/workflows/ci.yml"], ["docs/site/app.ts"], ["scripts/x.mjs"]])(
+  it.each([["src/app/page.tsx"], ["vercel.json"], [".github/workflows/ci.yml"], ["docs/site/app.ts"], ["scripts/x.mjs"], ["docs/tools/update.bash"], ["docs/tools/run.rb"], ["docs/native/a.c"], ["docs/tools/runme"], ["docs/site/page.html"]])(
     "refuses a docs branch that changes %s",
     (file) => {
       const r = checkDocsPrVercelSkip({ ...base, files: ["docs/a.md", file] });
@@ -82,5 +107,32 @@ describe("checkDocsPrVercelSkip", () => {
   it("treats a successful summary as fine", () => {
     const ok = { context: SUMMARY_CONTEXT, state: "success", description: "All required and affected projects deployed" };
     expect(checkDocsPrVercelSkip({ ...base, statuses: [ok] }).ok).toBe(true);
+  });
+});
+
+describe("helpers", () => {
+  it("checks both paths of a rename (review finding: code renamed into docs/)", () => {
+    const paths = changedPaths([{ filename: "docs/page.md", previous_filename: "src/app/page.tsx" }, { filename: "docs/a.md" }]);
+    expect(paths).toEqual(["docs/page.md", "src/app/page.tsx", "docs/a.md"]);
+    expect(checkDocsPrVercelSkip({ ...base, files: paths }).ok).toBe(false);
+    expect(checkDocsPrVercelSkip({ ...base, files: changedPaths([{ filename: "docs/b.md", previous_filename: "docs/a.md" }]) }).ok).toBe(true);
+  });
+
+  it("accepts only the documentation types under docs/", () => {
+    for (const f of ["docs/a.md", "docs/a.png", "docs/a.JPG", "docs/a.pdf", "docs/a.json", "docs/a.tsv", "docs/a.txt", "x/README.md"]) {
+      expect(isDocsFile(f)).toBe(true);
+    }
+    for (const f of ["docs/a.sh", "docs/Makefile", "docs/a.svg", "src/a.json", "README.txt"]) expect(isDocsFile(f)).toBe(false);
+  });
+
+  it("matches branch globs like Vercel without path.matchesGlob (works on Node 22.0)", () => {
+    expect(globMatches("docs/x", "docs/**")).toBe(true);
+    expect(globMatches("docs/a/b", "docs/**")).toBe(true);
+    expect(globMatches("dependabot/npm_and_yarn/next-16.0.0", "dependabot/**")).toBe(true);
+    expect(globMatches("feat/docs", "docs/**")).toBe(false);
+    expect(globMatches("docsx/a", "docs/**")).toBe(false);
+    expect(globMatches("docs/a/b", "docs/*")).toBe(false);
+    expect(globMatches("release.1", "release.?")).toBe(true);
+    expect(globMatches("releasex1", "release.1")).toBe(false);
   });
 });

@@ -4,13 +4,15 @@
 //
 // vercel.json `git.deploymentEnabled` stops Git deployments for `docs/**` branches (PR #590), but
 // Vercel's opt-in consolidated commit status is still posted on them and never resolves. This
-// script says whether that pending status may count as the usual skip for one PR. It does not
-// check the PR's other checks; Merge When Ready still needs every other check passed.
+// script says whether a PR is docs-only in the sense of that exception, and whether the exception
+// is needed for it. It does not check the PR's other checks; Merge When Ready still needs every
+// other check passed.
 //
-// Usage: node scripts/docs-pr-vercel-skip.mjs <pr-number> [--repo owner/name]
-// Exit 0 and {"ok":true} when the exception applies (or there is no Vercel summary status);
-// exit 1 with the problems otherwise. Read-only: it calls `gh api` GET endpoints only.
-import { execFileSync } from "node:child_process";
+// Usage: GITHUB_TOKEN=... node scripts/docs-pr-vercel-skip.mjs <pr-number> [--repo owner/name]
+//   (locally: $env:GITHUB_TOKEN = gh auth token)
+// Prints {"ok":true,...} and exits 0 only when every docs-only condition holds. "exception_needed"
+// says whether the never-ending pending status is present. Anything else exits 1 with the problems.
+// Read-only: GitHub REST GET requests only.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,68 +28,114 @@ function readDeploymentRules() {
   return config.git?.deploymentEnabled ?? {};
 }
 
-// Vercel's rule: a branch deploys unless it matches a `false` key and no `true` key (minimatch globs;
-// path.posix.matchesGlob follows the same rules for `*` and `**`).
+// Minimatch-style glob for branch names: `**` matches across `/`, `*` within one segment.
+// (A local matcher, so the check also runs on Node 22.0 to 22.4, which lack path.matchesGlob.)
+export function globMatches(value, pattern) {
+  let source = "";
+  for (let i = 0; i < pattern.length; i += 1) {
+    const ch = pattern[i];
+    if (ch === "*" && pattern[i + 1] === "*") {
+      source += ".*";
+      i += 1;
+    } else if (ch === "*") {
+      source += "[^/]*";
+    } else if (ch === "?") {
+      source += "[^/]";
+    } else {
+      source += ch.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+    }
+  }
+  return new RegExp(`^${source}$`).test(value);
+}
+
+// Vercel's rule: a branch deploys unless it matches a `false` key and no `true` key.
 export function deploysOnGit(branch, rules = readDeploymentRules()) {
   if (rules === false) return false;
-  const matches = Object.entries(rules).filter(([pattern]) => path.posix.matchesGlob(branch, pattern));
+  const matches = Object.entries(rules).filter(([pattern]) => globMatches(branch, pattern));
   if (matches.length === 0) return true;
   return matches.some(([, enabled]) => enabled === true);
 }
 
-// Code or config is never "docs", even under docs/ (nothing under docs/ is code today: .md, images, .txt,
-// .json, .tsv, .pdf only).
-const CODE_EXTENSION = /\.(m?[jt]sx?|c[jt]s|sql|sh|ps1|py|ya?ml|toml)$/i;
+// Allowlist, not denylist: under docs/ only documentation and asset types count, so an unknown or
+// extensionless file is never "docs". Today docs/ holds .md, .png, .jpg, .txt, .json, .tsv and .pdf.
+const DOCS_EXTENSION = /\.(md|txt|png|jpe?g|gif|webp|pdf|csv|tsv|json)$/i;
 
 export function isDocsFile(file) {
-  const lower = file.toLowerCase();
-  if (lower.endsWith(".md")) return true;
-  return file.startsWith("docs/") && !CODE_EXTENSION.test(file);
+  if (file.toLowerCase().endsWith(".md")) return true;
+  return file.startsWith("docs/") && DOCS_EXTENSION.test(file);
+}
+
+// GitHub's files list gives a rename as one entry; both the old and the new path must be docs.
+export function changedPaths(fileEntries) {
+  return fileEntries.flatMap((f) => (f.previous_filename ? [f.filename, f.previous_filename] : [f.filename]));
 }
 
 /**
  * @param {{branch: string, files: string[], statuses: {context: string, state: string, description?: string}[], rules?: object}} pr
- *   statuses as GitHub lists them (newest first).
+ *   files: every changed path (both sides of a rename); statuses as GitHub lists them (newest first).
+ * @returns {{ok: boolean, exception_needed: boolean, problems: string[]}}
+ *   ok is true only when every docs-only condition holds, whatever the summary status is.
  */
 export function checkDocsPrVercelSkip({ branch, files, statuses, rules }) {
-  const summary = statuses.find((s) => s.context === SUMMARY_CONTEXT);
-  if (!summary || summary.state === "success") return { ok: true, problems: [] };
-
   const problems = [];
   if (!branch.startsWith("docs/")) problems.push(`branch ${branch} is not a docs/** branch`);
   if (deploysOnGit(branch, rules)) problems.push(`branch ${branch} deploys on Git per vercel.json`);
   if (files.length === 0) problems.push("no changed files listed");
-  const nonDocs = files.filter((f) => !isDocsFile(f));
+  const nonDocs = [...new Set(files.filter((f) => !isDocsFile(f)))];
   if (nonDocs.length > 0) problems.push(`non-docs files changed: ${nonDocs.join(", ")}`);
   const projectStatuses = [...new Set(statuses.filter((s) => s.context.startsWith(PROJECT_STATUS_PREFIX)).map((s) => s.context))];
   if (projectStatuses.length > 0) problems.push(`a Vercel deployment ran: ${projectStatuses.join(", ")}`);
-  if (summary.state !== "pending" || summary.description !== SUMMARY_PENDING_DESCRIPTION) {
+  const otherVercel = [
+    ...new Set(
+      statuses
+        .filter((s) => s.context.startsWith("Vercel") && s.context !== SUMMARY_CONTEXT && !s.context.startsWith(PROJECT_STATUS_PREFIX))
+        .map((s) => s.context),
+    ),
+  ];
+  if (otherVercel.length > 0) problems.push(`unknown Vercel status (renamed?), not covered by the exception: ${otherVercel.join(", ")}`);
+
+  const summary = statuses.find((s) => s.context === SUMMARY_CONTEXT);
+  const exceptionNeeded = Boolean(summary && summary.state !== "success");
+  if (exceptionNeeded && (summary.state !== "pending" || summary.description !== SUMMARY_PENDING_DESCRIPTION)) {
     problems.push(`${SUMMARY_CONTEXT} is ${summary.state} ("${summary.description ?? ""}"), not the known never-ending pending`);
   }
-  return { ok: problems.length === 0, problems };
+  return { ok: problems.length === 0, exception_needed: exceptionNeeded, problems };
 }
 
-function gh(args) {
-  return JSON.parse(execFileSync("gh", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
+async function getAll(url, token) {
+  const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "docs-pr-vercel-skip" };
+  const items = [];
+  let next = url;
+  while (next) {
+    const response = await fetch(next, { headers });
+    if (!response.ok) throw new Error(`GET ${next} returned ${response.status}`);
+    const body = await response.json();
+    if (!Array.isArray(body)) return body;
+    items.push(...body);
+    next = /<([^>]+)>;\s*rel="next"/.exec(response.headers.get("link") ?? "")?.[1];
+  }
+  return items;
 }
 
-function main(argv) {
+async function main(argv) {
   const pr = argv.find((a) => /^\d+$/.test(a));
   const repoIdx = argv.indexOf("--repo");
   const repo = repoIdx >= 0 ? argv[repoIdx + 1] : "axxess-triaxis/AXXESSTRIAXIS";
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   if (!pr) {
-    console.error("usage: node scripts/docs-pr-vercel-skip.mjs <pr-number> [--repo owner/name]");
+    console.error("usage: GITHUB_TOKEN=... node scripts/docs-pr-vercel-skip.mjs <pr-number> [--repo owner/name]");
     process.exit(2);
   }
+  const api = `https://api.github.com/repos/${repo}`;
   let info, files, statuses;
   try {
-    info = gh(["api", `repos/${repo}/pulls/${pr}`]);
-    files = gh(["api", "--paginate", "--slurp", `repos/${repo}/pulls/${pr}/files?per_page=100`]).flat().map((f) => f.filename);
-    statuses = gh(["api", "--paginate", "--slurp", `repos/${repo}/commits/${info.head.sha}/statuses?per_page=100`]).flat();
+    if (!token) throw new Error("GITHUB_TOKEN (or GH_TOKEN) is not set");
+    info = await getAll(`${api}/pulls/${pr}`, token);
+    files = changedPaths(await getAll(`${api}/pulls/${pr}/files?per_page=100`, token));
+    statuses = await getAll(`${api}/commits/${info.head.sha}/statuses?per_page=100`, token);
   } catch (error) {
     // Fail closed: without the PR's real files and statuses the exception never applies.
-    const detail = String(error.stderr || error.message).trim().split("\n")[0];
-    console.log(JSON.stringify({ pr: Number(pr), ok: false, problems: [`could not read the PR from GitHub: ${detail}`] }));
+    console.log(JSON.stringify({ pr: Number(pr), ok: false, problems: [`could not read the PR from GitHub: ${error.message}`] }));
     process.exit(1);
   }
   const result = checkDocsPrVercelSkip({ branch: info.head.ref, files, statuses });
@@ -95,4 +143,4 @@ function main(argv) {
   process.exit(result.ok ? 0 : 1);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));

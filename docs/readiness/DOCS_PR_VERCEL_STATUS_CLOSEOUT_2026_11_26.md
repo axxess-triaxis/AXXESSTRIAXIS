@@ -40,17 +40,20 @@ Merge When Ready condition 2 (`CLAUDE.md`) allows no pending check. So every doc
 
 - **`CLAUDE.md`**, Merge When Ready condition 2, adds one named exception. On a docs-only PR, that exact status left pending with "Required and affected projects deploying" counts as the usual skip. All of the following must hold:
   - the branch matches `docs/**`;
-  - every changed file ends in `.md` or is a non-code file under `docs/`;
+  - every changed path, both sides of a rename included, ends in `.md` or is a documentation file under `docs/` (allowlist: `.txt`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.pdf`, `.csv`, `.tsv`, `.json`);
   - no `Vercel – <project>` status exists on the head;
   - `node scripts/docs-pr-vercel-skip.mjs <pr>` prints `"ok":true`.
 
-  The merging session records that output. Any other state of that status, or of any Vercel status, still blocks.
-- **`scripts/docs-pr-vercel-skip.mjs`** is a new, read-only checker. It uses `gh api` GET requests only, and it reads `vercel.json` live for the branch rule.
-- **`scripts/docs-pr-vercel-skip.test.mjs`** is new, with 18 tests.
+  The merging session records that output. Any other failed or pending Vercel status still blocks; successful ones do not.
+- **`scripts/docs-pr-vercel-skip.mjs`** is a new, read-only checker:
+  - It sends GitHub REST GET requests with `GITHUB_TOKEN` or `GH_TOKEN`; locally, `$env:GITHUB_TOKEN = gh auth token`.
+  - It reads `vercel.json` live for the branch rule.
+  - It prints `"ok":true` only when every docs-only condition holds, and `"exception_needed"` says whether the never-ending pending status is present.
+  - Any other `Vercel…` status context, such as a renamed summary, makes it refuse.
+- **`scripts/docs-pr-vercel-skip.test.mjs`** is new, with 29 tests.
 - **Pointers:**
   - `docs/readiness/GOVERNANCE_RULES.md` and `docs/readiness/TEST_GOVERNANCE.md` point to the exception.
   - `docs/VERCEL_DEPLOYMENT.md` gets the corrected description.
-  - `VERCEL_DEPLOY_BUDGET_CLOSEOUT_2026_11_26.md` was corrected by #598 (merged into `main` while this PR was open). This PR keeps #598's wording.
 - **Overlap with #598** (`5cc3d12c`, merged 2026-11-26): it corrected the pointer docs and listed the pending combined status as a usual skip in `TEST_GOVERNANCE.md` for both `docs/**` and `dependabot/**`. It did not change `CLAUDE.md`, and it set no file-type condition. The merge with `main` (`ba54b49f`) keeps #598's text and adds the `CLAUDE.md` exception and the checker for `docs/**`. For `dependabot/**`, `TEST_GOVERNANCE.md` now says plainly that `CLAUDE.md` names no exception yet.
 - **Records:** a Decision Ledger row and matrix row `DOCS-PR-VERCEL-STATUS`.
 
@@ -79,16 +82,47 @@ Merge When Ready condition 2 (`CLAUDE.md`) allows no pending check. So every doc
   - `pnpm run lint` (`--max-warnings=0`): exit 0.
   - `pnpm run build`: exit 0.
   - `pnpm run test`, full local run: did not finish. Node segfaulted (exit 139) after a Vitest worker for `src/app/api/rag/query/route.test.ts` was "torn down or never initialized", and `DashboardSection.test.tsx` ED3-04 timed out at 18 s. This is the known local worker pattern (`FAILED_OR_TIMED_OUT_CHECKS.md`, "Known recurring pattern: Vitest Worker exited unexpectedly"; also seen in the #590 closeout). This PR changes no `src/` file. Rerun of just those two files: `pnpm exec vitest run src/app/api/rag/query/route.test.ts src/features/dashboard/DashboardSection.test.tsx`, 2 files and 20 of 20 tests passed.
-  - CI full suite on the PR head: CI_RESULT
-- Shown on a new docs PR, #601 (branch `docs/vercel-status-exception-check`, head `12a93977`, one new file under `docs/readiness/`):
+  - CI on head `925fa3ec` (read 2026-12-06): Vercel and SonarCloud failed; see "Review and CI round, 2026-12-06" below. The CI result for the follow-up head is in the PR, not here, because this file is part of that head.
+- Pre-merge check on a new docs PR, #601. It was run before this PR merges, so it shows the checker and the status, not a merge made under the rule. Branch `docs/vercel-status-exception-check`, head `12a93977`, one new file under `docs/readiness/`:
   - Commit statuses, read 2026-12-06 with `gh api .../commits/12a93977.../statuses`: one status, `Vercel Deployments – AXXESS TRIaxis powered by Triaxis Ventures`, `pending`, "Required and affected projects deploying", created 2026-11-27T04:47:46Z. No `Vercel – <project>` status. Still pending 9 days later.
   - Check runs on the same head, all completed: success for Build, Lint, Type Check; CodeQL (2); Secret Scan; Sprint 27/29 Pilot Acceptance Gate; dependency-review; mobile-validate; playwright; pnpm Critical Vulnerability Gate; rls-artifact-check. Supabase Preview was skipped.
-  - `node scripts/docs-pr-vercel-skip.mjs 601`: `{"pr":601,"head":"12a93977166f26affce4604d1ba872b2094376f2","branch":"docs/vercel-status-exception-check","ok":true,"problems":[]}`, exit 0. The first two tries on 2026-11-27 printed `"ok":false` ("could not read the PR from GitHub: ... TLS handshake timeout") with exit 1, which is the fail-closed path.
+  - `node scripts/docs-pr-vercel-skip.mjs 601` (first checker version, read 2026-12-06): `{"pr":601,"head":"12a93977166f26affce4604d1ba872b2094376f2","branch":"docs/vercel-status-exception-check","ok":true,"problems":[]}`, exit 0. The first two tries on 2026-11-27 printed `"ok":false` ("could not read the PR from GitHub: ... TLS handshake timeout") with exit 1, which is the fail-closed path.
   - #601 is not merged by this task. It needs a head that contains the current `main`, and this PR has to land first.
+
+## Review and CI round, 2026-12-06
+
+Head `925fa3ec` is your GitHub "update branch" merge of `main`. CI on it, read 2026-12-06:
+
+- **Vercel failed for all three projects with "Account is blocked."** The summary failed too ("1 required project failed to deploy").
+  - `main` (`df504104`) shows the same four failures, so this is an account-level block, not this PR.
+  - On #601 (`637ca0c2`, also an "update branch" merge), the three projects posted the same failure even though `docs/**` has deployments turned off.
+  - The exception does not cover any of this. The new checker refuses #601 now: `"ok":false`, "a Vercel deployment ran" and "is failure".
+  - Founder-owned: unblock the Vercel account. Until then no PR is fully ready.
+- **SonarCloud quality gate failed** on "B Security Rating on New Code". The only issue was `javascript:S4036` at `scripts/docs-pr-vercel-skip.mjs:71`, the `PATH` lookup in `execFileSync("gh")`. The checker now uses `fetch` against the GitHub REST API with a token, which is the pattern in `scripts/investor-eod-sync.mjs`, so it runs no executable.
+
+Review findings acted on (CodeRabbit, gitar-bot):
+
+- an allowlist of documentation types under `docs/`, replacing the code-extension denylist (`.bash`, `.rb`, `.c`, extensionless and `.html` were let through before);
+- both paths of a rename are checked;
+- `"ok":true` is only printed when the docs-only conditions hold, plus `exception_needed`;
+- a small glob matcher replaces `path.posix.matchesGlob`, which needs Node 22.5 while `engines` allows 22.0;
+- this closeout: CI placeholder, files list, "non-success" wording, evidence dates, #601 marked as a pre-merge check, and the renamed-status limitation.
+
+Regression evidence:
+
+- The new test file against the previous checker: 13 of 29 failed.
+- Against the new checker: 29 of 29 passed (`npx vitest run scripts/docs-pr-vercel-skip.test.mjs` with Vitest 5.1.0, run from a scratch copy because this checkout is sparse).
+
+Live runs with the new checker, 2026-12-06:
+
+- #597: `{"ok":true,"exception_needed":true,"problems":[]}`, exit 0.
+- #599: `"ok":false`, because it is not a docs branch and has non-docs files.
+- #601: `"ok":false`, as above.
+- Without a token: `"ok":false`, "GITHUB_TOKEN (or GH_TOKEN) is not set", exit 1.
 
 ## Remains partial or unsupported
 
-- Vercel could rename the status or change its description. The checker then fails closed (exit 1), and the founder is asked again.
+- If Vercel renames the status, the renamed one is not covered by the exception: it is just another pending check that blocks, and the checker reports it as an unknown Vercel status (exit 1). A changed description on the named status also fails closed. Either way the founder is asked again.
 - The optional founder step is to turn off the consolidated status in Vercel Settings > Git for `axxesstriaxis`, `triaxis-www-frontend-import` and `triaxis-product-investor-demo`. The exception then goes unused. Founder-owned, not done.
 - The 50 to 70% approval reduction is not measured here. The Decision Ledger outcome is pending and will be reviewed by 2026-12-10.
 
@@ -101,4 +135,4 @@ One: whether to add the rule exception. It is a governance change and could not 
 - Issue ID: DOCS-PR-VERCEL-STATUS
 - Branch: `chore/docs-pr-vercel-status-skip`. It is not a `docs/**` branch because it adds a script.
 - PR: see PR
-- Files changed: `CLAUDE.md`, `scripts/docs-pr-vercel-skip.mjs`, `scripts/docs-pr-vercel-skip.test.mjs`, `docs/VERCEL_DEPLOYMENT.md`, `docs/readiness/GOVERNANCE_RULES.md`, `docs/readiness/TEST_GOVERNANCE.md`, `docs/readiness/VERCEL_DEPLOY_BUDGET_CLOSEOUT_2026_11_26.md`, `docs/readiness/DECISION_OUTCOME_LEDGER.md`, `docs/readiness/ACTIONABLES_READINESS_MATRIX.md`, this file
+- Files changed: `CLAUDE.md`, `scripts/docs-pr-vercel-skip.mjs`, `scripts/docs-pr-vercel-skip.test.mjs`, `docs/VERCEL_DEPLOYMENT.md`, `docs/readiness/GOVERNANCE_RULES.md`, `docs/readiness/TEST_GOVERNANCE.md`, `docs/readiness/DECISION_OUTCOME_LEDGER.md`, `docs/readiness/ACTIONABLES_READINESS_MATRIX.md`, this file
