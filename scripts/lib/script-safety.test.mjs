@@ -8,6 +8,8 @@ import {
   safeLogText,
 } from "./script-safety.mjs";
 import { pointsAtLiteSurface } from "./lite-target.mjs";
+import { stripLineComments } from "./text.mjs";
+import { readFileSync } from "node:fs";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, relative } from "node:path";
@@ -15,8 +17,8 @@ import { delimiter, join, relative } from "node:path";
 describe("resolveExecutable (Sonar S4036: no command lookup through relative PATH entries)", () => {
   const executableName = process.platform === "win32" ? "fake-tool.exe" : "fake-tool";
 
-  function withTree(run) {
-    const root = mkdtempSync(join(tmpdir(), "resolve-exe-"));
+  function withTree(run, base = tmpdir()) {
+    const root = mkdtempSync(join(base, "resolve-exe-"));
     try {
       run(root);
     } finally {
@@ -38,6 +40,18 @@ describe("resolveExecutable (Sonar S4036: no command lookup through relative PAT
       writeFileSync(join(root, executableName), "", { mode: 0o755 });
       const relativeToCwd = relative(process.cwd(), root);
       expect(() => resolveExecutable("fake-tool", { PATH: [".", relativeToCwd].join(delimiter), PATHEXT: ".EXE" })).toThrow(/not found/);
+    }, process.cwd()); // same drive as the cwd, so relative() gives a relative path on Windows too
+  });
+
+  it.skipIf(process.platform === "win32")("skips a file without execute permission and keeps looking", () => {
+    withTree((root) => {
+      const first = join(root, "first");
+      const second = join(root, "second");
+      mkdirSync(first);
+      mkdirSync(second);
+      writeFileSync(join(first, executableName), "", { mode: 0o644 });
+      writeFileSync(join(second, executableName), "", { mode: 0o755 });
+      expect(resolveExecutable("fake-tool", { PATH: [first, second].join(delimiter) })).toBe(join(second, executableName));
     });
   });
 });
@@ -126,5 +140,32 @@ describe("pointsAtLiteSurface (CodeQL js/incomplete-url-substring-sanitization)"
     expect(pointsAtLiteSurface('url: "https://lite.triaxisventures.com.evil.example"')).toBe(false);
     expect(pointsAtLiteSurface('url: "https://evil.example/?next=lite.triaxisventures.com"')).toBe(false);
     expect(pointsAtLiteSurface('url: "https://app.axxess.dev/literal"')).toBe(false);
+  });
+});
+
+describe("review follow-ups on PR 618", () => {
+  it("accepts branch names git accepts, such as _release and renovate/foo+bar", () => {
+    for (const name of ["_release", "renovate/foo+bar", "user@team/topic", "fix/a=b,c#1%"]) {
+      expect(assertSafeGitRef(name)).toBe(name);
+    }
+    expect(() => assertSafeGitRef("main@{1}")).toThrow(/Refusing unsafe git/);
+  });
+
+  it("does not take a plain path ending in /lite for the Lite URL", () => {
+    expect(pointsAtLiteSurface('webDir: "dist/lite", url: "https://app.axxess.dev"')).toBe(false);
+    expect(pointsAtLiteSurface('const x = "../lite";')).toBe(false);
+    expect(pointsAtLiteSurface(readFileSync("apps/mobile-lite-capacitor/capacitor.config.ts", "utf8"))).toBe(true);
+  });
+
+  it("stripLineComments gives the same result as /\\/\\/.*$/gm for every JS line terminator", () => {
+    const samples = [
+      "a // x\nb",
+      "// note\rimport { DashboardSection } from './features/dashboard';",
+      "x // y\r\nz // w",
+      "p // q\u2028r\u2029s // t",
+      "no comment",
+      "http://example.com // url then comment",
+    ];
+    for (const sample of samples) expect(stripLineComments(sample)).toBe(sample.replace(/\/\/.*$/gm, ""));
   });
 });

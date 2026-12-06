@@ -48,6 +48,13 @@ describe("local profile helpers", () => {
     expect(loadStoredUserProfile(demoUserContext)).toEqual({ displayName: "Ananya Rao", department: "Mission Secretariat" });
   });
 
+  it("keeps the stored value when an edit leaves a field blank, as the merged profile does", () => {
+    saveStoredUserProfile(demoUserContext, { displayName: "Custom Name" });
+    saveStoredUserProfile(demoUserContext, { displayName: "   ", title: "Director" });
+
+    expect(loadStoredUserProfile(demoUserContext)).toEqual({ displayName: "Custom Name", title: "Director" });
+  });
+
   it("drops an email or unknown field that an older build left in localStorage", () => {
     window.localStorage.setItem(`axxess.profile.${demoUserContext.organizationId}.${demoUserContext.id}`, JSON.stringify({
       displayName: "Ananya Rao",

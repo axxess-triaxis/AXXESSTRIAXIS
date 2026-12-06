@@ -2,7 +2,7 @@
 // (see the PR that added this file): log injection, indirect command injection through git
 // arguments, client-side request forgery / API traversal, and GITHUB_OUTPUT injection.
 import { execFileSync } from "node:child_process";
-import { statSync } from "node:fs";
+import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, isAbsolute, join } from "node:path";
 
 const LINE_BREAKS = /[\r\n\u2028\u2029]/g;
@@ -28,18 +28,22 @@ export function errorSafe(...parts) {
   console.error(parts.map((part) => safeLogText(part)).join(" "));
 }
 
-const GIT_REF = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/;
+// Git allows more than this, but with execFile (no shell) the only real risks are a leading "-"
+// (read as an option), ".." (a range) and "@{" (reflog syntax). Everything else git accepts in
+// branch names, such as "_release" or "renovate/foo+bar", is allowed.
+const GIT_REF = /^[A-Za-z0-9_][A-Za-z0-9._/+@=,#%-]{0,199}$/;
 
 /**
- * Accepts a branch, remote or ref name only if it is plain: letters, digits, ".", "_", "/" and
- * "-", not starting with "-", with no "..", "//", "@{" or ".lock" suffix. Throws otherwise, so a
- * value from the environment or argv can never become a git option or a shell fragment.
+ * Accepts a branch, remote or ref name only if it cannot be read as a git option or a range: no
+ * leading "-", no whitespace or shell quoting characters, no "..", "//", "@{" or ".lock" suffix.
+ * Throws otherwise.
  */
 export function assertSafeGitRef(value, label = "ref") {
   const name = String(value ?? "");
   const unsafe = !GIT_REF.test(name)
     || name.includes("..")
     || name.includes("//")
+    || name.includes("@{")
     || name.endsWith("/")
     || name.endsWith(".")
     || name.endsWith(".lock");
@@ -51,7 +55,8 @@ export function assertSafeGitRef(value, label = "ref") {
  * Finds `name` on PATH and returns its absolute path, looking only in absolute PATH directories.
  * A relative entry such as "." or "bin" would resolve against whatever directory the script runs
  * in, which lets a file planted there run instead of the real tool (Sonar S4036). On Windows the
- * PATHEXT extensions are tried. Throws if no absolute directory has the tool.
+ * PATHEXT extensions are tried; elsewhere a file without execute permission is skipped. Throws if
+ * no absolute directory has the tool.
  */
 export function resolveExecutable(name, env = process.env) {
   const extensions = process.platform === "win32"
@@ -62,9 +67,11 @@ export function resolveExecutable(name, env = process.env) {
     for (const ext of extensions) {
       const candidate = join(dir, `${name}${ext}`);
       try {
-        if (statSync(candidate).isFile()) return candidate;
+        if (!statSync(candidate).isFile()) continue;
+        if (process.platform !== "win32") accessSync(candidate, constants.X_OK);
+        return candidate;
       } catch {
-        // not in this directory
+        // not in this directory, or not executable
       }
     }
   }
