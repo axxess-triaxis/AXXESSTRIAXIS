@@ -34,10 +34,14 @@ on the pull request, and that run is the gate:
 
 ```bash
 pnpm run typecheck
+pnpm --dir apps/mobile run typecheck
 pnpm run lint
 pnpm run test
 pnpm run build
+pnpm run supabase:verify
 ```
+
+GitHub Actions runs `supabase:verify` only when a pull request changes `supabase/**` or the migration verifier. Auth, RBAC and tenant changes run it in the cloud session whatever paths they touch, and the PR records the result.
 
 The convenience command below runs the same checks in sequence:
 
