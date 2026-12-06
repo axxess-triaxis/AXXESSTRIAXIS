@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerAuthSession } from "../../../auth/serverSession";
+import { flush, track } from "../../../lib/amplitude";
 import { tenantScopeFromUser } from "../../../repositories/supabaseEnterpriseRepositories";
 import type { RepositoryQuery } from "../../../repositories/interfaces";
 
@@ -124,6 +125,11 @@ export async function POST(request: Request) {
     user_id: scope.userId,
     module: moduleId,
   });
+
+  // Next route handlers can freeze before the SDK's upload interval. flush().promise
+  // is the awaitable; a bare await flush() returns before the batch is sent.
+  track("module_opened", undefined, { user_id: scope.userId });
+  await flush().promise;
 
   return NextResponse.json(mapModuleUsageEvent(event), { status: 201 });
 }
