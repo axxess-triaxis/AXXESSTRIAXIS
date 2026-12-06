@@ -4,6 +4,7 @@ import { MultiAnalyticsProvider } from "./MultiAnalyticsProvider";
 import { PostHogAnalyticsProvider } from "./PostHogAnalyticsProvider";
 import { normalizeAnalyticsProvider } from "./providers";
 import type { AnalyticsProvider, AnalyticsRuntime } from "./types";
+import { publicDeployEnvironment } from "../../lib/deployEnv";
 
 // 2026-08-14: founder corrected in live review -- the real current beta line is 0.7.0-beta, not
 // 0.6.0-beta. package.json's "version" field had not been bumped since an earlier milestone and was
@@ -12,7 +13,7 @@ export const releaseVersion = "0.7.0-beta";
 export const appVersion = process.env.NEXT_PUBLIC_AXXESS_APP_VERSION ?? "0.7.0";
 
 export function getAnalyticsEnvironment() {
-  return process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.NODE_ENV ?? "development";
+  return publicDeployEnvironment();
 }
 
 export function isAnalyticsEnabled() {

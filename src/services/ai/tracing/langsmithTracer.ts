@@ -37,6 +37,7 @@ export function langsmithTracingStatus(env: NodeJS.ProcessEnv): { enabled: true 
   if (env.LANGSMITH_AGENT_ENVIRONMENT !== "local") return off("LANGSMITH_AGENT_ENVIRONMENT is not \"local\".");
   if (env.NODE_ENV === "production") return off("This is a production build.");
   if (env.VERCEL) return off("This is running on Vercel.");
+  if (env.RENDER) return off("This is running on Render.");
   if (!(env.LANGSMITH_ENDPOINT || DEFAULT_ENDPOINT).startsWith("https://")) return off("LANGSMITH_ENDPOINT is not https.");
   // These would send every run to further destinations.
   if (env.LANGSMITH_RUNS_ENDPOINTS || env.LANGCHAIN_RUNS_ENDPOINTS) return off("Extra run endpoints are set.");
