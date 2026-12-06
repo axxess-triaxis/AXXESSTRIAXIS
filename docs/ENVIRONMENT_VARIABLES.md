@@ -39,6 +39,16 @@ minimum:
 Vercel-specific local values (`VERCEL_OIDC_TOKEN`) are written automatically by `pnpm run
 vercel:link`/`vercel dev` -- don't set these by hand.
 
+## 2a. Render (staging; the move off Vercel, 2026-12-06)
+
+The Vercel projects have returned 402 since 2026-11-30, and the next deployment goes to Render
+(`docs/readiness/RENDER_FIREBASE_MIGRATION_PLAN_2026_12_01.md`). `render.yaml` declares the three
+staging services and which names each one needs; `docs/readiness/RENDER_ENV_VARS.md` lists every name
+the app reads and where it goes. New on Render: `NEXT_PUBLIC_DEPLOY_ENV` (set per environment) and
+`NEXT_PUBLIC_DEPLOY_COMMIT_SHA` (set by the build command), read through `src/lib/deployEnv.ts`.
+The Vercel crons become `.github/workflows/app-crons.yml`, which needs the repo variables
+`APP_CRONS_ENABLED` and `APP_CRONS_BASE_URL` and the repo secret `CRON_SECRET`.
+
 ## 2. Vercel (Project Settings -> Environment Variables, or `vercel env add`)
 
 CLI deploys (`docs/VERCEL_DEPLOYMENT.md`) read variables from the Vercel project itself, **not**
@@ -53,6 +63,7 @@ from local `.env.local`. Required for the deployed app to function at all:
 | `NEXT_PUBLIC_AXXESS_DEMO_MODE` | `true` only for the investor/demo preview deployment; `false` for real tenant environments |
 | `NEXT_PUBLIC_AXXESS_APP_VERSION` | Matches `package.json` version, or a build-specific override |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | The real (Cloud) Supabase project's public values |
+| `NEXT_PUBLIC_AXXESS_DATA_API_URL`, `NEXT_PUBLIC_AXXESS_AUTH_URL`, `NEXT_PUBLIC_AXXESS_STORAGE_URL` (optional, 2026-12-06) | Leave unset. Each moves one API (`/rest/v1`, `/auth/v1`, `/storage/v1`) off `NEXT_PUBLIC_SUPABASE_URL` during the Render + Firebase migration (plan steps 6-8); unset, it falls back to `NEXT_PUBLIC_SUPABASE_URL`. The new base must serve the same paths. Read only through `src/lib/supabaseEndpoints.ts` |
 | `NEXT_PUBLIC_ANALYTICS_PROVIDER`, `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_MIXPANEL_TOKEN`, `NEXT_PUBLIC_ANALYTICS_DISABLED` | See `docs/MIXPANEL.md`/`docs/POSTHOG.md` |
 
 **Server-only:**

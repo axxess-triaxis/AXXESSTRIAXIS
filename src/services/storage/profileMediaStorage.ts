@@ -7,6 +7,7 @@
 // under Vercel's ~4.5MB serverless body limit, so the multi-request chunking machinery documents
 // need (for files that can exceed that cap) is unnecessary complexity at this size.
 import { sanitizeStorageFileName } from "./documentStorage";
+import { supabaseStorageUrl } from "../../lib/supabaseEndpoints";
 
 export const PROFILE_MEDIA_BUCKET = "axxess-avatars";
 export const MAX_AVATAR_UPLOAD_BYTES = 4 * 1024 * 1024;
@@ -40,7 +41,7 @@ export function validateAvatarUpload(input: { mimeType?: string; sizeBytes?: num
 // migration's own comment on why), so this is a safe GET-only computation, not a signed request.
 export function buildPublicAvatarUrl(avatarPath?: string): string | undefined {
   if (!avatarPath) return undefined;
-  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const baseUrl = supabaseStorageUrl();
   if (!baseUrl) return undefined;
   const encodedPath = avatarPath.split("/").map((part) => encodeURIComponent(part)).join("/");
   return `${baseUrl}/storage/v1/object/public/${PROFILE_MEDIA_BUCKET}/${encodedPath}`;
