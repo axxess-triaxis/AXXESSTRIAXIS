@@ -42,7 +42,8 @@ describe("Capacitor store release readiness", () => {
     const workflow = read(".github/workflows/mobile-capacitor-release.yml");
 
     expect(workflow).toContain("Capacitor store readiness (strict)");
-    expect(workflow).toContain("r0adkll/upload-google-play@v1");
+    // Pinned to a full commit SHA (v1.x), as every action in .github/workflows is.
+    expect(workflow).toMatch(/r0adkll\/upload-google-play@[0-9a-f]{40} # v1\./);
     expect(workflow).toContain("IOS_UPLOAD_TO_TESTFLIGHT");
     expect(workflow).toContain('find artifacts/ios -type f -name "*.ipa"');
     expect(workflow).not.toContain('name "*.ipa" -o -type d -name "*.xcarchive"');
