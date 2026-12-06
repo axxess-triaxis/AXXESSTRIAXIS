@@ -14,16 +14,15 @@ type WhatsAppEventsResponse = { events?: WhatsAppBusinessEvent[] };
 
 /**
  * The next `since` cursor. The value comes from the server response, so it is only carried into
- * the next request URL when it is an ISO 8601 timestamp, and then in its canonical form
- * (Sonar S8476 client-side request forgery). Date.parse alone is too lenient: it accepts text such
- * as "../../admin?x=1".
+ * the next request URL when it is an ISO 8601 timestamp (Sonar S8476 client-side request forgery).
+ * It is passed on exactly as the server sent it: received_at has microsecond precision, and
+ * rounding it to milliseconds would make the next poll return the newest event again.
  */
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
 
 export function nextEventCursor(current: string, receivedAt: unknown) {
   if (typeof receivedAt !== "string" || !ISO_TIMESTAMP.test(receivedAt)) return current;
-  const time = Date.parse(receivedAt);
-  return Number.isNaN(time) ? current : new Date(time).toISOString();
+  return Number.isNaN(Date.parse(receivedAt)) ? current : receivedAt;
 }
 
 export function useWhatsAppLiveEvents(enabled: boolean) {

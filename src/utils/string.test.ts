@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compactLabel, cutAtFirst, splitOnTags, trimCharBoth, trimCharEnd, trimCharsEnd, trimTrailingBlanksPerLine } from "./string";
+import { compactLabel, cutAtFirst, splitOnTags, trimCharBoth, trimCharEnd, trimCharsEnd, trimEndWhile, trimTrailingBlanksPerLine } from "./string";
 
 describe("compactLabel", () => {
   it("trims and normalizes whitespace", () => {
@@ -43,5 +43,14 @@ describe("linear-time trimming helpers (Sonar S8786 super-linear regex replaceme
     splitOnTags(angles);
     trimTrailingBlanksPerLine(" ".repeat(200_000));
     expect(performance.now() - started).toBeLessThan(500);
+  });
+});
+
+describe("trimEndWhile", () => {
+  it("trims every Unicode space \\s matches, like /[\\s,|:–(-]+$/", () => {
+    const tail = (char: string) => /\s/.test(char) || [",", "|", ":", "–", "(", "-"].includes(char);
+    for (const sample of ["Jane Doe,\u3000", "Jane Doe \u2003(", "\u3000", "Jane – \u202F"]) {
+      expect(trimEndWhile(sample, tail)).toBe(sample.replace(/[\s,|:–(-]+$/, ""));
+    }
   });
 });

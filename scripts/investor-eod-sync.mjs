@@ -51,11 +51,22 @@ function output(key, value) {
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, githubOutputLine(key, value));
 }
 
+// Tagged template: summary(md`text ${value}`). Only the template's own text may hold line breaks; every
+// interpolated value goes through safeLogText first, so a value from an API (a commit SHA in
+// deployment metadata, a check name) can never start a new log or summary line. An array value is
+// a list: each item is cleaned and the items go on separate lines.
+function md(strings, ...values) {
+  let markdown = strings[0];
+  values.forEach((value, index) => {
+    const text = Array.isArray(value) ? value.map((item) => safeLogText(item, 500)).join("\n") : safeLogText(value, 500);
+    markdown += text + strings[index + 1];
+  });
+  return markdown;
+}
+
 function summary(markdown) {
-  // Each line is cleaned on its own, so a value can never start a new log or summary line.
-  const lines = markdown.split("\n").map((line) => safeLogText(line));
-  for (const line of lines) console.log(line);
-  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
+  console.log(markdown);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
 }
 
 async function getJson(url, headers) {
@@ -115,7 +126,7 @@ async function activeMergeDeploys() {
 async function plan() {
   const [landing, investor] = await Promise.all([vercelDeployment(LANDING_HOST), vercelDeployment(INVESTOR_HOST)]);
   const decision = planSync(landing, investor);
-  summary(`### EOD investor sync\n\n| Domain | Deployment | Commit |\n|---|---|---|\n| ${LANDING_HOST} | ${landing.id} | ${decision.landingSha ?? "none"} |\n| ${INVESTOR_HOST} | ${investor.id} | ${decision.investorSha ?? "none"} |\n\n**Decision:** ${decision.action} -- ${decision.reason}`);
+  summary(md`### EOD investor sync\n\n| Domain | Deployment | Commit |\n|---|---|---|\n| ${LANDING_HOST} | ${landing.id} | ${decision.landingSha ?? "none"} |\n| ${INVESTOR_HOST} | ${investor.id} | ${decision.investorSha ?? "none"} |\n\n**Decision:** ${decision.action} -- ${decision.reason}`);
   output("landing_sha", decision.landingSha ? checkedSha(decision.landingSha, "Landing commit") : "");
   output("investor_sha", decision.investorSha ? checkedSha(decision.investorSha, "Investor commit") : "");
 
@@ -129,32 +140,32 @@ async function plan() {
   // sync landing after it would move investor backwards.
   const active = await activeMergeDeploys();
   if (active > 0) {
-    summary(`Standing down: ${active} deploy-production run(s) queued or in progress; that pipeline deploys investor itself.`);
+    summary(md`Standing down: ${active} deploy-production run(s) queued or in progress; that pipeline deploys investor itself.`);
     output("action", "busy");
     return;
   }
 
   const compareStatus = await compareWithMain(decision.landingSha);
   if (!isOnMain(compareStatus)) {
-    summary(`Not deploying: ${decision.landingSha} is not on main (compare status: ${compareStatus}).`);
+    summary(md`Not deploying: ${decision.landingSha} is not on main (compare status: ${compareStatus}).`);
     process.exit(1);
   }
   const checks = evaluateChecks(await checkRunsFor(decision.landingSha));
   if (!checks.ok) {
-    summary(`Not deploying: required checks did not pass on ${decision.landingSha}:\n${checks.problems.map((p) => `- ${p}`).join("\n")}`);
+    summary(md`Not deploying: required checks did not pass on ${decision.landingSha}:\n${checks.problems.map((p) => `- ${p}`)}`);
     process.exit(1);
   }
-  summary(`Gates passed on ${decision.landingSha}: on main, required checks green.`);
+  summary(md`Gates passed on ${decision.landingSha}: on main, required checks green.`);
   output("action", "deploy");
 }
 
 function guardEnv(file) {
   const result = checkInvestorPartition(fs.readFileSync(file, "utf8"));
   if (!result.ok) {
-    summary(`Partition guard FAILED, not deploying:\n${result.problems.map((p) => `- ${p}`).join("\n")}`);
+    summary(md`Partition guard FAILED, not deploying:\n${result.problems.map((p) => `- ${p}`)}`);
     process.exit(1);
   }
-  summary("Partition guard passed: demo mode forced on, no live credential names in the investor env.");
+  summary(md`Partition guard passed: demo mode forced on, no live credential names in the investor env.`);
 }
 
 async function verify(rawSha) {
@@ -163,7 +174,7 @@ async function verify(rawSha) {
   const served = deploymentSha(investor);
   const response = await fetch(`https://${INVESTOR_HOST}/`, { redirect: "follow" });
   const ok = served === sha && investor.readyState === "READY" && response.status === 200;
-  summary(`Post-deploy check: ${INVESTOR_HOST} -> ${investor.id}, commit ${served}, ${investor.readyState}, GET / ${response.status}. ${ok ? "PASS" : "FAIL"}`);
+  summary(md`Post-deploy check: ${INVESTOR_HOST} -> ${investor.id}, commit ${served}, ${investor.readyState}, GET / ${response.status}. ${ok ? "PASS" : "FAIL"}`);
   if (!ok) process.exit(1);
 }
 

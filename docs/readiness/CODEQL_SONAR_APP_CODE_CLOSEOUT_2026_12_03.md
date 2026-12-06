@@ -51,8 +51,10 @@ SonarCloud findings in the same commits:
 - **tar** (Dependabot, 3 high alerts): not overridden; the only fixed version is tar 8.0.0, an API
   rewrite. Handled with the dependency work on `fix/high-dependabot-sonar`.
 - **jackson-databind** in `workers/opennlp/pom.xml`: left to Dependabot PR #600.
-- Uncommitted edits in the shared worktree (`scripts/gitlab-mirror-push.mjs`,
-  `scripts/investor-eod-sync.mjs`, `scripts/lib/lite-target.mjs` and others) are not in this PR.
+- The edits that were uncommitted in the shared worktree when this was written
+  (`scripts/gitlab-mirror-push.mjs`, `scripts/investor-eod-sync.mjs`, `scripts/lib/lite-target.mjs` and
+  others) are the PR owner's review fixes. They land in a later commit on this PR and are recorded in
+  `docs/readiness/SCANNER_APP_CODE_FIXES_CLOSEOUT_2026_12_03.md`, not here.
 
 ## Closeout Evidence
 
@@ -64,7 +66,10 @@ Implementation commits: `0a9e88cf`, `dd3e17f9` (code); `16485083` (this document
 Verification result on head `16485083`: **none run locally by this author.** Local checks were run
 on the shared worktree while another session was committing and editing it, so they correspond to
 no commit and are not reported here as evidence for this head. The PR's CI run on `16485083` is
-the verification. The PR owner records its results.
+the verification. The PR owner records the local verification (typecheck, mobile typecheck, lint,
+test and build counts), the regression tests written before each fix, and the CodeQL and SonarCloud
+results on the PR in `docs/readiness/SCANNER_APP_CODE_FIXES_CLOSEOUT_2026_12_03.md`. That document,
+not this one, is the evidence for the acceptance criteria below.
 
 Acceptance criteria: CI green on the PR head apart from the named external failures below; the PR's
 CodeQL run shows the 17 alerts fixed.
@@ -79,7 +84,10 @@ Errors hit this session:
   exemption is a founder decision. Owner: founder (see PR #619 comment 7376920556).
 - Error: Vercel checks fail with "Account is blocked" (since 2026-11-30). Owner: founder.
 
-Final status: Code complete -- code committed and PR open; CI and CodeQL results on `16485083` not yet
-recorded.
+Final status: Code complete -- code committed and PR open. Verification is recorded in
+`docs/readiness/SCANNER_APP_CODE_FIXES_CLOSEOUT_2026_12_03.md`.
+
+Decision outcome: no product or architecture decision was made in this document's session, so no
+Decision Ledger entry is needed.
 Remaining risk: the PR cannot be fully ready to merge while the two external failures stand.
 Merge is left to the PR's owner under Merge When Ready.

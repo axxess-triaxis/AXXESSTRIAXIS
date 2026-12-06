@@ -69,9 +69,17 @@ function main() {
   const skippedUpToDate = [];
   const skippedDiverged = [];
   const created = [];
+  const skippedUnsafe = [];
 
   for (const rawBranch of localBranches) {
-    const branch = assertSafeGitRef(rawBranch, "branch");
+    let branch;
+    try {
+      branch = assertSafeGitRef(rawBranch, "branch");
+    } catch {
+      // One odd branch name must not stop the rest of the mirror (or the tag push).
+      skippedUnsafe.push(safeLogText(rawBranch, 120));
+      continue;
+    }
     const sourceRef = `${sourceRemote}/${branch}`;
     const targetRef = `${targetRemote}/${branch}`;
     // Prefer the source remote's view of the branch if it has one (the canonical upstream);
@@ -102,6 +110,7 @@ function main() {
   if (created.length) console.log(`  Created on ${targetRemote}: ${created.join(", ")}`);
   if (pushed.length) console.log(`  Fast-forwarded on ${targetRemote}: ${pushed.join(", ")}`);
   if (skippedUpToDate.length) console.log(`  Already up to date: ${skippedUpToDate.join(", ")}`);
+  if (skippedUnsafe.length) console.log(`  SKIPPED (name not accepted by assertSafeGitRef, mirror by hand): ${skippedUnsafe.join(", ")}`);
   if (skippedDiverged.length) {
     console.log(`  SKIPPED (diverged, needs manual reconciliation): ${skippedDiverged.join(", ")}`);
     console.log(`  For each: compare 'git log ${targetRemote}/<branch>..${sourceRemote}/<branch>' and`);

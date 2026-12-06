@@ -59,6 +59,11 @@ describe("extract: emails", () => {
     expect(extractEmails(html, "example.com")).toEqual(["care@example.ae", "founder@example.com", "info@example.com", "sales@example.com"]);
   });
 
+  it("keeps a whole address with a long local part after a %20 prefix", () => {
+    const local = "a".repeat(62);
+    expect(extractEmails(`<a href="mailto:%20${local}@example.com">x</a>`, "example.com")).toEqual([`${local}@example.com`]);
+  });
+
   it("survives a malformed percent sequence", () => {
     expect(() => extractEmails("%E0%A4%info@example.com", "example.com")).not.toThrow();
     expect(extractEmails("x %zz sales@example.com", "example.com")).toEqual(["sales@example.com"]);

@@ -1,13 +1,16 @@
 // Pure HTML extraction: on-domain emails, named leaders, and team/about links. No network here.
-import { splitOnTags, trimCharEnd, trimCharsEnd } from "../../utils/string.ts";
+import { splitOnTags, trimCharEnd, trimCharsEnd, trimEndWhile } from "../../utils/string.ts";
 import type { Person } from "./types.ts";
 
-// Bounded to the RFC 5321 limits so each match attempt is constant-time on crawled pages (Sonar S8786).
-const EMAIL = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}/g;
+// A match may only start where an address-character run starts: same matches as the old pattern
+// (including a leading "%20", which the caller strips), but linear on crawled pages (Sonar S8786).
+const EMAIL = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const ASSET_SUFFIX = /\.(png|jpe?g|gif|webp|svg|css|js)$/i;
 // Punctuation trimmed off the end of a name ("Jane Doe, ") and of the text before a role word.
 const NAME_TAIL: ReadonlySet<string> = new Set([",", "|", ":", "–", "-"]);
-const ROLE_LEAD_TAIL: ReadonlySet<string> = new Set([" ", "\t", "\n", "\r", "\f", "\v", "\u00a0", ",", "|", ":", "–", "(", "-"]);
+const ROLE_LEAD_PUNCTUATION: ReadonlySet<string> = new Set([",", "|", ":", "–", "(", "-"]);
+// Every character \s matches (all Unicode spaces), plus the punctuation, as /[\s,|:–(-]+$/ did.
+const isRoleLeadTail = (char: string) => /\s/.test(char) || ROLE_LEAD_PUNCTUATION.has(char);
 
 export const ROLE_WORDS = [
   "Co-Founder",
@@ -162,7 +165,7 @@ export function extractRolePeople(html: string, url: string): Person[] {
     const role = normaliseRole(block);
     if (!role) continue;
     const m = ROLE_RE.exec(block)!;
-    const before = trimCharsEnd(block.slice(0, m.index), ROLE_LEAD_TAIL);
+    const before = trimEndWhile(block.slice(0, m.index), isRoleLeadTail);
     const after = block.slice(m.index + m[0].length).replace(/^[\s,|:–)&-]+/, "");
     if (before) add(before, role);
     else if (after && cleanPersonName(after)) add(after, role);

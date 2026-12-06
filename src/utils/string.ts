@@ -22,8 +22,13 @@ export function trimCharBoth(value: string, char: string) {
 
 /** Removes trailing characters while each one is in `chars`. */
 export function trimCharsEnd(value: string, chars: ReadonlySet<string>) {
+  return trimEndWhile(value, (char) => chars.has(char));
+}
+
+/** Removes trailing characters while `matches` returns true for each one. */
+export function trimEndWhile(value: string, matches: (char: string) => boolean) {
   let end = value.length;
-  while (end > 0 && chars.has(value[end - 1])) end -= 1;
+  while (end > 0 && matches(value[end - 1])) end -= 1;
   return value.slice(0, end);
 }
 

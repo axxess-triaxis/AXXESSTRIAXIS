@@ -46,8 +46,8 @@ export function knownFromCsv(texts: string[]): { companies: Set<string>; labels:
     for (const row of rows) {
       const cells = row.split(",");
       if (companyCol >= 0 && cells[companyCol]) companies.add(normCompany(cells[companyCol]));
-      for (const m of row.matchAll(/@([a-z0-9.-]{1,253}\.[a-z]{2,24})/gi)) labels.add(domainLabel(m[1]));
-      for (const m of row.matchAll(/(?:https?:\/\/)?(?:www\.)?([a-z0-9-]{1,63}\.[a-z.]{2,63})(?=[\s,/]|$)/gi)) {
+      for (const m of row.matchAll(/@([a-z0-9.-]+\.[a-z]{2,})/gi)) labels.add(domainLabel(m[1]));
+      for (const m of row.matchAll(/(?<![a-z0-9:/.-])(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+\.[a-z.]{2,})(?=[\s,/]|$)/gi)) {
         if (!m[0].includes("@")) labels.add(domainLabel(m[1]));
       }
     }

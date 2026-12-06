@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import { buildPrivacyExecutionPlan, maskPii, shouldCascadePrivacyAction, tokenizePersonalValue } from "./privacyEngine";
 
 describe("privacy engine", () => {
+  it("masks a whole address even when its local part is longer than 64 characters", () => {
+    const address = `${"a".repeat(70)}@example.org`;
+    expect(maskPii(`Mail ${address} now`)).toBe("Mail [redacted] now");
+  });
+
+  it("stays fast on a long run with no @ (Sonar S8786)", () => {
+    const started = performance.now();
+    maskPii("a".repeat(100_000));
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it("masks and tokenizes personal data deterministically", () => {
     expect(maskPii("Contact ananya@nehm.example or +91 98765 43210")).toBe("Contact [redacted] or [redacted]");
     expect(tokenizePersonalValue("ananya@nehm.example", "org_ne_hm")).toBe(tokenizePersonalValue("ananya@nehm.example", "org_ne_hm"));

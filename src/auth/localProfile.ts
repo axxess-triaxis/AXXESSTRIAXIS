@@ -70,7 +70,9 @@ export function loadStoredUserProfile(user: UserContext): StoredUserProfile | un
  */
 export function saveStoredUserProfile(user: UserContext, edits: LocalUserProfile) {
   if (typeof window === "undefined") return;
-  const next = { ...(loadStoredUserProfile(user) ?? {}), ...pickStoredFields(edits as Record<string, unknown>) };
+  // A blank text edit is ignored, as mergeUserProfile ignores it, so the stored value stays the one shown.
+  const nonBlankEdits = Object.fromEntries(Object.entries(pickStoredFields(edits as Record<string, unknown>)).filter(([, value]) => typeof value !== "string" || value.trim() !== ""));
+  const next = { ...(loadStoredUserProfile(user) ?? {}), ...nonBlankEdits };
   window.localStorage.setItem(profileStorageKey(user), JSON.stringify(next));
 }
 
