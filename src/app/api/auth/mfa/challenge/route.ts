@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getServerAuthSession } from "../../../../../auth/serverSession";
+import { supabaseAuthUrl } from "../../../../../lib/supabaseEndpoints";
 
 function supabaseAuthConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseAuthUrl();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   return { url, anonKey };
 }
