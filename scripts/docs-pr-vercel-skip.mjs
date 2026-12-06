@@ -8,11 +8,12 @@
 // is needed for it. It does not check the PR's other checks; Merge When Ready still needs every
 // other check passed.
 //
-// Usage: GITHUB_TOKEN=... node scripts/docs-pr-vercel-skip.mjs <pr-number> [--repo owner/name]
+// Usage: GITHUB_TOKEN=... node scripts/docs-pr-vercel-skip.mjs <pr-number>   (axxess-triaxis/AXXESSTRIAXIS only)
 //   (locally: $env:GITHUB_TOKEN = gh auth token)
 // Prints {"ok":true,...} and exits 0 only when every docs-only condition holds. "exception_needed"
 // says whether the never-ending pending status is present. Anything else exits 1 with the problems.
-// Read-only: GitHub REST GET requests only.
+// Read-only: GitHub REST GET requests only. It refuses when the head moves during the read or the
+// file list is incomplete (GitHub lists at most 3000 files).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -102,6 +103,21 @@ export function checkDocsPrVercelSkip({ branch, files, statuses, rules }) {
   return { ok: problems.length === 0, exception_needed: exceptionNeeded, problems };
 }
 
+const API = "https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS";
+// GitHub's PR files endpoint lists at most 3000 files; a PR at or over that is never treated as docs-only.
+const FILES_LIMIT = 3000;
+
+// Parses a Link header without a backtracking regex; follows only links back to the same API.
+export function nextLink(header) {
+  for (const part of (header ?? "").split(",")) {
+    const [target, ...params] = part.split(";").map((p) => p.trim());
+    if (!params.includes('rel="next"') || !target.startsWith("<") || !target.endsWith(">")) continue;
+    const url = target.slice(1, -1);
+    return url.startsWith(`${API}/`) ? url : undefined;
+  }
+  return undefined;
+}
+
 async function getAll(url, token) {
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "docs-pr-vercel-skip" };
   const items = [];
@@ -112,34 +128,51 @@ async function getAll(url, token) {
     const body = await response.json();
     if (!Array.isArray(body)) return body;
     items.push(...body);
-    next = /<([^>]+)>;\s*rel="next"/.exec(response.headers.get("link") ?? "")?.[1];
+    next = nextLink(response.headers.get("link"));
   }
   return items;
 }
 
+// The PR number is the only input, and it only ever becomes a positive integer in a fixed URL.
+export function parsePrNumber(argv) {
+  const raw = argv.find((a) => /^\d{1,7}$/.test(a));
+  const pr = raw === undefined ? NaN : Number.parseInt(raw, 10);
+  return Number.isSafeInteger(pr) && pr > 0 ? pr : undefined;
+}
+
+async function readPr(pr, token) {
+  const info = await getAll(`${API}/pulls/${pr}`, token);
+  const fileEntries = await getAll(`${API}/pulls/${pr}/files?per_page=100`, token);
+  const statuses = await getAll(`${API}/commits/${info.head.sha}/statuses?per_page=100`, token);
+  // Bind the file list to one head: if the PR moved while it was read, the inventory may be from
+  // another revision, so refuse rather than guess.
+  const after = await getAll(`${API}/pulls/${pr}`, token);
+  if (after.head.sha !== info.head.sha) throw new Error(`head moved from ${info.head.sha} to ${after.head.sha} during the check; run it again`);
+  if (fileEntries.length >= FILES_LIMIT || fileEntries.length !== info.changed_files) {
+    throw new Error(`file list is incomplete (${fileEntries.length} listed, ${info.changed_files} changed)`);
+  }
+  return { info, files: changedPaths(fileEntries), statuses };
+}
+
 async function main(argv) {
-  const pr = argv.find((a) => /^\d+$/.test(a));
-  const repoIdx = argv.indexOf("--repo");
-  const repo = repoIdx >= 0 ? argv[repoIdx + 1] : "axxess-triaxis/AXXESSTRIAXIS";
+  const pr = parsePrNumber(argv);
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  if (!pr) {
-    console.error("usage: GITHUB_TOKEN=... node scripts/docs-pr-vercel-skip.mjs <pr-number> [--repo owner/name]");
+  if (pr === undefined) {
+    console.error("usage: GITHUB_TOKEN=... node scripts/docs-pr-vercel-skip.mjs <pr-number>");
     process.exit(2);
   }
-  const api = `https://api.github.com/repos/${repo}`;
-  let info, files, statuses;
+  let read;
   try {
     if (!token) throw new Error("GITHUB_TOKEN (or GH_TOKEN) is not set");
-    info = await getAll(`${api}/pulls/${pr}`, token);
-    files = changedPaths(await getAll(`${api}/pulls/${pr}/files?per_page=100`, token));
-    statuses = await getAll(`${api}/commits/${info.head.sha}/statuses?per_page=100`, token);
+    read = await readPr(pr, token);
   } catch (error) {
     // Fail closed: without the PR's real files and statuses the exception never applies.
-    console.log(JSON.stringify({ pr: Number(pr), ok: false, problems: [`could not read the PR from GitHub: ${error.message}`] }));
+    console.log(JSON.stringify({ pr, ok: false, problems: [`could not read the PR from GitHub: ${error.message}`] }));
     process.exit(1);
   }
+  const { info, files, statuses } = read;
   const result = checkDocsPrVercelSkip({ branch: info.head.ref, files, statuses });
-  console.log(JSON.stringify({ pr: Number(pr), head: info.head.sha, branch: info.head.ref, ...result }));
+  console.log(JSON.stringify({ pr, head: info.head.sha, branch: info.head.ref, ...result }));
   process.exit(result.ok ? 0 : 1);
 }
 

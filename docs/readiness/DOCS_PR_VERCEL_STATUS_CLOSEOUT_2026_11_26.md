@@ -50,7 +50,7 @@ Merge When Ready condition 2 (`CLAUDE.md`) allows no pending check. So every doc
   - It reads `vercel.json` live for the branch rule.
   - It prints `"ok":true` only when every docs-only condition holds, and `"exception_needed"` says whether the never-ending pending status is present.
   - Any other `Vercel…` status context, such as a renamed summary, makes it refuse.
-- **`scripts/docs-pr-vercel-skip.test.mjs`** is new, with 29 tests.
+- **`scripts/docs-pr-vercel-skip.test.mjs`** is new, with 31 tests.
 - **Pointers:**
   - `docs/readiness/GOVERNANCE_RULES.md` and `docs/readiness/TEST_GOVERNANCE.md` point to the exception.
   - `docs/VERCEL_DEPLOYMENT.md` gets the corrected description.
@@ -82,7 +82,8 @@ Merge When Ready condition 2 (`CLAUDE.md`) allows no pending check. So every doc
   - `pnpm run lint` (`--max-warnings=0`): exit 0.
   - `pnpm run build`: exit 0.
   - `pnpm run test`, full local run: did not finish. Node segfaulted (exit 139) after a Vitest worker for `src/app/api/rag/query/route.test.ts` was "torn down or never initialized", and `DashboardSection.test.tsx` ED3-04 timed out at 18 s. This is the known local worker pattern (`FAILED_OR_TIMED_OUT_CHECKS.md`, "Known recurring pattern: Vitest Worker exited unexpectedly"; also seen in the #590 closeout). This PR changes no `src/` file. Rerun of just those two files: `pnpm exec vitest run src/app/api/rag/query/route.test.ts src/features/dashboard/DashboardSection.test.tsx`, 2 files and 20 of 20 tests passed.
-  - CI on head `925fa3ec` (read 2026-12-06): Vercel and SonarCloud failed; see "Review and CI round, 2026-12-06" below. The CI result for the follow-up head is in the PR, not here, because this file is part of that head.
+  - CI on head `925fa3ec` (read 2026-12-06): the full test suite passed in CI. Job "Build, Lint, Type Check" 146138641951 (run 47667449373) succeeded, and so did its Test step. Vercel and SonarCloud failed; see "Review and CI round, 2026-12-06" below.
+  - CI on head `ff8f8bee`: the same job 146148209262 (run 47670491245) succeeded, with Test passing. SonarCloud failed again (round 2 below), and Vercel still reports "Account is blocked.". The CI result for the follow-up head is in the PR, not here, because this file is part of that head.
 - Pre-merge check on a new docs PR, #601. It was run before this PR merges, so it shows the checker and the status, not a merge made under the rule. Branch `docs/vercel-status-exception-check`, head `12a93977`, one new file under `docs/readiness/`:
   - Commit statuses, read 2026-12-06 with `gh api .../commits/12a93977.../statuses`: one status, `Vercel Deployments – AXXESS TRIaxis powered by Triaxis Ventures`, `pending`, "Required and affected projects deploying", created 2026-11-27T04:47:46Z. No `Vercel – <project>` status. Still pending 9 days later.
   - Check runs on the same head, all completed: success for Build, Lint, Type Check; CodeQL (2); Secret Scan; Sprint 27/29 Pilot Acceptance Gate; dependency-review; mobile-validate; playwright; pnpm Critical Vulnerability Gate; rls-artifact-check. Supabase Preview was skipped.
@@ -120,9 +121,31 @@ Live runs with the new checker, 2026-12-06:
 - #601: `"ok":false`, as above.
 - Without a token: `"ok":false`, "GITHUB_TOKEN (or GH_TOKEN) is not set", exit 1.
 
+### Round 2 (head `ff8f8bee`, 2026-12-06)
+
+- **SonarCloud** reported three issues at the new `fetch` code:
+  - `jssecurity:S7044` (API traversal) and `jssecurity:S8476` (request forgery), because the URL was built from the command-line `--repo` and PR arguments;
+  - `javascript:S8786`, the backtracking regex in the `Link` header parsing.
+- Fixes:
+  - The repository is now fixed to `axxess-triaxis/AXXESSTRIAXIS`; `--repo` is removed.
+  - The PR number must be a positive integer of up to 7 digits (`parsePrNumber`).
+  - Pagination follows only `rel="next"` links back to the same API, parsed without a regex (`nextLink`).
+- **CodeRabbit** said the file list was not tied to one head, and that GitHub lists at most 3000 files. The checker now:
+  - reads the PR again after the files and statuses, and refuses if the head moved;
+  - refuses when the listed file count differs from the PR's `changed_files`, or reaches 3000.
+- Tests: 31 of 31 passed with Vitest 5.1.0 from a scratch copy.
+- Live runs, 2026-12-06:
+  - #597: `"ok":true`, exit 0.
+  - #601: `"ok":false`, because of the Vercel account block.
+  - #599: `"ok":false`, because it is not a docs-only PR.
+  - With the argument `../../x`: the usage message, exit 2.
+
 ## Remains partial or unsupported
 
-- If Vercel renames the status, the renamed one is not covered by the exception: it is just another pending check that blocks, and the checker reports it as an unknown Vercel status (exit 1). A changed description on the named status also fails closed. Either way the founder is asked again.
+- If Vercel renames the status, the renamed status is not covered by the exception. Merge When Ready treats it as just another pending check, and it blocks.
+  - The checker catches a renamed context only when it still starts with `Vercel`, reporting it as an unknown Vercel status (exit 1). A rename such as "Deployments by Vercel" would not be caught.
+  - So the merging session must still check every other pending status itself, as condition 2 already requires.
+  - A changed description on the named status also fails closed.
 - The optional founder step is to turn off the consolidated status in Vercel Settings > Git for `axxesstriaxis`, `triaxis-www-frontend-import` and `triaxis-product-investor-demo`. The exception then goes unused. Founder-owned, not done.
 - The 50 to 70% approval reduction is not measured here. The Decision Ledger outcome is pending and will be reviewed by 2026-12-10.
 

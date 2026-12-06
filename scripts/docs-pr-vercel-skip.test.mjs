@@ -13,6 +13,8 @@ import {
   checkDocsPrVercelSkip,
   globMatches,
   isDocsFile,
+  nextLink,
+  parsePrNumber,
 } from "./docs-pr-vercel-skip.mjs";
 
 const pendingSummary = { context: SUMMARY_CONTEXT, state: "pending", description: SUMMARY_PENDING_DESCRIPTION };
@@ -134,5 +136,22 @@ describe("helpers", () => {
     expect(globMatches("docs/a/b", "docs/*")).toBe(false);
     expect(globMatches("release.1", "release.?")).toBe(true);
     expect(globMatches("releasex1", "release.1")).toBe(false);
+  });
+});
+
+describe("input and pagination (SonarCloud S7044, S8476, S8786)", () => {
+  it("accepts only a positive PR number", () => {
+    expect(parsePrNumber(["601"])).toBe(601);
+    expect(parsePrNumber(["--repo", "x/y", "12"])).toBe(12);
+    for (const argv of [[], ["0"], ["../../users"], ["12abc"], ["99999999"]]) expect(parsePrNumber(argv)).toBeUndefined();
+  });
+
+  it("follows only rel=next links back to the same API", () => {
+    const api = "https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS";
+    expect(nextLink(`<${api}/pulls/1/files?page=2>; rel="next", <${api}/pulls/1/files?page=3>; rel="last"`)).toBe(`${api}/pulls/1/files?page=2`);
+    expect(nextLink(`<${api}/pulls/1/files?page=1>; rel="prev"`)).toBeUndefined();
+    expect(nextLink('<https://evil.example/x>; rel="next"')).toBeUndefined();
+    expect(nextLink(null)).toBeUndefined();
+    expect(nextLink("<".repeat(50000))).toBeUndefined();
   });
 });
