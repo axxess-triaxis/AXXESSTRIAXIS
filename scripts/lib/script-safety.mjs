@@ -33,7 +33,7 @@ const GIT_REF_FORBIDDEN = new Set([" ", "~", "^", ":", "?", "*", "[", "\\"]);
 
 /** True when `name` follows the git check-ref-format rules for a branch name. */
 function isValidGitRefName(name) {
-  if (name.length === 0 || name.length > 200 || name === "@") return false;
+  if (name.length === 0 || name === "@") return false;
   for (const char of name) {
     const code = char.codePointAt(0);
     if (code < 0x20 || code === 0x7f || GIT_REF_FORBIDDEN.has(char)) return false;

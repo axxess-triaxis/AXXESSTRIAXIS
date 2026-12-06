@@ -112,6 +112,28 @@ Six more findings fixed, each with a test that failed first (8 red tests before 
 | `eslint` on the changed folders, `--max-warnings 0` | exit 0 |
 | Full suite | in CI on the pushed head |
 
+## Review round 3 (on 1633ebe6), 2026-12-06
+
+- CodeQL #60 (js/clear-text-storage-of-sensitive-data, new on 1633ebe6): `saveStoredUserProfile`
+  wrote values read from the merged user, which CodeQL traces to the sign-in response. It now writes
+  only what the user typed; the merged user is only checked to decide whether a blank edit keeps or
+  removes the stored value. Test: a session value is never stored.
+- `maskPii` is one leftmost pass again; a phone number that runs straight into an address takes the
+  address into the same match (`+1 202 5550123alice@...` is masked whole). Test added.
+- Git names: the 200-character cap is gone (git has none). The backslash test now passes a real
+  backslash (`String.raw`); before, `"a"` was a backspace and only hit the control-character rule.
+- "Required RAG Release Gate" failed on 1633ebe6 (v1 semantic servedByModeShare 0.9815 < 0.9907:
+  106 of 108 queries served by semantic, 1 fulltext, 1 full scan). It passed on b4e75b81 and
+  45d9e927, and none of 1633ebe6's files are imported by the RAG code (`maskPii` reaches only the
+  LangSmith tracer, which is off in CI). Treated as not caused by this PR; the next push reruns it.
+
+| Command | Result |
+|---|---|
+| Tests first | 3 red before the fix (git length, adjacent phone + address, session value stored) |
+| `vitest run --no-file-parallelism` on `scripts/lib`, `src/auth`, `src/privacy`, `src/services/leadSourcing`, `src/utils` | 17 files passed; 181 tests passed, 1 skipped |
+| `pnpm run typecheck` | exit 0 |
+| `eslint` on the changed folders, `--max-warnings 0` | exit 0 |
+
 ## Partial or unverified
 
 - Whether CodeQL and SonarCloud mark these findings fixed is decided by their runs on the PR. Check

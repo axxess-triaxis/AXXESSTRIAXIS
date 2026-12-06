@@ -3,9 +3,11 @@ import { buildPrivacyExecutionPlan, maskPii, shouldCascadePrivacyAction, tokeniz
 
 describe("privacy engine", () => {
   it("masks an address that directly follows a phone number", () => {
-    const masked = maskPii("Call +1 202 555 0123alice@example.org");
-    expect(masked.startsWith("Call [redacted]")).toBe(true);
-    for (const piece of ["alice", "example.org", "202", "555", "0123"]) expect(masked).not.toContain(piece);
+    for (const text of ["Call +1 202 555 0123alice@example.org", "Call +1 202 5550123alice@example.org"]) {
+      const masked = maskPii(text);
+      expect(masked.startsWith("Call [redacted]")).toBe(true);
+      for (const piece of ["+1", "alice", "example.org", "202", "555", "0123"]) expect(masked).not.toContain(piece);
+    }
   });
 
   it("masks a long run of space-separated phone numbers in full", () => {

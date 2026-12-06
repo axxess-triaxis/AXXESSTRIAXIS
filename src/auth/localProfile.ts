@@ -64,21 +64,28 @@ export function loadStoredUserProfile(user: UserContext): StoredUserProfile | un
   }
 }
 
+/** The edit as it would be shown, or undefined when mergeUserProfile would ignore it. */
+function usableEdit(field: StoredProfileField, value: string) {
+  if (field === "avatarInitials") return cleanInitials(value);
+  return value.trim() === "" ? undefined : value;
+}
+
 /**
- * Saves the fields the user edited. `user` is the profile after the edit (mergeUserProfile, or the
- * server's answer merged with it), so each edited field is stored with the value that is shown: a
- * blank or letter-less edit keeps the shown value, and a field the server cleared is removed from
- * the cache. Fields the user did not edit, and the email address, are left as they are.
+ * Saves the fields the user edited. Only what the user typed is written; values from the session or
+ * the server are never copied into localStorage (CodeQL js/clear-text-storage-of-sensitive-data).
+ * `user` is the profile after the edit (mergeUserProfile, or the server's answer merged with it) and
+ * is only checked, not stored: an edit that would be ignored (blank, or initials with no letters)
+ * keeps the stored value while the profile still shows one, and removes it when the profile shows
+ * none (the server cleared the field). Fields the user did not edit are left as they are.
  */
 export function saveStoredUserProfile(user: UserContext, edits: LocalUserProfile) {
   if (typeof window === "undefined") return;
-  const editedFields = Object.keys(pickStoredFields(edits as Record<string, unknown>)) as StoredProfileField[];
-  const effective = pickStoredFields(user as unknown as Record<string, unknown>);
+  const typed = pickStoredFields(edits as Record<string, unknown>);
   const next: Record<string, string> = { ...(loadStoredUserProfile(user) ?? {}) };
-  for (const field of editedFields) {
-    const value = effective[field];
-    if (typeof value === "string" && value.trim() !== "") next[field] = value;
-    else delete next[field];
+  for (const field of Object.keys(typed) as StoredProfileField[]) {
+    const value = usableEdit(field, typed[field] ?? "");
+    if (value !== undefined) next[field] = value;
+    else if (!user[field]?.trim()) delete next[field];
   }
   window.localStorage.setItem(profileStorageKey(user), JSON.stringify(next));
 }

@@ -172,7 +172,7 @@ describe("review follow-ups on PR 618", () => {
 
 describe("review round 2 on PR 618", () => {
   it("accepts every branch name git check-ref-format accepts, such as release! and café", () => {
-    for (const name of ["release!", "café", "a;b", "it's", "x$y", "renovate/foo+bar"]) expect(assertSafeGitRef(name)).toBe(name);
+    for (const name of ["release!", "café", "a;b", "it's", "x$y", "renovate/foo+bar", `feat/${"a".repeat(240)}`]) expect(assertSafeGitRef(name)).toBe(name);
   });
 
   it.each([
@@ -186,7 +186,7 @@ describe("review round 2 on PR 618", () => {
     ["a question mark", "a?"],
     ["an asterisk", "a*"],
     ["an open bracket", "a[b"],
-    ["a backslash", "a\b"],
+    ["a backslash", String.raw`a\b`],
     ["a lone @", "@"],
     ["a .lock component", "feat.lock/x"],
   ])("still refuses %s", (_label, value) => {

@@ -79,6 +79,14 @@ describe("local profile helpers", () => {
     expect(loadStoredUserProfile(demoUserContext)?.title).toBeUndefined();
   });
 
+  it("stores only what the user typed, never a value taken from the session", () => {
+    const sessionUser = { ...demoUserContext, title: "Session Title", department: "Session Dept" };
+    saveStoredUserProfile(mergeUserProfile(sessionUser, { title: "" }), { title: "" });
+    saveStoredUserProfile(mergeUserProfile(sessionUser, { department: "Ops" }), { department: "Ops" });
+
+    expect(loadStoredUserProfile(demoUserContext)).toEqual({ department: "Ops" });
+  });
+
   it("drops an email or unknown field that an older build left in localStorage", () => {
     window.localStorage.setItem(`axxess.profile.${demoUserContext.organizationId}.${demoUserContext.id}`, JSON.stringify({
       displayName: "Ananya Rao",
