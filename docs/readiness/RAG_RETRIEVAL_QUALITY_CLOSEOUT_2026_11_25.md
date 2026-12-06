@@ -206,6 +206,18 @@ would also have run four later migrations nobody approved. This one is not recor
 behind `main`, without #575, so it still takes the previous path. Updating staging is a deploy and was not part
 of the approval. Production is untouched.
 
+**Staging app updated, 2026-11-27,** on the founder's "Yes, update staging": `main` `f1a86222` merged into
+`staging` as `26fb9a17` (pushed 05:11:34Z). Staging's database already had the objects of the four later
+migrations its history does not record (`20261118120000` to `20261124060000`). The merge differs from `main`
+only by the staging login timing change that was already on `staging`. Vercel deployment `8102480306` for
+`26fb9a17` reported `success` (status 05:18:25Z).
+
+**Signed-in question: not done.** Staging sits behind Vercel sign-in; after the founder signed in, the app
+itself was not signed in. On 2026-11-30 at 14:13:16Z `staging.triaxisventures.com`,
+`triaxisventures.com`, `www.triaxisventures.com` and the deployment URL all returned HTTP 402 "This
+deployment is temporarily paused": a Vercel account pause, outside this change. Retrieval through the app
+remains unverified.
+
 ## Remains open
 
 - RAGQ-1, owner Claude Code: the first local full-suite run exited 139 after every test passed. It did not
