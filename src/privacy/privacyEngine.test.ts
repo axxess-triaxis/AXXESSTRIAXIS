@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { buildPrivacyExecutionPlan, maskPii, shouldCascadePrivacyAction, tokenizePersonalValue } from "./privacyEngine";
 
 describe("privacy engine", () => {
+  it("masks an address that directly follows a phone number", () => {
+    const masked = maskPii("Call +1 202 555 0123alice@example.org");
+    expect(masked.startsWith("Call [redacted]")).toBe(true);
+    for (const piece of ["alice", "example.org", "202", "555", "0123"]) expect(masked).not.toContain(piece);
+  });
+
+  it("masks a long run of space-separated phone numbers in full", () => {
+    expect(maskPii("919876543210 919876543211 919876543212")).toBe("[redacted]");
+  });
+
   it("masks a whole address even when its local part is longer than 64 characters", () => {
     const address = `${"a".repeat(70)}@example.org`;
     expect(maskPii(`Mail ${address} now`)).toBe("Mail [redacted] now");

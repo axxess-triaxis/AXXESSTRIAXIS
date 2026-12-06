@@ -28,26 +28,30 @@ export function errorSafe(...parts) {
   console.error(parts.map((part) => safeLogText(part)).join(" "));
 }
 
-// Git allows more than this, but with execFile (no shell) the only real risks are a leading "-"
-// (read as an option), ".." (a range) and "@{" (reflog syntax). Everything else git accepts in
-// branch names, such as "_release" or "renovate/foo+bar", is allowed.
-const GIT_REF = /^[A-Za-z0-9_][A-Za-z0-9._/+@=,#%-]{0,199}$/;
+// Characters git check-ref-format never allows in a ref name (besides control characters).
+const GIT_REF_FORBIDDEN = new Set([" ", "~", "^", ":", "?", "*", "[", "\\"]);
+
+/** True when `name` follows the git check-ref-format rules for a branch name. */
+function isValidGitRefName(name) {
+  if (name.length === 0 || name.length > 200 || name === "@") return false;
+  for (const char of name) {
+    const code = char.codePointAt(0);
+    if (code < 0x20 || code === 0x7f || GIT_REF_FORBIDDEN.has(char)) return false;
+  }
+  if (name.includes("..") || name.includes("@{") || name.endsWith(".")) return false;
+  return name.split("/").every((part) => part !== "" && !part.startsWith(".") && !part.endsWith(".lock"));
+}
 
 /**
- * Accepts a branch, remote or ref name only if it cannot be read as a git option or a range: no
- * leading "-", no whitespace or shell quoting characters, no "..", "//", "@{" or ".lock" suffix.
- * Throws otherwise.
+ * Accepts a branch, remote or ref name that git itself accepts (the check-ref-format rules) and
+ * that cannot be read as an option (no leading "-"). Commands run through execFile with argument
+ * arrays, so shell characters such as ";" or "$" in a valid name are harmless. Throws otherwise.
  */
 export function assertSafeGitRef(value, label = "ref") {
   const name = String(value ?? "");
-  const unsafe = !GIT_REF.test(name)
-    || name.includes("..")
-    || name.includes("//")
-    || name.includes("@{")
-    || name.endsWith("/")
-    || name.endsWith(".")
-    || name.endsWith(".lock");
-  if (unsafe) throw new Error(`Refusing unsafe git ${label}: ${JSON.stringify(safeLogText(name, 80))}`);
+  if (name.startsWith("-") || !isValidGitRefName(name)) {
+    throw new Error(`Refusing unsafe git ${label}: ${JSON.stringify(safeLogText(name, 80))}`);
+  }
   return name;
 }
 
@@ -55,12 +59,15 @@ export function assertSafeGitRef(value, label = "ref") {
  * Finds `name` on PATH and returns its absolute path, looking only in absolute PATH directories.
  * A relative entry such as "." or "bin" would resolve against whatever directory the script runs
  * in, which lets a file planted there run instead of the real tool (Sonar S4036). On Windows the
- * PATHEXT extensions are tried; elsewhere a file without execute permission is skipped. Throws if
- * no absolute directory has the tool.
+ * PATHEXT extensions are tried except .cmd and .bat: execFile cannot start a batch launcher without a
+ * shell (EINVAL), so the search goes on to a native executable. Elsewhere a file without execute
+ * permission is skipped. Throws if no absolute directory has the tool.
  */
+const BATCH_EXTENSIONS = new Set([".cmd", ".bat"]);
+
 export function resolveExecutable(name, env = process.env) {
   const extensions = process.platform === "win32"
-    ? (env.PATHEXT ?? ".EXE;.CMD;.BAT").split(";").filter(Boolean).map((ext) => ext.toLowerCase())
+    ? (env.PATHEXT ?? ".EXE;.CMD;.BAT").split(";").map((ext) => ext.toLowerCase()).filter((ext) => ext && !BATCH_EXTENSIONS.has(ext))
     : [""];
   for (const dir of (env.PATH ?? env.Path ?? "").split(delimiter)) {
     if (!dir || !isAbsolute(dir)) continue;
@@ -75,7 +82,7 @@ export function resolveExecutable(name, env = process.env) {
       }
     }
   }
-  throw new Error(`${name} not found in an absolute PATH directory.`);
+  throw new Error(`${name} not found in an absolute PATH directory (batch launchers such as ${name}.cmd are not run).`);
 }
 
 let gitPath;

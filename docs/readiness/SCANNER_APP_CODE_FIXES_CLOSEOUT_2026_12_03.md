@@ -89,7 +89,28 @@ conflict (`apps/callismatic/lambda_handler.py`, deleted by #623) kept the deleti
 | `pnpm run lint` | exit 0, 0 warnings |
 | `vitest run --no-file-parallelism` on the 22 affected test files | 22 files passed; 207 tests passed, 1 skipped (POSIX-only execute-permission test, runs in CI) |
 | `pnpm run build` (on 47ab36d5's tree, before the merge) | exit 0 |
-| Full `pnpm run test` | not completed locally: Node exits 139 (segfault) mid-run on this machine, also at start-up with 750 MB free (same as OPENNLP-E1). Chunks 00 and 01 of 10 (90 files) passed; the full suite result is the PR's CI run. |
+| Full `pnpm run test` | not completed locally: Node exits 139 (segfault) mid-run on this machine, also at start-up with 750 MB free (same as OPENNLP-E1). Chunks 00 and 01 of 10 (90 files) passed. |
+| Full suite in CI on `b4e75b81` ("Repository Quality", [run 47607469515](https://github.com/axxess-triaxis/AXXESSTRIAXIS/actions/runs/47607469515/job/145949266132), conclusion success) | 421 files passed, 1 skipped (422); 2860 tests passed, 1 skipped (2861) |
+
+## Review round 2 (on b4e75b81), 2026-12-06
+
+Six more findings fixed, each with a test that failed first (8 red tests before the fix):
+
+- Git names follow the git check-ref-format rules (so `release!` and `café` pass) and still refuse a
+  leading `-`.
+- `resolveExecutable` skips `.cmd` and `.bat` launchers on Windows; execFile cannot start them.
+- `saveStoredUserProfile` stores the value shown for each edited field: an initials edit with no
+  letters keeps the saved initials, and a field the server cleared is removed from the cache.
+- `maskPii` masks addresses before phone numbers, so a number running into an address cannot hide it;
+  a long phone-number run is masked whole (test added).
+- Lead seeds read hyphenated subdomain hosts such as `team.example-group.com` again.
+
+| Command | Result |
+|---|---|
+| `vitest run --no-file-parallelism` on `scripts/lib`, `src/auth`, `src/privacy`, `src/services/leadSourcing`, `src/utils` | 17 files passed; 180 tests passed, 1 skipped (POSIX-only) |
+| `pnpm run typecheck` | exit 0 |
+| `eslint` on the changed folders, `--max-warnings 0` | exit 0 |
+| Full suite | in CI on the pushed head |
 
 ## Partial or unverified
 

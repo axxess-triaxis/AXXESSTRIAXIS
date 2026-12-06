@@ -65,14 +65,21 @@ export function loadStoredUserProfile(user: UserContext): StoredUserProfile | un
 }
 
 /**
- * Saves the user's own profile edits (`edits`, what they typed) on top of what is already stored.
- * Values from the auth session are not written here: they are reloaded from the session each time.
+ * Saves the fields the user edited. `user` is the profile after the edit (mergeUserProfile, or the
+ * server's answer merged with it), so each edited field is stored with the value that is shown: a
+ * blank or letter-less edit keeps the shown value, and a field the server cleared is removed from
+ * the cache. Fields the user did not edit, and the email address, are left as they are.
  */
 export function saveStoredUserProfile(user: UserContext, edits: LocalUserProfile) {
   if (typeof window === "undefined") return;
-  // A blank text edit is ignored, as mergeUserProfile ignores it, so the stored value stays the one shown.
-  const nonBlankEdits = Object.fromEntries(Object.entries(pickStoredFields(edits as Record<string, unknown>)).filter(([, value]) => typeof value !== "string" || value.trim() !== ""));
-  const next = { ...(loadStoredUserProfile(user) ?? {}), ...nonBlankEdits };
+  const editedFields = Object.keys(pickStoredFields(edits as Record<string, unknown>)) as StoredProfileField[];
+  const effective = pickStoredFields(user as unknown as Record<string, unknown>);
+  const next: Record<string, string> = { ...(loadStoredUserProfile(user) ?? {}) };
+  for (const field of editedFields) {
+    const value = effective[field];
+    if (typeof value === "string" && value.trim() !== "") next[field] = value;
+    else delete next[field];
+  }
   window.localStorage.setItem(profileStorageKey(user), JSON.stringify(next));
 }
 

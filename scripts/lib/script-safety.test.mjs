@@ -169,3 +169,45 @@ describe("review follow-ups on PR 618", () => {
     for (const sample of samples) expect(stripLineComments(sample)).toBe(sample.replace(/\/\/.*$/gm, ""));
   });
 });
+
+describe("review round 2 on PR 618", () => {
+  it("accepts every branch name git check-ref-format accepts, such as release! and café", () => {
+    for (const name of ["release!", "café", "a;b", "it's", "x$y", "renovate/foo+bar"]) expect(assertSafeGitRef(name)).toBe(name);
+  });
+
+  it.each([
+    ["a leading dash", "-x"],
+    ["a component starting with a dot", "feat/.hidden"],
+    ["a leading dot", ".hidden"],
+    ["a control character", "a\u0001b"],
+    ["a tilde", "a~1"],
+    ["a caret", "a^"],
+    ["a colon", "a:b"],
+    ["a question mark", "a?"],
+    ["an asterisk", "a*"],
+    ["an open bracket", "a[b"],
+    ["a backslash", "a\b"],
+    ["a lone @", "@"],
+    ["a .lock component", "feat.lock/x"],
+  ])("still refuses %s", (_label, value) => {
+    expect(() => assertSafeGitRef(value)).toThrow(/Refusing unsafe git/);
+  });
+
+  it.runIf(process.platform === "win32")("skips a .cmd or .bat launcher and returns the native .exe later on PATH", () => {
+    const root = mkdtempSync(join(tmpdir(), "resolve-bat-"));
+    try {
+      const first = join(root, "first");
+      const second = join(root, "second");
+      mkdirSync(first);
+      mkdirSync(second);
+      writeFileSync(join(first, "fake-tool.cmd"), "");
+      writeFileSync(join(first, "fake-tool.bat"), "");
+      writeFileSync(join(second, "fake-tool.exe"), "");
+      const env = { PATH: [first, second].join(delimiter), PATHEXT: ".CMD;.BAT;.EXE" };
+      expect(resolveExecutable("fake-tool", env)).toBe(join(second, "fake-tool.exe"));
+      expect(() => resolveExecutable("fake-tool", { ...env, PATH: first })).toThrow(/batch launchers/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});

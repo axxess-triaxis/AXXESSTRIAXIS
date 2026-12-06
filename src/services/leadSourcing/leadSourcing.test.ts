@@ -260,6 +260,13 @@ describe("seeds", () => {
     expect(parseApolloSeeds(apollo, "brokerage", "AE").map((s) => s.domain)).toEqual(["example.net", "example.org"]);
   });
 
+  it("reads the company domain from a subdomain URL with a hyphenated label", () => {
+    const known = knownFromCsv([`${IMPORT_HEADER}\nOld Group Ltd,,,https://team.example-group.com/about,IN,b2b_legitimate_interest,x`]);
+    expect([...known.labels]).toContain("example-group");
+    const report = filterSeeds([{ ...seed, company: "A Different Name", domain: "example-group.test" }], { companies: new Set(), labels: new Set() }, known);
+    expect(report.duplicates.map((s) => s.company)).toEqual(["A Different Name"]);
+  });
+
   it("never keeps an exclusion-list company and skips already-known domains", () => {
     const exclusion = knownFromCsv([`${IMPORT_HEADER}\nExample Network Co,,,,IN,b2b_legitimate_interest,Founder network`]);
     // Matching is by domain label across TLDs: old-lead.example and old-lead.test are the same company.

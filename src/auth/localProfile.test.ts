@@ -23,8 +23,14 @@ describe("local profile helpers", () => {
     expect(profile.role).toBe("Organization Admin");
   });
 
+  // saveStoredUserProfile gets the profile after the edit, as AuthProvider passes it.
+  function saveEdit(edits: Parameters<typeof saveStoredUserProfile>[1]) {
+    const current = mergeUserProfile(demoUserContext, loadStoredUserProfile(demoUserContext) ?? {});
+    saveStoredUserProfile(mergeUserProfile(current, edits), edits);
+  }
+
   it("persists profile edits by organization and user", () => {
-    saveStoredUserProfile(demoUserContext, {
+    saveEdit({
       displayName: "Ananya Rao",
       department: "Mission Secretariat",
     });
@@ -37,7 +43,7 @@ describe("local profile helpers", () => {
   });
 
   it("never writes the email address to localStorage in clear text (CodeQL js/clear-text-storage-of-sensitive-data)", () => {
-    saveStoredUserProfile(demoUserContext, {
+    saveEdit({
       displayName: "Ananya Rao",
       email: "ananya.rao@example.org",
       department: "Mission Secretariat",
@@ -49,10 +55,28 @@ describe("local profile helpers", () => {
   });
 
   it("keeps the stored value when an edit leaves a field blank, as the merged profile does", () => {
-    saveStoredUserProfile(demoUserContext, { displayName: "Custom Name" });
-    saveStoredUserProfile(demoUserContext, { displayName: "   ", title: "Director" });
+    saveEdit({ displayName: "Custom Name" });
+    saveEdit({ displayName: "   ", title: "Director" });
 
     expect(loadStoredUserProfile(demoUserContext)).toEqual({ displayName: "Custom Name", title: "Director" });
+  });
+
+  it("keeps the saved initials when an initials edit has no letters, as the merged profile does", () => {
+    saveEdit({ avatarInitials: "xy" });
+    saveEdit({ avatarInitials: "123" });
+
+    expect(loadStoredUserProfile(demoUserContext)?.avatarInitials).toBe("XY");
+    expect(mergeUserProfile(demoUserContext, loadStoredUserProfile(demoUserContext) ?? {}).avatarInitials).toBe("XY");
+  });
+
+  it("removes a cached value when the server-backed save clears that field", () => {
+    saveEdit({ title: "Director" });
+    // The server wrote null and returned the profile with no title.
+    const serverUser = { ...demoUserContext, title: undefined };
+    const edit = { title: "" };
+    saveStoredUserProfile(mergeUserProfile(serverUser, edit), edit);
+
+    expect(loadStoredUserProfile(demoUserContext)?.title).toBeUndefined();
   });
 
   it("drops an email or unknown field that an older build left in localStorage", () => {

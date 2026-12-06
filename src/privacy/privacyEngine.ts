@@ -25,11 +25,13 @@ export type PrivacyExecutionStep = {
 
 // An e-mail match may only start where an address-character run starts (the lookbehind), which is
 // where the old leftmost match started anyway: the whole address is still masked, and a long run with
-// no "@" is scanned once instead of once per character (Sonar S8786).
-const piiPattern = /(?:(?<![\w.%+-])[\w.%+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d -]{7,}\d)/gi;
+// no "@" is scanned once instead of once per character (Sonar S8786). Addresses are masked before
+// phone numbers, so a number that runs straight into an address cannot hide the address.
+const emailPattern = /(?<![\w.%+-])[\w.%+-]+@[\w.-]+\.[a-z]{2,}/gi;
+const phonePattern = /\+?\d[\d -]{7,}\d/g;
 
 export function maskPii(input: string): string {
-  return input.replace(piiPattern, "[redacted]");
+  return input.replace(emailPattern, "[redacted]").replace(phonePattern, "[redacted]");
 }
 
 export function tokenizePersonalValue(value: string, organizationSalt: string): string {
