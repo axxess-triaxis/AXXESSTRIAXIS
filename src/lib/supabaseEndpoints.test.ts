@@ -43,7 +43,7 @@ describe("supabaseEndpoints", () => {
 describe("callers go through supabaseEndpoints", () => {
   it("only these files read NEXT_PUBLIC_SUPABASE_URL directly", async () => {
     const { readdirSync, readFileSync } = await import("node:fs");
-    const { join, relative } = await import("node:path");
+    const { join, relative, sep } = await import("node:path");
     const root = join(process.cwd(), "src");
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
@@ -51,7 +51,7 @@ describe("callers go through supabaseEndpoints", () => {
       );
     const readers = walk(root)
       .filter((file) => readFileSync(file, "utf8").includes("NEXT_PUBLIC_SUPABASE_URL"))
-      .map((file) => relative(root, file).replace(/\/g, "/"))
+      .map((file) => relative(root, file).split(sep).join("/"))
       .sort();
     // New code that calls /rest/v1, /auth/v1 or /storage/v1 must use supabaseDataApiUrl,
     // supabaseAuthUrl or supabaseStorageUrl, so the plan's step 6-8 moves need no hunt.
