@@ -39,6 +39,16 @@ minimum:
 Vercel-specific local values (`VERCEL_OIDC_TOKEN`) are written automatically by `pnpm run
 vercel:link`/`vercel dev` -- don't set these by hand.
 
+## 2a. Render (staging; the move off Vercel, 2026-12-06)
+
+The Vercel projects have returned 402 since 2026-11-30, and the next deployment goes to Render
+(`docs/readiness/RENDER_FIREBASE_MIGRATION_PLAN_2026_12_01.md`). `render.yaml` declares the three
+staging services and which names each one needs; `docs/readiness/RENDER_ENV_VARS.md` lists every name
+the app reads and where it goes. New on Render: `NEXT_PUBLIC_DEPLOY_ENV` (set per environment) and
+`NEXT_PUBLIC_DEPLOY_COMMIT_SHA` (set by the build command), read through `src/lib/deployEnv.ts`.
+The Vercel crons become `.github/workflows/app-crons.yml`, which needs the repo variables
+`APP_CRONS_ENABLED` and `APP_CRONS_BASE_URL` and the repo secret `CRON_SECRET`.
+
 ## 2. Vercel (Project Settings -> Environment Variables, or `vercel env add`)
 
 CLI deploys (`docs/VERCEL_DEPLOYMENT.md`) read variables from the Vercel project itself, **not**
