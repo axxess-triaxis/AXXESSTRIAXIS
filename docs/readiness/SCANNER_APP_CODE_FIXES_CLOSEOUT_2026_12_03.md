@@ -48,7 +48,7 @@ Branch `fix/codeql-sonar-app-code`, based on `main` at `f1a86222`.
   - S3923 and S3403.
   - PRNG (S2245).
   - S7737.
-  - `/tmp` use in `apps/callismatic/lambda_handler.py`.
+  - `/tmp` use in `apps/callismatic/lambda_handler.py`: dropped when `main` retired the vendored `apps/callismatic` (#623, merged into this branch on 2026-12-06); whether the same `/tmp` use exists in github.com/axxess-triaxis/callismatic is not checked here.
 
 ## What did not change
 
@@ -74,7 +74,7 @@ Branch `fix/codeql-sonar-app-code`, based on `main` at `f1a86222`.
 | `node scripts/gitlab-mirror-push.mjs --dry-run --source='x;rm'` | refused: unsafe git remote |
 | `BRANCH_NAME='a";touch x' node scripts/sync-repo-state.mjs` | refused: unsafe git branch |
 | `node scripts/investor-eod-sync.mjs verify x` | refused: not a 40-character SHA |
-| Lambda bootstrap, with boto3, mangum and web stubbed | key file and data directory created in a private temp directory |
+| Lambda bootstrap, with boto3, mangum and web stubbed | key file and data directory created in a private temp directory (file since removed by #623) |
 
 ## Partial or unverified
 

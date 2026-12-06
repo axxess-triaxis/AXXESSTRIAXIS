@@ -44,7 +44,7 @@ SonarCloud findings in the same commits:
 - Publicly writable temp paths (python:S5443): `apps/callismatic/lambda_handler.py` writes the Google
   service-account key into a `tempfile.mkdtemp` directory, created `O_EXCL`, mode 0600. Callismatic's
   writers create their own data directories (`mkdir(parents=True, exist_ok=True)`), so the new path
-  is safe.
+  is safe. This fix was dropped when `main` retired the vendored `apps/callismatic` (#623, merged into this branch on 2026-12-06); whether the same `/tmp` use exists in github.com/axxess-triaxis/callismatic is not checked here.
 
 ## What did not change
 
