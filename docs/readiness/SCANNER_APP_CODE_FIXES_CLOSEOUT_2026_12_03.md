@@ -134,6 +134,16 @@ Six more findings fixed, each with a test that failed first (8 red tests before 
 | `pnpm run typecheck` | exit 0 |
 | `eslint` on the changed folders, `--max-warnings 0` | exit 0 |
 
+## Review round 4 (on 68deb95d), 2026-12-06
+
+- The phone-then-address suffix added in 68deb95d had an unbounded local part, which Sonar flagged
+  (typescript:S8786, 1 new issue) and gitar measured as quadratic. The suffix's local part is now capped
+  at 64 characters (RFC 5321). Test written first: `"123456789a".repeat(20_000)` took 7.7 s before the
+  fix and is under the 500 ms limit after it. Accepted gap: a phone number glued to an address whose
+  local part is longer than 64 characters (not a valid address) leaves that address unmasked.
+- The RAG release gate passed on 68deb95d, consistent with the 1633ebe6 miss being run-to-run noise.
+- `vitest run src/privacy`: 7 tests passed; `pnpm run typecheck` exit 0; `eslint src/privacy` 0 warnings.
+
 ## Partial or unverified
 
 - Whether CodeQL and SonarCloud mark these findings fixed is decided by their runs on the PR. Check

@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { buildPrivacyExecutionPlan, maskPii, shouldCascadePrivacyAction, tokenizePersonalValue } from "./privacyEngine";
 
 describe("privacy engine", () => {
+  it("stays fast on a long digit-and-letter run with no @ (Sonar S8786)", () => {
+    const input = "123456789a".repeat(20_000);
+    const started = performance.now();
+    maskPii(input);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it("masks an address that directly follows a phone number", () => {
     for (const text of ["Call +1 202 555 0123alice@example.org", "Call +1 202 5550123alice@example.org"]) {
       const masked = maskPii(text);
