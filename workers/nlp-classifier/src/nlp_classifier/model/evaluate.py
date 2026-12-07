@@ -7,11 +7,13 @@ restricted threshold. Writes reports/results.json (read by the gate), results.md
 error_analysis.md and predictions.jsonl.
 """
 
+import argparse
 import json
 import os
 import platform
 import time
 from collections import Counter, defaultdict
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -35,7 +37,7 @@ from nlp_classifier.metrics import (
 )
 from nlp_classifier.model.encoder import Encoder
 from nlp_classifier.model.head import softmax_probs
-from nlp_classifier.model.paths import DATA, ENCODER_DIR, HEAD_DIR, REPORTS, TARGETS
+from nlp_classifier.model.paths import DATA, TARGETS, add_dir_args
 from nlp_classifier.model.train import embed_split
 from nlp_classifier.rules import classify
 
@@ -100,6 +102,8 @@ def _ci(pair: Any) -> str:
 def write_results_md(results: dict[str, Any], targets: dict[str, Any], failures: list[str]) -> str:
     lines = [
         "# Frozen test split: results",
+        "",
+        f"Model scored: {results['encoder'].get('variant', 'frozen e5 + logistic regression (baseline 2)')}.",
         "",
         f"Targets v{targets['version']} (fixed {targets['fixed_on']}, before measuring). "
         f"Restricted threshold {results['threshold']:.2f} and temperature {results['temperature']:.3f} "
@@ -192,28 +196,33 @@ def write_error_md(rows: list[Example], model: list[str], rules: list[str], prob
     return "\n".join(lines) + "\n"
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_dir_args(parser, reports=True)
+    args = parser.parse_args(argv)
+    head_dir: Path = args.head_dir
+    reports: Path = args.reports_dir
     from nlp_classifier.gate import evaluate_gate
 
     targets = json.loads(TARGETS.read_text(encoding="utf-8"))
-    meta = json.loads((HEAD_DIR / "head.json").read_text(encoding="utf-8"))
+    meta = json.loads((head_dir / "head.json").read_text(encoding="utf-8"))
     rows = check_frozen(DATA)
 
     rules_out = [classify(r.text) for r in rows]
     rules_sens = [o["sensitivity"] for o in rules_out]
     rules_cat = [o["category"] for o in rules_out]
 
-    encoder = Encoder()
-    head = ort.InferenceSession(str(HEAD_DIR / "sensitivity_head.onnx"), providers=["CPUExecutionProvider"])
-    cat_head = ort.InferenceSession(str(HEAD_DIR / "category_head.onnx"), providers=["CPUExecutionProvider"])
-    x = embed_split(encoder, "test", rows)
+    encoder = Encoder(args.encoder_dir / "model_int8.onnx", args.encoder_dir / "tokenizer.json")
+    head = ort.InferenceSession(str(head_dir / "sensitivity_head.onnx"), providers=["CPUExecutionProvider"])
+    cat_head = ort.InferenceSession(str(head_dir / "category_head.onnx"), providers=["CPUExecutionProvider"])
+    x = embed_split(encoder, "test", rows, args.cache_dir)
     probs = np.asarray(head.run(None, {"embedding": x})[0], dtype=np.float64)
     model_sens = predict_labels(probs, meta["restricted_threshold"])
     model_cat = [
         TASK_CATEGORIES[i] for i in np.asarray(cat_head.run(None, {"embedding": x})[0]).argmax(axis=1)
     ]
 
-    heads = np.load(HEAD_DIR / "heads.npz")
+    heads = np.load(head_dir / "heads.npz")
     raw = softmax_probs(x, heads["weight"], heads["bias"], 1.0)
     if not np.allclose(
         softmax_probs(x, heads["weight"], heads["bias"], meta["temperature"]), probs, atol=1e-4
@@ -257,7 +266,7 @@ def main() -> int:
     results: dict[str, Any] = {
         "targets_version": targets["version"],
         "frozen_test_sha256": (DATA / "test_frozen.sha256").read_text(encoding="utf-8").split()[0],
-        "encoder": json.loads((ENCODER_DIR / "manifest.json").read_text(encoding="utf-8")),
+        "encoder": json.loads((args.encoder_dir / "manifest.json").read_text(encoding="utf-8")),
         "C": meta["C"],
         "temperature": meta["temperature"],
         "threshold": meta["restricted_threshold"],
@@ -281,14 +290,14 @@ def main() -> int:
     failures = evaluate_gate(results, targets)
     results["gate_failures"] = failures
 
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-    (REPORTS / "results.md").write_text(write_results_md(results, targets, failures), encoding="utf-8")
-    (REPORTS / "calibration.md").write_text(write_calibration_md(calibration), encoding="utf-8")
-    (REPORTS / "error_analysis.md").write_text(
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+    (reports / "results.md").write_text(write_results_md(results, targets, failures), encoding="utf-8")
+    (reports / "calibration.md").write_text(write_calibration_md(calibration), encoding="utf-8")
+    (reports / "error_analysis.md").write_text(
         write_error_md(rows, model_sens, rules_sens, probs), encoding="utf-8"
     )
-    with (REPORTS / "predictions.jsonl").open("w", encoding="utf-8", newline="\n") as handle:
+    with (reports / "predictions.jsonl").open("w", encoding="utf-8", newline="\n") as handle:
         for r, rs, ms, p in zip(rows, rules_sens, model_sens, probs, strict=True):
             handle.write(
                 json.dumps(
@@ -305,7 +314,7 @@ def main() -> int:
                 )
                 + "\n"
             )
-    print((REPORTS / "results.md").read_text(encoding="utf-8"))
+    print((reports / "results.md").read_text(encoding="utf-8"))
     return 0
 
 

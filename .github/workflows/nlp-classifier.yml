@@ -82,8 +82,8 @@ jobs:
           PARITY_TS_OUTPUT: ${{ github.workspace }}/workers/nlp-classifier/parity/ts_rules_live.jsonl
         run: uv run pytest -v
 
-  train-score:
-    name: Train, score on frozen test, gate
+  baseline:
+    name: Baseline 2 (frozen encoder), report only
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -103,27 +103,72 @@ jobs:
       - name: Fetch pinned encoder and quantise to int8
         run: uv run python -m nlp_classifier.model.fetch
 
-      - name: Train (choices made on validation only)
+      - name: Train head (choices made on validation only)
         run: uv run python -m nlp_classifier.model.train
 
-      - name: Score both baselines on the frozen test split
+      # Baseline 2 missed its targets in run 47774410535 (FINETUNE.md). It is still scored and reported
+      # beside the rules, but the gate now applies to the fine-tuned model below.
+      - name: Score on the frozen test split (report only)
         run: |
-          mkdir -p reports
-          uv run python -m nlp_classifier.model.evaluate | tee reports/evaluate.log
+          mkdir -p reports/baseline
+          uv run python -m nlp_classifier.model.evaluate --reports-dir reports/baseline | tee reports/baseline/evaluate.log
+          uv run python -m nlp_classifier.gate reports/baseline/results.json targets.json || true
+
+      - name: Upload baseline reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nlp-classifier-baseline-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: workers/nlp-classifier/reports/baseline/
+
+  finetune:
+    name: Fine-tune, score on frozen test, gate
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        run: pipx install "uv==${UV_VERSION}"
+
+      - name: Install
+        run: uv sync --frozen --extra model --extra finetune
+
+      - name: Generate train and validation splits (frozen test split is checked, not rewritten)
+        run: uv run python -m nlp_classifier.data.generate --out data
+
+      - name: Fetch pinned encoder (tokenizer source) and quantise to int8
+        run: uv run python -m nlp_classifier.model.fetch
+
+      - name: Fine-tune per FINETUNE.md, export ONNX, quantise to int8
+        run: uv run python -m nlp_classifier.model.finetune --out artifacts/finetuned/encoder
+
+      - name: Train shipped head on fine-tuned int8 embeddings (validation-only choices)
+        run: >-
+          uv run python -m nlp_classifier.model.train
+          --encoder-dir artifacts/finetuned/encoder --head-dir artifacts/finetuned/head
+          --cache-dir artifacts/finetuned/embeddings
+
+      - name: Score both baselines and the fine-tuned model on the frozen test split
+        run: |
+          mkdir -p reports/finetuned
+          uv run python -m nlp_classifier.model.evaluate --encoder-dir artifacts/finetuned/encoder             --head-dir artifacts/finetuned/head --cache-dir artifacts/finetuned/embeddings             --reports-dir reports/finetuned | tee reports/finetuned/evaluate.log
 
       - name: Upload reports and model
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nlp-classifier-${{ github.sha }}
+          name: nlp-classifier-finetuned-${{ github.sha }}
           retention-days: 14
           if-no-files-found: warn
           path: |
-            workers/nlp-classifier/reports/
-            workers/nlp-classifier/artifacts/head/
-            workers/nlp-classifier/artifacts/encoder/model_int8.onnx
-            workers/nlp-classifier/artifacts/encoder/tokenizer.json
-            workers/nlp-classifier/artifacts/encoder/manifest.json
+            workers/nlp-classifier/reports/finetuned/
+            workers/nlp-classifier/artifacts/finetuned/head/
+            workers/nlp-classifier/artifacts/finetuned/encoder/
 
       - name: Gate against fixed targets
-        run: uv run python -m nlp_classifier.gate reports/results.json targets.json
+        run: uv run python -m nlp_classifier.gate reports/finetuned/results.json targets.json

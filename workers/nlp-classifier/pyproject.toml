@@ -16,6 +16,12 @@ model = [
   "tokenizers>=0.21,<1",
   "huggingface-hub>=0.27,<1",
 ]
+# Fine-tuning (FINETUNE.md), CI only. CPU wheels from the PyTorch index.
+finetune = [
+  "torch>=2.5",
+  "transformers>=4.50",
+  "onnxscript>=0.2",
+]
 
 [dependency-groups]
 dev = [
@@ -23,6 +29,18 @@ dev = [
   "ruff>=0.8,<1",
   "mypy>=1.13,<2",
 ]
+
+[tool.uv]
+# Same supply-chain rule as pnpm-workspace.yaml's minimumReleaseAge: nothing published in the last 7 days.
+exclude-newer = "2026-11-30T00:00:00Z"
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["hatchling>=1.25"]
@@ -53,9 +71,17 @@ mypy_path = "src"
 packages = ["nlp_classifier"]
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "scipy.*", "onnxruntime.*", "onnx.*", "huggingface_hub.*", "tokenizers.*"]
+module = [
+  "sklearn.*", "scipy.*", "onnxruntime.*", "onnx.*", "huggingface_hub.*", "tokenizers.*", "torch.*",
+  "transformers.*",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[[tool.mypy.overrides]]
+# torch is only installed in the fine-tune CI job; elsewhere it is untyped, so nn.Module is Any here.
+module = ["nlp_classifier.model.finetune"]
+disallow_subclassing_any = false

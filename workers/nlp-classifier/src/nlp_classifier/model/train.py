@@ -7,6 +7,7 @@ choices (C, temperature, restricted threshold) are made on validation, as `targe
 before evaluate.py reads the frozen test split.
 """
 
+import argparse
 import json
 from pathlib import Path
 
@@ -20,16 +21,16 @@ from nlp_classifier.labels import GATED_LANGUAGES, SENSITIVITY_LEVELS, TASK_CATE
 from nlp_classifier.metrics import macro_f1
 from nlp_classifier.model.encoder import Encoder
 from nlp_classifier.model.head import save_head, softmax_probs
-from nlp_classifier.model.paths import CACHE_DIR, DATA, HEAD_DIR, TARGETS
+from nlp_classifier.model.paths import CACHE_DIR, DATA, TARGETS, add_dir_args
 
 C_GRID = (0.1, 1.0, 10.0)
 VAL_MIN_RECALL = 0.97
 
 
-def embed_split(encoder: Encoder, name: str, rows: list[Example]) -> np.ndarray:
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache = CACHE_DIR / f"{name}.npy"
-    ids_file = CACHE_DIR / f"{name}.ids.json"
+def embed_split(encoder: Encoder, name: str, rows: list[Example], cache_dir: Path = CACHE_DIR) -> np.ndarray:
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache = cache_dir / f"{name}.npy"
+    ids_file = cache_dir / f"{name}.ids.json"
     ids = [r.id for r in rows]
     if cache.exists() and ids_file.exists() and json.loads(ids_file.read_text(encoding="utf-8")) == ids:
         return np.asarray(np.load(cache))
@@ -70,7 +71,12 @@ def gated_macro_f1(y_true: list[str], y_pred: list[str], langs: list[str]) -> fl
     return float(np.mean(scores))
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_dir_args(parser)
+    args = parser.parse_args(argv)
+    head_dir: Path = args.head_dir
+    head_dir.mkdir(parents=True, exist_ok=True)
     targets = json.loads(Path(TARGETS).read_text(encoding="utf-8"))
     train = read_jsonl(DATA / "generated/train.jsonl")
     val = read_jsonl(DATA / "generated/val.jsonl")
@@ -80,8 +86,9 @@ def main() -> int:
     if frozen_families & {r.family for r in [*train, *val]}:
         raise RuntimeError("a frozen test family leaked into train or validation")
 
-    encoder = Encoder()
-    x_train, x_val = embed_split(encoder, "train", train), embed_split(encoder, "val", val)
+    encoder = Encoder(args.encoder_dir / "model_int8.onnx", args.encoder_dir / "tokenizer.json")
+    x_train = embed_split(encoder, "train", train, args.cache_dir)
+    x_val = embed_split(encoder, "val", val, args.cache_dir)
     y_train = np.array([SENSITIVITY_LEVELS.index(r.sensitivity) for r in train])
     y_val = np.array([SENSITIVITY_LEVELS.index(r.sensitivity) for r in val])
     val_true = [r.sensitivity for r in val]
@@ -105,9 +112,9 @@ def main() -> int:
     cat_model = fit(x_train, y_cat, best_c)
     cat_w, cat_b = _weights(cat_model, len(TASK_CATEGORIES))
 
-    save_head(HEAD_DIR / "sensitivity_head.onnx", weight, bias, temperature)
-    save_head(HEAD_DIR / "category_head.onnx", cat_w, cat_b, 1.0)
-    np.savez(HEAD_DIR / "heads.npz", weight=weight, bias=bias, cat_weight=cat_w, cat_bias=cat_b)
+    save_head(head_dir / "sensitivity_head.onnx", weight, bias, temperature)
+    save_head(head_dir / "category_head.onnx", cat_w, cat_b, 1.0)
+    np.savez(head_dir / "heads.npz", weight=weight, bias=bias, cat_weight=cat_w, cat_bias=cat_b)
     meta = {
         "C": best_c,
         "C_selection_val_gated_macro_f1": {str(k): v for k, v in selection.items()},
@@ -119,7 +126,7 @@ def main() -> int:
         "sensitivity_classes": list(SENSITIVITY_LEVELS),
         "category_classes": list(TASK_CATEGORIES),
     }
-    (HEAD_DIR / "head.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (head_dir / "head.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     print(json.dumps(meta, indent=2))
     return 0
 
