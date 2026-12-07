@@ -103,17 +103,32 @@ export function checkDocsPrVercelSkip({ branch, files, statuses, rules }) {
   return { ok: problems.length === 0, exception_needed: exceptionNeeded, problems };
 }
 
-const API = "https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS";
+const API_ORIGIN = "https://api.github.com";
+// GitHub writes pagination links with the numeric repository route; both name this repository only.
+const REPO_PATHS = ["/repos/axxess-triaxis/AXXESSTRIAXIS/", "/repositories/1287085226/"];
+
+// Every request URL is checked here: GitHub's API origin and this repository's path, nothing else.
+export function safeApiUrl(raw) {
+  const url = new URL(raw);
+  if (url.origin !== API_ORIGIN || !REPO_PATHS.some((p) => url.pathname.startsWith(p)) || url.pathname.includes("..")) {
+    throw new Error(`refusing to request ${raw}`);
+  }
+  return url.href;
+}
+
+function apiUrl(path) {
+  return safeApiUrl(`${API_ORIGIN}${REPO_PATHS[0]}${path}`);
+}
 // GitHub's PR files endpoint lists at most 3000 files; a PR at or over that is never treated as docs-only.
 const FILES_LIMIT = 3000;
 
-// Parses a Link header without a backtracking regex; follows only links back to the same API.
+// Parses a Link header without a backtracking regex. A next link to anywhere but this repository's
+// API throws, so a list is never silently cut short.
 export function nextLink(header) {
   for (const part of (header ?? "").split(",")) {
     const [target, ...params] = part.split(";").map((p) => p.trim());
     if (!params.includes('rel="next"') || !target.startsWith("<") || !target.endsWith(">")) continue;
-    const url = target.slice(1, -1);
-    return url.startsWith(`${API}/`) ? url : undefined;
+    return safeApiUrl(target.slice(1, -1));
   }
   return undefined;
 }
@@ -123,7 +138,7 @@ async function getAll(url, token) {
   const items = [];
   let next = url;
   while (next) {
-    const response = await fetch(next, { headers });
+    const response = await fetch(safeApiUrl(next), { headers });
     if (!response.ok) throw new Error(`GET ${next} returned ${response.status}`);
     const body = await response.json();
     if (!Array.isArray(body)) return body;
@@ -136,17 +151,18 @@ async function getAll(url, token) {
 // The PR number is the only input, and it only ever becomes a positive integer in a fixed URL.
 export function parsePrNumber(argv) {
   const raw = argv.find((a) => /^\d{1,7}$/.test(a));
-  const pr = raw === undefined ? NaN : Number.parseInt(raw, 10);
+  const pr = raw === undefined ? Number.NaN : Number.parseInt(raw, 10);
   return Number.isSafeInteger(pr) && pr > 0 ? pr : undefined;
 }
 
 async function readPr(pr, token) {
-  const info = await getAll(`${API}/pulls/${pr}`, token);
-  const fileEntries = await getAll(`${API}/pulls/${pr}/files?per_page=100`, token);
-  const statuses = await getAll(`${API}/commits/${info.head.sha}/statuses?per_page=100`, token);
+  const number = encodeURIComponent(String(pr));
+  const info = await getAll(apiUrl(`pulls/${number}`), token);
+  const fileEntries = await getAll(apiUrl(`pulls/${number}/files?per_page=100`), token);
+  const statuses = await getAll(apiUrl(`commits/${encodeURIComponent(info.head.sha)}/statuses?per_page=100`), token);
   // Bind the file list to one head: if the PR moved while it was read, the inventory may be from
   // another revision, so refuse rather than guess.
-  const after = await getAll(`${API}/pulls/${pr}`, token);
+  const after = await getAll(apiUrl(`pulls/${number}`), token);
   if (after.head.sha !== info.head.sha) throw new Error(`head moved from ${info.head.sha} to ${after.head.sha} during the check; run it again`);
   if (fileEntries.length >= FILES_LIMIT || fileEntries.length !== info.changed_files) {
     throw new Error(`file list is incomplete (${fileEntries.length} listed, ${info.changed_files} changed)`);

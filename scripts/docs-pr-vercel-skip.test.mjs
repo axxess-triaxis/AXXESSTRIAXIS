@@ -15,6 +15,7 @@ import {
   isDocsFile,
   nextLink,
   parsePrNumber,
+  safeApiUrl,
 } from "./docs-pr-vercel-skip.mjs";
 
 const pendingSummary = { context: SUMMARY_CONTEXT, state: "pending", description: SUMMARY_PENDING_DESCRIPTION };
@@ -150,8 +151,23 @@ describe("input and pagination (SonarCloud S7044, S8476, S8786)", () => {
     const api = "https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS";
     expect(nextLink(`<${api}/pulls/1/files?page=2>; rel="next", <${api}/pulls/1/files?page=3>; rel="last"`)).toBe(`${api}/pulls/1/files?page=2`);
     expect(nextLink(`<${api}/pulls/1/files?page=1>; rel="prev"`)).toBeUndefined();
-    expect(nextLink('<https://evil.example/x>; rel="next"')).toBeUndefined();
+    // GitHub's real form (seen 2026-12-07 on this repository): the numeric repository route.
+    const numeric = "https://api.github.com/repositories/1287085226/pulls/1/files?per_page=100&page=2";
+    expect(nextLink(`<${numeric}>; rel="next", <${numeric.replace("page=2", "page=5")}>; rel="last"`)).toBe(numeric);
+    // A next link elsewhere fails closed instead of ending the list early.
+    expect(() => nextLink('<https://evil.example/x>; rel="next"')).toThrow(/refusing/);
+    expect(() => nextLink('<https://api.github.com/repositories/999/pulls/1/files?page=2>; rel="next"')).toThrow(/refusing/);
+    expect(() => nextLink('<https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS/../../users>; rel="next"')).toThrow();
     expect(nextLink(null)).toBeUndefined();
     expect(nextLink("<".repeat(50000))).toBeUndefined();
+  });
+});
+
+describe("safeApiUrl", () => {
+  it("allows only this repository on GitHub's API", () => {
+    expect(safeApiUrl("https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS/pulls/1")).toBe("https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS/pulls/1");
+    for (const u of ["http://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS/pulls/1", "https://api.github.com/repos/other/repo/pulls/1", "https://api.github.com.evil.example/repos/axxess-triaxis/AXXESSTRIAXIS/pulls/1"]) {
+      expect(() => safeApiUrl(u)).toThrow(/refusing/);
+    }
   });
 });

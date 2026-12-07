@@ -50,7 +50,7 @@ Merge When Ready condition 2 (`CLAUDE.md`) allows no pending check. So every doc
   - It reads `vercel.json` live for the branch rule.
   - It prints `"ok":true` only when every docs-only condition holds, and `"exception_needed"` says whether the never-ending pending status is present.
   - Any other `Vercel…` status context, such as a renamed summary, makes it refuse.
-- **`scripts/docs-pr-vercel-skip.test.mjs`** is new, with 31 tests.
+- **`scripts/docs-pr-vercel-skip.test.mjs`** is new, with 32 tests.
 - **Pointers:**
   - `docs/readiness/GOVERNANCE_RULES.md` and `docs/readiness/TEST_GOVERNANCE.md` point to the exception.
   - `docs/VERCEL_DEPLOYMENT.md` gets the corrected description.
@@ -139,6 +139,20 @@ Live runs with the new checker, 2026-12-06:
   - #601: `"ok":false`, because of the Vercel account block.
   - #599: `"ok":false`, because it is not a docs-only PR.
   - With the argument `../../x`: the usage message, exit 2.
+
+### Round 3 (head `5e65242c`, 2026-12-07)
+
+- **SonarCloud** still reported `jssecurity:S7044` and `S8476` at the `fetch` call, tracing the PR number from the command line, plus `javascript:S7773` (`NaN`). Fixes:
+  - Every request URL now goes through `safeApiUrl`, which allows only `https://api.github.com` and this repository's path. The PR number and head SHA are encoded with `encodeURIComponent`, and `Number.NaN` replaces `NaN`.
+- **gitar-bot and CodeRabbit** found that GitHub's next-page links use the numeric route `https://api.github.com/repositories/1287085226/…`, which the checker rejected. Pagination therefore stopped after page one: a docs PR with more than 100 files was refused, and a status beyond the first 100 could be missed. Fixes:
+  - That route is now accepted for this repository's ID only. The ID was read from `gh api repos/axxess-triaxis/AXXESSTRIAXIS`, and the `Link` header format was observed on 2026-12-07.
+  - A next link anywhere else throws, so a list can no longer end early in silence.
+- Tests: 32 of 32 passed with Vitest 5.1.0 from a scratch copy. One test uses GitHub's real header shape.
+- Live runs, 2026-12-07:
+  - #597: `"ok":true`.
+  - #601: `"ok":false`, because of the Vercel account block.
+  - #599: `"ok":false`, because it is not a docs-only PR.
+- Still not testable from here: a real PR with more than 100 files or more than 100 statuses.
 
 ## Remains partial or unsupported
 
