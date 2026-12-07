@@ -1,4 +1,4 @@
-"""Write parity/inputs.jsonl: every frozen test prompt plus hand-written edge cases.
+"""Write parity/inputs.jsonl: every frozen v1 and v2 test prompt plus hand-written edge cases.
 
 uv run python parity/make_inputs.py
 """
@@ -38,7 +38,9 @@ EDGE_CASES = [
 
 
 def main() -> None:
-    rows = [json.loads(line) for line in (HERE.parent / "data/test_frozen.jsonl").open(encoding="utf-8")]
+    rows = []
+    for frozen in ("data/test_frozen.jsonl", "data/v2/test_frozen.jsonl"):
+        rows += [json.loads(line) for line in (HERE.parent / frozen).open(encoding="utf-8")]
     out = [{"id": r["id"], "text": r["text"]} for r in rows]
     out += [{"id": f"edge-{i:02d}", "text": text} for i, text in enumerate(EDGE_CASES)]
     with (HERE / "inputs.jsonl").open("w", encoding="utf-8", newline="\n") as handle:

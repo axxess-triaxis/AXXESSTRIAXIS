@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 # Regenerated deterministically; only the frozen test split is committed.
 data/generated/
+data/v2/generated/
 # Downloaded encoder, quantised model and embedding caches (CI artifacts, not committed).
 artifacts/
 parity/ts_rules_live.jsonl

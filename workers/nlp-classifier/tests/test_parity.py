@@ -36,9 +36,9 @@ def _check(expected_path: Path, inputs: dict[str, str]) -> None:
     assert not mismatches, f"{len(mismatches)} mismatches, first: {mismatches[:3]}"
 
 
-def test_parity_inputs_cover_the_frozen_test_split(worker_dir: Path) -> None:
+def test_parity_inputs_cover_the_frozen_test_splits(worker_dir: Path) -> None:
     inputs = _inputs(worker_dir)
-    frozen = _load(worker_dir / "data/test_frozen.jsonl")
+    frozen = _load(worker_dir / "data/test_frozen.jsonl") + _load(worker_dir / "data/v2/test_frozen.jsonl")
     assert {row["id"] for row in frozen} <= set(inputs)
     assert len(inputs) > len(frozen), "edge cases missing"
 
