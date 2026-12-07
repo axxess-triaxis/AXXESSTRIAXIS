@@ -13,9 +13,10 @@ import {
   checkDocsPrVercelSkip,
   globMatches,
   isDocsFile,
-  nextLink,
+  checkedSha,
+  hasNextPage,
+  pageUrl,
   parsePrNumber,
-  safeApiUrl,
 } from "./docs-pr-vercel-skip.mjs";
 
 const pendingSummary = { context: SUMMARY_CONTEXT, state: "pending", description: SUMMARY_PENDING_DESCRIPTION };
@@ -147,27 +148,26 @@ describe("input and pagination (SonarCloud S7044, S8476, S8786)", () => {
     for (const argv of [[], ["0"], ["../../users"], ["12abc"], ["99999999"]]) expect(parsePrNumber(argv)).toBeUndefined();
   });
 
-  it("follows only rel=next links back to the same API", () => {
+  it("reads rel=next as a flag and never follows the header URL", () => {
     const api = "https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS";
-    expect(nextLink(`<${api}/pulls/1/files?page=2>; rel="next", <${api}/pulls/1/files?page=3>; rel="last"`)).toBe(`${api}/pulls/1/files?page=2`);
-    expect(nextLink(`<${api}/pulls/1/files?page=1>; rel="prev"`)).toBeUndefined();
-    // GitHub's real form (seen 2026-12-07 on this repository): the numeric repository route.
-    const numeric = "https://api.github.com/repositories/1287085226/pulls/1/files?per_page=100&page=2";
-    expect(nextLink(`<${numeric}>; rel="next", <${numeric.replace("page=2", "page=5")}>; rel="last"`)).toBe(numeric);
-    // A next link elsewhere fails closed instead of ending the list early.
-    expect(() => nextLink('<https://evil.example/x>; rel="next"')).toThrow(/refusing/);
-    expect(() => nextLink('<https://api.github.com/repositories/999/pulls/1/files?page=2>; rel="next"')).toThrow(/refusing/);
-    expect(() => nextLink('<https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS/../../users>; rel="next"')).toThrow();
-    expect(nextLink(null)).toBeUndefined();
-    expect(nextLink("<".repeat(50000))).toBeUndefined();
+    // GitHub often answers with the numeric repository route; it must still count as a next page.
+    expect(hasNextPage('<https://api.github.com/repositories/1287085226/pulls/1/files?page=2>; rel="next", <https://api.github.com/repositories/1287085226/pulls/1/files?page=3>; rel="last"')).toBe(true);
+    expect(hasNextPage(`<${api}/pulls/1/files?page=2>; rel="next"`)).toBe(true);
+    expect(hasNextPage(`<${api}/pulls/1/files?page=1>; rel="prev"`)).toBe(false);
+    expect(hasNextPage(null)).toBe(false);
+    expect(hasNextPage("<".repeat(50000))).toBe(false);
   });
-});
 
-describe("safeApiUrl", () => {
-  it("allows only this repository on GitHub's API", () => {
-    expect(safeApiUrl("https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS/pulls/1")).toBe("https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS/pulls/1");
-    for (const u of ["http://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS/pulls/1", "https://api.github.com/repos/other/repo/pulls/1", "https://api.github.com.evil.example/repos/axxess-triaxis/AXXESSTRIAXIS/pulls/1"]) {
-      expect(() => safeApiUrl(u)).toThrow(/refusing/);
-    }
+  it("builds page URLs only from the fixed API base and integers", () => {
+    const api = "https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS";
+    expect(pageUrl("/pulls/1/files?per_page=100", 2)).toBe(`${api}/pulls/1/files?per_page=100&page=2`);
+    expect(pageUrl("/pulls/1", 1)).toBe(`${api}/pulls/1?page=1`);
+    for (const page of [0, -1, 1.5, Number.NaN]) expect(() => pageUrl("/pulls/1", page)).toThrow();
+  });
+
+  it("accepts only a 40-character hex head SHA", () => {
+    const sha = "a".repeat(40);
+    expect(checkedSha(sha)).toBe(sha);
+    for (const bad of ["../../users", "A".repeat(40), "a".repeat(39), undefined]) expect(() => checkedSha(bad)).toThrow();
   });
 });

@@ -103,49 +103,55 @@ export function checkDocsPrVercelSkip({ branch, files, statuses, rules }) {
   return { ok: problems.length === 0, exception_needed: exceptionNeeded, problems };
 }
 
-const API_ORIGIN = "https://api.github.com";
-// GitHub writes pagination links with the numeric repository route; both name this repository only.
-const REPO_PATHS = ["/repos/axxess-triaxis/AXXESSTRIAXIS/", "/repositories/1287085226/"];
-
-// Every request URL is checked here: GitHub's API origin and this repository's path, nothing else.
-export function safeApiUrl(raw) {
-  const url = new URL(raw);
-  if (url.origin !== API_ORIGIN || !REPO_PATHS.some((p) => url.pathname.startsWith(p)) || url.pathname.includes("..")) {
-    throw new Error(`refusing to request ${raw}`);
-  }
-  return url.href;
-}
-
-function apiUrl(path) {
-  return safeApiUrl(`${API_ORIGIN}${REPO_PATHS[0]}${path}`);
-}
+const API = "https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS";
 // GitHub's PR files endpoint lists at most 3000 files; a PR at or over that is never treated as docs-only.
 const FILES_LIMIT = 3000;
+const MAX_PAGES = 40;
 
-// Parses a Link header without a backtracking regex. A next link to anywhere but this repository's
-// API throws, so a list is never silently cut short.
-export function nextLink(header) {
+// Reads only whether a Link header has rel="next", without a backtracking regex. The URL in the
+// header is never followed: GitHub may point it at /repositories/<id>/ instead of /repos/owner/name/,
+// and following a server-supplied URL is the request-forgery path SonarCloud flags (S7044, S8476).
+export function hasNextPage(header) {
   for (const part of (header ?? "").split(",")) {
-    const [target, ...params] = part.split(";").map((p) => p.trim());
-    if (!params.includes('rel="next"') || !target.startsWith("<") || !target.endsWith(">")) continue;
-    return safeApiUrl(target.slice(1, -1));
+    const params = part.split(";").slice(1).map((p) => p.trim());
+    if (params.includes('rel="next"')) return true;
   }
-  return undefined;
+  return false;
 }
 
-async function getAll(url, token) {
+// Every request URL is built here from the fixed API base, a fixed path and integers only.
+export function pageUrl(path, page) {
+  if (!Number.isSafeInteger(page) || page < 1) throw new Error(`bad page ${page}`);
+  return `${API}${path}${path.includes("?") ? "&" : "?"}page=${page}`;
+}
+
+// A commit SHA from the API is used in a path only if it is exactly 40 hex characters.
+export function checkedSha(sha) {
+  if (typeof sha !== "string" || !/^[0-9a-f]{40}$/.test(sha)) throw new Error("head SHA is not a 40-character hex string");
+  return sha;
+}
+
+async function getJson(url, token) {
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "docs-pr-vercel-skip" };
+  const response = await fetch(url, { headers });
+  if (!response.ok) throw new Error(`GET ${url} returned ${response.status}`);
+  return { body: await response.json(), more: hasNextPage(response.headers.get("link")) };
+}
+
+async function getOne(path, token) {
+  return (await getJson(`${API}${path}`, token)).body;
+}
+
+async function getAll(path, token) {
   const items = [];
-  let next = url;
-  while (next) {
-    const response = await fetch(safeApiUrl(next), { headers });
-    if (!response.ok) throw new Error(`GET ${next} returned ${response.status}`);
-    const body = await response.json();
-    if (!Array.isArray(body)) return body;
+  // 3000 files at 100 a page is 30 pages; stop well past that rather than loop on a bad header.
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const { body, more } = await getJson(pageUrl(path, page), token);
+    if (!Array.isArray(body)) throw new Error(`GET ${path} did not return a list`);
     items.push(...body);
-    next = nextLink(response.headers.get("link"));
+    if (!more || body.length === 0) return items;
   }
-  return items;
+  throw new Error(`GET ${path} still had more pages after ${MAX_PAGES}`);
 }
 
 // The PR number is the only input, and it only ever becomes a positive integer in a fixed URL.
@@ -156,13 +162,12 @@ export function parsePrNumber(argv) {
 }
 
 async function readPr(pr, token) {
-  const number = encodeURIComponent(String(pr));
-  const info = await getAll(apiUrl(`pulls/${number}`), token);
-  const fileEntries = await getAll(apiUrl(`pulls/${number}/files?per_page=100`), token);
-  const statuses = await getAll(apiUrl(`commits/${encodeURIComponent(info.head.sha)}/statuses?per_page=100`), token);
+  const info = await getOne(`/pulls/${pr}`, token);
+  const fileEntries = await getAll(`/pulls/${pr}/files?per_page=100`, token);
+  const statuses = await getAll(`/commits/${checkedSha(info.head.sha)}/statuses?per_page=100`, token);
   // Bind the file list to one head: if the PR moved while it was read, the inventory may be from
   // another revision, so refuse rather than guess.
-  const after = await getAll(apiUrl(`pulls/${number}`), token);
+  const after = await getOne(`/pulls/${pr}`, token);
   if (after.head.sha !== info.head.sha) throw new Error(`head moved from ${info.head.sha} to ${after.head.sha} during the check; run it again`);
   if (fileEntries.length >= FILES_LIMIT || fileEntries.length !== info.changed_files) {
     throw new Error(`file list is incomplete (${fileEntries.length} listed, ${info.changed_files} changed)`);
