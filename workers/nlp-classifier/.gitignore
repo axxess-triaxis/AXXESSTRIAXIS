@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+# Regenerated deterministically; only the frozen test split is committed.
+data/generated/
+# Downloaded encoder, quantised model and embedding caches (CI artifacts, not committed).
+artifacts/
+parity/ts_rules_live.jsonl
