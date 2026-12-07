@@ -114,6 +114,15 @@ Errors hit this session:
   had no timeout, so a hung `curl` would hang `next build`. Resolution: `--recursive`,
   `--keep-sourcemaps`, and `FARO_UPLOAD_EXEC_OPTIONS` (5 min timeout, 16 MiB buffer). Regression tests
   failed first (`Tests 3 failed | 6 passed (9)`), then `Tests 16 passed (16)` across both Faro files.
+- PR #621 review, second round (CodeRabbit, 2026-12-07): (d) with `--gzip-contents` faro-cli writes
+  `<output-path>/<timestamp>.tar.gz` and removes it only on success, so a timeout or failure would
+  leave an archive of every map in `.next/static`; (e) CLI stdout/stderr and the error message were
+  logged verbatim and could carry the API key. Resolution: snapshot `.tar.gz` names in `.next/static`
+  before the run and remove new ones in `finally`; `redactSecret` masks `FARO_SOURCEMAP_API_KEY` in
+  forwarded output and the failure message. Regression tests failed first (`Tests 4 failed | 9 passed
+  (13)`), then `Tests 20 passed (20)` across both Faro files; eslint and `pnpm run typecheck` exit 0.
+  Same session: merged `origin/main` (9681250); only `pnpm-lock.yaml` conflicted, resolved by taking
+  main's lockfile and re-running `pnpm install` (diff vs main = the Faro packages only).
 - PR #621 CI, "pnpm Critical Vulnerability Gate": `pnpm audit --prod --audit-level critical` reports
   `cross-spawn` `>=7.0.0 <7.1.0` (command injection on Windows), path `apps__mobile>expo>@expo/cli>...`
   only; not from Faro. Repo-wide since 2026-12-03; patched 7.1.0 is installable under

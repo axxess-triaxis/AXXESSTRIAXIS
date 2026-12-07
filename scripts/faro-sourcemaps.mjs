@@ -12,6 +12,7 @@
 // Never fails the build: any missing setting or upload error is logged and skipped. The API key is
 // read by faro-cli from FARO_SOURCEMAP_API_KEY in the environment and never placed on a command line.
 import { execFile } from "node:child_process";
+import { readdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -53,15 +54,39 @@ export function planFaroUpload({ distDir, env }) {
 // output from killing the child at execFile's 1 MiB default.
 export const FARO_UPLOAD_EXEC_OPTIONS = { timeout: 5 * 60_000, maxBuffer: 16 * 1024 * 1024 };
 
+// CLI output and error messages go to build logs; the API key must never appear there.
+export function redactSecret(text, secret) {
+  const value = String(text);
+  return secret ? value.split(secret).join("[REDACTED]") : value;
+}
+
 function runNode(script, args) {
+  const secret = process.env.FARO_SOURCEMAP_API_KEY;
   return new Promise((resolve, reject) => {
     execFile(process.execPath, [script, ...args], { env: process.env, ...FARO_UPLOAD_EXEC_OPTIONS }, (error, stdout, stderr) => {
-      if (stdout) process.stdout.write(stdout);
-      if (stderr) process.stderr.write(stderr);
+      if (stdout) process.stdout.write(redactSecret(stdout, secret));
+      if (stderr) process.stderr.write(redactSecret(stderr, secret));
       if (error) reject(error);
       else resolve();
     });
   });
+}
+
+// With --gzip-contents faro-cli writes <output-path>/<timestamp>.tar.gz and removes it only on success.
+// After a timeout or failure it would stay in .next/static and be served, so any .tar.gz that was not
+// there before the run is removed. Files that existed before are left alone.
+async function listArchives(dir) {
+  try {
+    return new Set((await readdir(dir)).filter((name) => name.endsWith(".tar.gz")));
+  } catch {
+    return new Set();
+  }
+}
+
+async function removeNewArchives(dir, before) {
+  for (const name of await listArchives(dir)) {
+    if (!before.has(name)) await rm(path.join(dir, name), { force: true });
+  }
 }
 
 export async function uploadFaroSourcemaps({ distDir = ".next", env = process.env, run = runNode } = {}) {
@@ -70,13 +95,22 @@ export async function uploadFaroSourcemaps({ distDir = ".next", env = process.en
     console.log(`[faro] Skipping source map upload: ${plan.skip}.`);
     return "skipped";
   }
+  const outputDir = path.join(distDir, "static");
+  const archivesBefore = await listArchives(outputDir);
   try {
     const cli = createRequire(import.meta.url).resolve("@grafana/faro-cli/cli");
     await run(cli, plan.args);
     console.log("[faro] Source maps uploaded.");
     return "uploaded";
   } catch (error) {
-    console.warn(`[faro] Source map upload failed; the build continues: ${error?.message ?? error}`);
+    const message = redactSecret(error?.message ?? error, env.FARO_SOURCEMAP_API_KEY);
+    console.warn(`[faro] Source map upload failed; the build continues: ${message}`);
     return "failed";
+  } finally {
+    try {
+      await removeNewArchives(outputDir, archivesBefore);
+    } catch (error) {
+      console.warn(`[faro] Could not remove the upload archive from ${outputDir}: ${error?.message ?? error}`);
+    }
   }
 }

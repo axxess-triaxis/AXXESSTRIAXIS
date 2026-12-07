@@ -1,9 +1,12 @@
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   FARO_SOURCEMAP_SETTINGS,
   FARO_UPLOAD_EXEC_OPTIONS,
   planFaroUpload,
+  redactSecret,
   uploadFaroSourcemaps,
 } from "./faro-sourcemaps.mjs";
 
@@ -74,5 +77,50 @@ describe("uploadFaroSourcemaps", () => {
   it("never fails the build when the upload fails", async () => {
     const run = vi.fn().mockRejectedValue(new Error("curl: (6) could not resolve host"));
     await expect(uploadFaroSourcemaps({ env: ready, run })).resolves.toBe("failed");
+  });
+
+  // PR #621 review: with --gzip-contents faro-cli writes <output-path>/<timestamp>.tar.gz and only
+  // removes it on success. A timeout or failure must not leave it in .next/static to be served.
+  it("removes the archive faro-cli left behind when the upload fails, and keeps other files", async () => {
+    const distDir = await mkdtemp(path.join(tmpdir(), "faro-"));
+    const staticDir = path.join(distDir, "static");
+    await mkdir(staticDir);
+    await writeFile(path.join(staticDir, "existing.tar.gz"), "");
+    const run = async () => {
+      await writeFile(path.join(staticDir, "1764115200000.tar.gz"), "maps");
+      throw new Error("Command failed: timed out");
+    };
+    try {
+      await expect(uploadFaroSourcemaps({ distDir, env: ready, run })).resolves.toBe("failed");
+      expect((await readdir(staticDir)).sort()).toEqual(["existing.tar.gz"]);
+    } finally {
+      await rm(distDir, { recursive: true, force: true });
+    }
+  });
+
+  // PR #621 review: CLI output and error messages are forwarded to build logs; the key must not be.
+  it("redacts the API key from the logged failure message", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const run = async () => {
+      throw new Error("curl -H 'Authorization: Bearer 1939884:test-key' failed");
+    };
+    try {
+      await uploadFaroSourcemaps({ env: ready, run });
+      const logged = warn.mock.calls.flat().join(" ");
+      expect(logged).not.toContain("test-key");
+      expect(logged).toContain("[REDACTED]");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});
+
+describe("redactSecret", () => {
+  it("replaces every occurrence of the secret", () => {
+    expect(redactSecret("a test-key b test-key", "test-key")).toBe("a [REDACTED] b [REDACTED]");
+  });
+
+  it("leaves text alone when there is no secret", () => {
+    expect(redactSecret("plain", undefined)).toBe("plain");
   });
 });
