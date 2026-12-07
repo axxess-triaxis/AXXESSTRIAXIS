@@ -14,7 +14,8 @@ dependencies = [
 
 [project.optional-dependencies]
 bedrock = ["boto3>=1.40"]
-dev = ["pytest>=9", "ruff>=0.15", "mypy>=2", "pgserver>=0.1.4"]
+dev = ["pytest>=9", "ruff>=0.15", "mypy>=2"]
+localdb = ["pgserver>=0.1.4"]  # local Postgres for tests; CI uses a service container
 
 [build-system]
 requires = ["setuptools>=75"]

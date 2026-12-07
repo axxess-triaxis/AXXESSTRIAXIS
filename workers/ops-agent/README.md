@@ -87,7 +87,7 @@ Exit codes: 0 ran (including `waiting`), 2 bad configuration, 3 agent key refuse
 ## Tests
 
 ```bash
-python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"   # or bin/pip on Linux and macOS
+uv sync --extra dev --extra localdb   # versions from uv.lock
 python -m pytest
 ```
 
