@@ -1,0 +1,129 @@
+name: NLP Classifier
+
+# Step A1 of the multilingual prompt-sensitivity classifier (workers/nlp-classifier/PLAN.md).
+# checks: ruff, mypy, pytest, and parity between the Python rules port and the live TypeScript rules.
+# train-score: downloads the pinned e5 encoder, quantises it to int8, trains the logistic-regression
+# head, scores both baselines on the frozen test split and fails below the targets fixed in
+# workers/nlp-classifier/targets.json. Training runs here, not on a laptop. Nothing is deployed.
+
+on:
+  pull_request:
+    paths:
+      - "workers/nlp-classifier/**"
+      - "src/services/ai/prompt-classifier.ts"
+      - "src/services/ai/types.ts"
+      - "src/services/nlp/localNlp.ts"
+      - "src/services/nlp/gazetteers.json"
+      - ".github/workflows/nlp-classifier.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "workers/nlp-classifier/**"
+      - "src/services/ai/prompt-classifier.ts"
+      - "src/services/ai/types.ts"
+      - "src/services/nlp/localNlp.ts"
+      - "src/services/nlp/gazetteers.json"
+      - ".github/workflows/nlp-classifier.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.5"
+  HF_HUB_DISABLE_TELEMETRY: "1"
+
+defaults:
+  run:
+    working-directory: workers/nlp-classifier
+
+jobs:
+  checks:
+    name: Lint, types, tests, TS parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install uv
+        run: pipx install "uv==${UV_VERSION}"
+
+      - name: Install
+        run: uv sync --frozen --extra model
+
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Mypy
+        run: uv run mypy src tests
+
+      - name: Run the TypeScript rules on the parity inputs
+        working-directory: .
+        run: |
+          npx --yes tsx@4.20.6 workers/nlp-classifier/parity/dump_ts_rules.ts \
+            workers/nlp-classifier/parity/inputs.jsonl \
+            workers/nlp-classifier/parity/ts_rules_live.jsonl
+
+      - name: Pytest (with live TS parity)
+        env:
+          PARITY_TS_OUTPUT: ${{ github.workspace }}/workers/nlp-classifier/parity/ts_rules_live.jsonl
+        run: uv run pytest -v
+
+  train-score:
+    name: Train, score on frozen test, gate
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        run: pipx install "uv==${UV_VERSION}"
+
+      - name: Install
+        run: uv sync --frozen --extra model
+
+      - name: Generate train and validation splits (frozen test split is checked, not rewritten)
+        run: uv run python -m nlp_classifier.data.generate --out data
+
+      - name: Fetch pinned encoder and quantise to int8
+        run: uv run python -m nlp_classifier.model.fetch
+
+      - name: Train (choices made on validation only)
+        run: uv run python -m nlp_classifier.model.train
+
+      - name: Score both baselines on the frozen test split
+        run: |
+          mkdir -p reports
+          uv run python -m nlp_classifier.model.evaluate | tee reports/evaluate.log
+
+      - name: Upload reports and model
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nlp-classifier-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            workers/nlp-classifier/reports/
+            workers/nlp-classifier/artifacts/head/
+            workers/nlp-classifier/artifacts/encoder/model_int8.onnx
+            workers/nlp-classifier/artifacts/encoder/tokenizer.json
+            workers/nlp-classifier/artifacts/encoder/manifest.json
+
+      - name: Gate against fixed targets
+        run: uv run python -m nlp_classifier.gate reports/results.json targets.json

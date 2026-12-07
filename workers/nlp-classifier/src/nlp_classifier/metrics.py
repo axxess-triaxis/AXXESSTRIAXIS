@@ -71,7 +71,7 @@ def cluster_bootstrap_recall(
 
 
 def expected_calibration_error(
-    confidences: Sequence[float], correct: Sequence[bool], n_bins: int = 10
+    confidences: Sequence[float] | np.ndarray, correct: Sequence[bool] | np.ndarray, n_bins: int = 10
 ) -> float:
     conf = np.asarray(confidences, dtype=np.float64)
     hit = np.asarray(correct, dtype=np.float64)
