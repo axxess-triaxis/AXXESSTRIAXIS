@@ -13,7 +13,7 @@
 // requests. It does not run answerTenantQuestion: where the candidates match pgvector's, everything after
 // them is the same code on the same input.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -43,13 +43,15 @@ const rowCap = args["max-rows"] === undefined ? Infinity : Number(args["max-rows
 // Infinity only when the flag is left out; "Infinity" or 1e309 typed by hand is not a row count.
 if (args["max-rows"] !== undefined && !Number.isSafeInteger(rowCap)) notMeasured("--max-rows must be a whole number of rows, such as 20000.");
 if (rowCap <= 0) notMeasured("--max-rows must be greater than 0.");
-// The export comes from a CI artifact saved under test-results/; reading only there keeps a mistyped or
-// supplied path from pointing the script at any other file.
+// The export comes from a CI artifact saved under test-results/. The file read is one found by listing that
+// folder; the argument only picks among them, so it cannot point the script at any other file.
 const EXPORTS = path.join(ROOT, "test-results");
-const exportPath = path.resolve(ROOT, args.export);
-if (!exportPath.startsWith(EXPORTS + path.sep) || !exportPath.endsWith(".json.gz")) {
-  notMeasured("--export must be a .json.gz file under test-results/, such as test-results/ci-<run>/export.json.gz.");
-}
+const exports = existsSync(EXPORTS)
+  ? readdirSync(EXPORTS, { recursive: true }).filter((file) => String(file).endsWith(".json.gz")).map((file) => path.join(EXPORTS, String(file)))
+  : [];
+const wanted = path.resolve(ROOT, args.export);
+const exportPath = exports.find((file) => file === wanted);
+if (!exportPath) notMeasured("--export must be a .json.gz file under test-results/, such as test-results/ci-<run>/export.json.gz.");
 
 const { runnerImport } = await import("vite");
 const load = async (file) => (await runnerImport(path.join(ROOT, "src/services/rag/evaluation/vectorBenchmark", file), { root: ROOT, configFile: false, logLevel: "error" })).module;

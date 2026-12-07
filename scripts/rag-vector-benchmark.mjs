@@ -29,6 +29,9 @@ function notMeasured(reason) {
 }
 
 if (process.env.CI !== "true") notMeasured("It truncates a table, so it only runs on a CI runner's throwaway database.");
+// It truncates through a fixed container name, so it needs a runner that is new for this job: a GitHub-hosted
+// one. A self-hosted runner could hold a Supabase container from another run under the same name.
+if (process.env.RUNNER_ENVIRONMENT !== "github-hosted") notMeasured("It only runs on a GitHub-hosted runner, which starts empty for each job.");
 const names = { url: "RAG_GATE_SUPABASE_URL", anonKey: "RAG_GATE_ANON_KEY", serviceRoleKey: "RAG_GATE_SERVICE_ROLE_KEY", embedSecret: "RAG_GATE_EMBED_SECRET" };
 const missing = Object.values(names).filter((name) => !process.env[name]);
 if (missing.length > 0) notMeasured(`Set ${missing.join(", ")} for a local Supabase stack.`);
