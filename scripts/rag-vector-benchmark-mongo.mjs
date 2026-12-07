@@ -13,6 +13,7 @@
 // requests. It does not run answerTenantQuestion: where the candidates match pgvector's, everything after
 // them is the same code on the same input.
 
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
@@ -86,8 +87,14 @@ if (!exported.sizes.some((value) => value <= maxRows)) notMeasured(`--max-rows $
 const results = { target: atlas ? "atlas" : "local container", exportCommit: exported.commit, measuredAt: new Date().toISOString(), partA: [], partB: [], breakages: [], failures: [] };
 
 async function withCollection(rows, work) {
-  const collection = client.db(BENCHMARK_DATABASE).collection(`vectors_${Date.now()}`);
-  await client.db(BENCHMARK_DATABASE).createCollection(collection.collectionName);
+  // A random name, checked to be unused, so two runs on one target never share or drop each other's
+  // collection: createCollection can succeed on a collection that already exists.
+  const database = client.db(BENCHMARK_DATABASE);
+  const name = `vectors_${randomUUID().replaceAll("-", "")}`;
+  if ((await database.listCollections({ name }, { nameOnly: true }).toArray()).length > 0) {
+    throw new Error(`Collection ${name} already exists; not touching it.`);
+  }
+  const collection = await database.createCollection(name);
   try {
     for (let from = 0; from < rows.length; from += 2000) {
       await collection.insertMany(rows.slice(from, from + 2000).map((row) => ({
