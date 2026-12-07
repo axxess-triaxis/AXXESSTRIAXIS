@@ -106,6 +106,11 @@ describe("MongoDB candidates", () => {
     expect(() => assertBenchmarkTarget({ kind: "local", host: "example.mongodb.net", database: "rag_benchmark" })).toThrow(/local/);
     expect(() => assertBenchmarkTarget({ kind: "atlas", host: "example.mongodb.net", database: "rag_benchmark" })).not.toThrow();
     expect(() => assertBenchmarkTarget({ kind: "atlas", host: "mongodb.net.evil.test", database: "rag_benchmark" })).toThrow(/Atlas/);
+    // The host goes into a mongodb+srv:// URI, so only a bare hostname is allowed, not URI syntax.
+    for (const host of ["evil.test/?x=.mongodb.net", "user@evil.test:1/.mongodb.net", "evil.test,b.mongodb.net", "a.mongodb.net:27017", ".mongodb.net", "a..mongodb.net"]) {
+      expect(() => assertBenchmarkTarget({ kind: "atlas", host, database: "rag_benchmark" })).toThrow(/Atlas/);
+    }
+    expect(() => assertBenchmarkTarget({ kind: "atlas", host: "cluster0.ab1cd.mongodb.net", database: "rag_benchmark" })).not.toThrow();
     expect(() => assertBenchmarkTarget({ kind: "local", host: "127.0.0.1", database: "production" })).toThrow(/rag_benchmark/);
   });
 });

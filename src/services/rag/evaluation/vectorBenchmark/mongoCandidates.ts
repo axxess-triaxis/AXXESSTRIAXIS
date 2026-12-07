@@ -13,10 +13,14 @@ export type PipelineOptions = { exact: boolean; dropFilters?: Array<"organizatio
 export type BenchmarkTarget = { kind: "local" | "atlas"; host: string; database: string };
 
 /** The script creates and drops a collection, so it must never be pointed at anything else. */
+const ATLAS_HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+mongodb\.net$/i;
+
 export function assertBenchmarkTarget({ kind, host, database }: BenchmarkTarget) {
   if (database !== BENCHMARK_DATABASE) throw new Error(`The benchmark only writes to the ${BENCHMARK_DATABASE} database, not ${database}.`);
   if (kind === "local" && !LOCAL_HOSTS.has(host)) throw new Error(`${host} is not a local host.`);
-  if (kind === "atlas" && !host.endsWith(".mongodb.net")) throw new Error(`${host} is not an Atlas host.`);
+  // The host is placed in a mongodb+srv:// URI, so it must be a bare hostname: DNS labels only, no
+  // credentials, port, path, query or second host that would change where the driver connects.
+  if (kind === "atlas" && !ATLAS_HOST.test(host)) throw new Error(`${host} is not an Atlas host.`);
 }
 
 export function vectorIndexDefinition(dimensions: number) {
