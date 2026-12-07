@@ -2,9 +2,9 @@ name: NLP Classifier
 
 # Step A1 of the multilingual prompt-sensitivity classifier (workers/nlp-classifier/PLAN.md).
 # checks: ruff, mypy, pytest, and parity between the Python rules port and the live TypeScript rules.
-# train-score: downloads the pinned e5 encoder, quantises it to int8, trains the logistic-regression
-# head, scores both baselines on the frozen test split and fails below the targets fixed in
-# workers/nlp-classifier/targets.json. Training runs here, not on a laptop. Nothing is deployed.
+# v2: trains candidate A (frozen encoder + head) and B (multi-task fine-tune + head), selects one on
+# validation, scores both on the frozen v2 test split and fails below workers/nlp-classifier/targets_v2.json
+# (FINETUNE_V2.md). Training runs here, not on a laptop. Nothing is deployed.
 
 on:
   pull_request:
@@ -82,52 +82,13 @@ jobs:
           PARITY_TS_OUTPUT: ${{ github.workspace }}/workers/nlp-classifier/parity/ts_rules_live.jsonl
         run: uv run pytest -v
 
-  baseline:
-    name: Baseline 2 (frozen encoder), report only
+  v2:
+    name: v2 - train A and B, select on validation, score frozen v2 test, gate
     needs: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install uv
-        run: pipx install "uv==${UV_VERSION}"
-
-      - name: Install
-        run: uv sync --frozen --extra model
-
-      - name: Generate train and validation splits (frozen test split is checked, not rewritten)
-        run: uv run python -m nlp_classifier.data.generate --out data
-
-      - name: Fetch pinned encoder and quantise to int8
-        run: uv run python -m nlp_classifier.model.fetch
-
-      - name: Train head (choices made on validation only)
-        run: uv run python -m nlp_classifier.model.train
-
-      # Baseline 2 missed its targets in run 47774410535 (FINETUNE.md). It is still scored and reported
-      # beside the rules, but the gate now applies to the fine-tuned model below.
-      - name: Score on the frozen test split (report only)
-        run: |
-          mkdir -p reports/baseline
-          uv run python -m nlp_classifier.model.evaluate --reports-dir reports/baseline | tee reports/baseline/evaluate.log
-          uv run python -m nlp_classifier.gate reports/baseline/results.json targets.json || true
-
-      - name: Upload baseline reports
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: nlp-classifier-baseline-${{ github.sha }}
-          retention-days: 14
-          if-no-files-found: warn
-          path: workers/nlp-classifier/reports/baseline/
-
-  finetune:
-    name: Fine-tune, score on frozen test, gate
-    needs: checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
+    # Procedure fixed in workers/nlp-classifier/FINETUNE_V2.md before this ran. The v1 jobs were removed:
+    # the v1 test split is burned (read during error analysis) and its results are in reports/.
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -138,37 +99,57 @@ jobs:
       - name: Install
         run: uv sync --frozen --extra model --extra finetune
 
-      - name: Generate train and validation splits (frozen test split is checked, not rewritten)
-        run: uv run python -m nlp_classifier.data.generate --out data
+      - name: Generate v2 train and validation (frozen v2 test split is checked, not rewritten)
+        run: uv run python -m nlp_classifier.data.generate_v2 --out data/v2
 
-      - name: Fetch pinned encoder (tokenizer source) and quantise to int8
+      - name: Fetch pinned encoder and quantise to int8
         run: uv run python -m nlp_classifier.model.fetch
 
-      - name: Fine-tune per FINETUNE.md, export ONNX, quantise to int8
-        run: uv run python -m nlp_classifier.model.finetune --out artifacts/finetuned/encoder
-
-      - name: Train shipped head on fine-tuned int8 embeddings (validation-only choices)
+      - name: Candidate A - head on the frozen encoder (validation-only choices)
         run: >-
-          uv run python -m nlp_classifier.model.train
-          --encoder-dir artifacts/finetuned/encoder --head-dir artifacts/finetuned/head
-          --cache-dir artifacts/finetuned/embeddings
+          uv run python -m nlp_classifier.model.train --data-dir data/v2 --targets targets_v2.json
+          --head-dir artifacts/v2/A/head --cache-dir artifacts/v2/A/embeddings
 
-      - name: Score both baselines and the fine-tuned model on the frozen test split
+      - name: Candidate B - multi-task fine-tune, export, int8
+        run: >-
+          uv run python -m nlp_classifier.model.finetune --data-dir data/v2 --multitask
+          --out artifacts/v2/B/encoder
+
+      - name: Candidate B - head on the fine-tuned encoder (validation-only choices)
+        run: >-
+          uv run python -m nlp_classifier.model.train --data-dir data/v2 --targets targets_v2.json
+          --encoder-dir artifacts/v2/B/encoder --head-dir artifacts/v2/B/head
+          --cache-dir artifacts/v2/B/embeddings
+
+      - name: Select on validation, before the test split is read
         run: |
-          mkdir -p reports/finetuned
-          uv run python -m nlp_classifier.model.evaluate --encoder-dir artifacts/finetuned/encoder             --head-dir artifacts/finetuned/head --cache-dir artifacts/finetuned/embeddings             --reports-dir reports/finetuned | tee reports/finetuned/evaluate.log
+          mkdir -p reports/v2
+          uv run python -m nlp_classifier.model.select A=artifacts/v2/A/head B=artifacts/v2/B/head             > reports/v2/selected.txt 2> reports/v2/selection.log
+          cat reports/v2/selection.log reports/v2/selected.txt
 
-      - name: Upload reports and model
+      - name: Score both candidates and the rules on the frozen v2 test split
+        run: |
+          uv run python -m nlp_classifier.model.evaluate --data-dir data/v2 --targets targets_v2.json             --head-dir artifacts/v2/A/head --cache-dir artifacts/v2/A/embeddings             --reports-dir reports/v2/A | tee reports/v2/A.log
+          uv run python -m nlp_classifier.model.evaluate --data-dir data/v2 --targets targets_v2.json             --encoder-dir artifacts/v2/B/encoder --head-dir artifacts/v2/B/head             --cache-dir artifacts/v2/B/embeddings --reports-dir reports/v2/B | tee reports/v2/B.log
+          cp artifacts/v2/A/head/head.json reports/v2/A/head.json
+          cp artifacts/v2/B/head/head.json reports/v2/B/head.json
+          cp artifacts/v2/B/encoder/manifest.json reports/v2/B/finetune_manifest.json
+
+      - name: Upload v2 reports and heads
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nlp-classifier-finetuned-${{ github.sha }}
+          name: nlp-classifier-v2-${{ github.sha }}
           retention-days: 14
           if-no-files-found: warn
           path: |
-            workers/nlp-classifier/reports/finetuned/
-            workers/nlp-classifier/artifacts/finetuned/head/
-            workers/nlp-classifier/artifacts/finetuned/encoder/
+            workers/nlp-classifier/reports/v2/
+            workers/nlp-classifier/artifacts/v2/A/head/
+            workers/nlp-classifier/artifacts/v2/B/head/
+            workers/nlp-classifier/artifacts/v2/B/encoder/manifest.json
 
-      - name: Gate against fixed targets
-        run: uv run python -m nlp_classifier.gate reports/finetuned/results.json targets.json
+      - name: Gate the selected candidate against targets_v2.json
+        run: |
+          selected="$(cat reports/v2/selected.txt)"
+          echo "Gating candidate ${selected}"
+          uv run python -m nlp_classifier.gate "reports/v2/${selected}/results.json" targets_v2.json
