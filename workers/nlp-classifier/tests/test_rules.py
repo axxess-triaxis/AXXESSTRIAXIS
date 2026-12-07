@@ -11,8 +11,8 @@ def test_sensitivity_terms_in_priority_order() -> None:
 
 
 def test_sensitivity_is_a_substring_match() -> None:
-    # "pii" inside "happiness" matches, exactly as String.prototype.includes does.
-    assert infer_sensitivity("a happiness survey") == "restricted"
+    # "patient" inside "impatient" matches, exactly as String.prototype.includes does.
+    assert infer_sensitivity("an impatient customer") == "restricted"
 
 
 def test_non_english_sensitive_prompt_is_missed_by_the_rules() -> None:

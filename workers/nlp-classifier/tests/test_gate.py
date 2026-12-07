@@ -7,15 +7,20 @@ from nlp_classifier.gate import evaluate_gate
 
 
 def _targets(worker_dir: Path) -> dict[str, Any]:
-    return json.loads((worker_dir / "targets.json").read_text(encoding="utf-8"))
+    targets: dict[str, Any] = json.loads((worker_dir / "targets.json").read_text(encoding="utf-8"))
+    return targets
 
 
 def _passing() -> dict[str, Any]:
     side_model = {"restricted_recall": 0.97, "restricted_precision": 0.9, "macro_f1": 0.8}
     side_rules = {"restricted_recall": 0.2, "restricted_precision": 0.9, "macro_f1": 0.3}
-    langs = {lang: {"model": dict(side_model), "rules": dict(side_rules)} for lang in ("en", "hi", "hi_latn", "ar")}
-    langs["as"] = {"model": {"restricted_recall": 0.1, "restricted_precision": 0.1, "macro_f1": 0.1},
-                   "rules": dict(side_rules)}
+    langs = {
+        lang: {"model": dict(side_model), "rules": dict(side_rules)} for lang in ("en", "hi", "hi_latn", "ar")
+    }
+    langs["as"] = {
+        "model": {"restricted_recall": 0.1, "restricted_precision": 0.1, "macro_f1": 0.1},
+        "rules": dict(side_rules),
+    }
     return {"languages": langs, "latency_ms": {"p95": 40.0}}
 
 

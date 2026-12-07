@@ -69,10 +69,18 @@ def build_examples(families: tuple[Family, ...] = FAMILIES) -> list[Example]:
                     names = NAMES[lang]
                     obj = phrase.replace("{name}", names[int(key[:8], 16) % len(names)])
                     text = FRAMES[lang][category].replace("{obj}", obj)
-                    examples.append(Example(
-                        id=key[:16], text=text, lang=lang, sensitivity=family.sensitivity,
-                        category=category, family=family.id, phrase=p_idx, split=splits[family.id],
-                    ))
+                    examples.append(
+                        Example(
+                            id=key[:16],
+                            text=text,
+                            lang=lang,
+                            sensitivity=family.sensitivity,
+                            category=category,
+                            family=family.id,
+                            phrase=p_idx,
+                            split=splits[family.id],
+                        )
+                    )
     return examples
 
 
@@ -137,8 +145,10 @@ def main(argv: list[str] | None = None) -> int:
         (out / FROZEN_HASH).write_text(f"{sha256_file(out / FROZEN_TEST)}  {FROZEN_TEST}\n", encoding="utf-8")
     frozen = check_frozen(out)
     if [e.id for e in frozen] != [e.id for e in test]:
-        print("warning: generator output differs from the frozen test split; the frozen file is used",
-              file=sys.stderr)
+        print(
+            "warning: generator output differs from the frozen test split; the frozen file is used",
+            file=sys.stderr,
+        )
     test_families = {e.family for e in frozen}
 
     for split in ("train", "val"):
