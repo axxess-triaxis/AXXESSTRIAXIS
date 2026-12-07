@@ -1,0 +1,74 @@
+name: Ops Agent Worker
+
+# The LangGraph worker in workers/ops-agent: lint, types, and the kill-and-resume tests against a
+# throwaway Postgres. The model is a fake and the MCP server is an in-process stand-in, so this job
+# needs no secrets and calls nothing outside the runner.
+
+on:
+  pull_request:
+    paths:
+      - "workers/ops-agent/**"
+      - ".github/workflows/ops-agent.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "workers/ops-agent/**"
+      - ".github/workflows/ops-agent.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ops-agent:
+    name: Ops agent kill-and-resume tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: workers/ops-agent
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ops_agent
+          POSTGRES_PASSWORD: ops_agent_ci_only
+          POSTGRES_DB: ops_agent
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ops_agent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      OPS_AGENT_TEST_DATABASE_URL: postgresql://ops_agent:ops_agent_ci_only@localhost:5432/ops_agent
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: workers/ops-agent/pyproject.toml
+
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Mypy
+        run: mypy src tests
+
+      - name: Tests
+        run: python -m pytest -v
