@@ -31,26 +31,26 @@ Each row gives the date of its evidence. Only the web row was checked live, on 2
 <!-- readme-activity:start (generated; edits here are overwritten) -->
 ## Recent changes
 
-<sub>Generated 2026-11-25 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
+<sub>Generated 2026-12-07 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
 
 | Date | Change |
 |---|---|
-| 2026-11-25 | [fix(copilot): validate confirmed actions on the server](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/577) |
-| 2026-11-25 | [feat(rag): chunk full text, rank fusion and abstention, measured](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/575) |
-| 2026-11-25 | [Only organization admins can POST /api/rag/evaluation](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/576) |
-| 2026-11-25 | [Make the RAG release gate run real retrieval](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/574) |
-| 2026-11-24 | [fix(layout): sidebar and main content scroll separately](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/569) |
-| 2026-11-24 | [fix(lists): show work lists past 50 rows](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/570) |
-| 2026-11-24 | [fix(stack): WhatsApp template check that PostgreSQL can evaluate](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/571) |
-| 2026-11-20 | [feat(stack): Agents card, Message with agent, per-org registration gate](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/556) |
+| 2026-12-07 | [feat(auth): time each sign-in phase (Server-Timing and one log line)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/545) |
+| 2026-12-07 | [feat(readme): refresh the README every 2 days through a checked pull request](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/581) |
+| 2026-12-07 | [feat(ops-agent): durable LangGraph worker for overdue-work review (B2)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/631) |
+| 2026-12-07 | [fix: clear CodeQL alerts and SonarCloud issues in app and script code](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/618) |
+| 2026-12-06 | [fix(site): refresh GitHub stats to 3 Dec 2026 reads](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/619) |
+| 2026-12-06 | [fix(test): move Vitest worker cap to top-level maxWorkers (OPENNLP-E1)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/613) |
+| 2026-12-06 | [feat: local single-node Kafka 4.4.0 dev broker](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/614) |
+| 2026-12-06 | [fix(security): cross-spawn critical, minimatch, non-root Dockerfile, Android cleartext, uv.lock](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/617) |
 
-And 31 more in the same period.
+And 15 more in the same period.
 
 | Live check | Result |
 |---|---|
-| https://landing.triaxisventures.com | HTTP 200 |
-| https://investor.triaxisventures.com | HTTP 200 |
-| https://lite.triaxisventures.com | HTTP 200 |
+| https://landing.triaxisventures.com | HTTP 402 |
+| https://investor.triaxisventures.com | HTTP 402 |
+| https://lite.triaxisventures.com | HTTP 402 |
 <!-- readme-activity:end -->
 
 ## Lead sourcing
