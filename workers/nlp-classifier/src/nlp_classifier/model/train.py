@@ -21,7 +21,7 @@ from nlp_classifier.labels import GATED_LANGUAGES, SENSITIVITY_LEVELS, TASK_CATE
 from nlp_classifier.metrics import macro_f1
 from nlp_classifier.model.encoder import Encoder
 from nlp_classifier.model.head import save_head, softmax_probs
-from nlp_classifier.model.paths import CACHE_DIR, DATA, TARGETS, add_dir_args
+from nlp_classifier.model.paths import CACHE_DIR, add_dir_args
 
 C_GRID = (0.1, 1.0, 10.0)
 VAL_MIN_RECALL = 0.97
@@ -77,11 +77,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     head_dir: Path = args.head_dir
     head_dir.mkdir(parents=True, exist_ok=True)
-    targets = json.loads(Path(TARGETS).read_text(encoding="utf-8"))
-    train = read_jsonl(DATA / "generated/train.jsonl")
-    val = read_jsonl(DATA / "generated/val.jsonl")
+    data: Path = args.data_dir
+    targets = json.loads(Path(args.targets).read_text(encoding="utf-8"))
+    train = read_jsonl(data / "generated/train.jsonl")
+    val = read_jsonl(data / "generated/val.jsonl")
     frozen_families = {
-        json.loads(line)["family"] for line in (DATA / "test_frozen.jsonl").open(encoding="utf-8")
+        json.loads(line)["family"] for line in (data / "test_frozen.jsonl").open(encoding="utf-8")
     }
     if frozen_families & {r.family for r in [*train, *val]}:
         raise RuntimeError("a frozen test family leaked into train or validation")

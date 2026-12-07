@@ -37,7 +37,7 @@ from nlp_classifier.metrics import (
 )
 from nlp_classifier.model.encoder import Encoder
 from nlp_classifier.model.head import softmax_probs
-from nlp_classifier.model.paths import DATA, TARGETS, add_dir_args
+from nlp_classifier.model.paths import add_dir_args
 from nlp_classifier.model.train import embed_split
 from nlp_classifier.rules import classify
 
@@ -204,9 +204,10 @@ def main(argv: list[str] | None = None) -> int:
     reports: Path = args.reports_dir
     from nlp_classifier.gate import evaluate_gate
 
-    targets = json.loads(TARGETS.read_text(encoding="utf-8"))
+    data: Path = args.data_dir
+    targets = json.loads(Path(args.targets).read_text(encoding="utf-8"))
     meta = json.loads((head_dir / "head.json").read_text(encoding="utf-8"))
-    rows = check_frozen(DATA)
+    rows = check_frozen(data)
 
     rules_out = [classify(r.text) for r in rows]
     rules_sens = [o["sensitivity"] for o in rules_out]
@@ -265,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
     texts = [r.text for r in rows]
     results: dict[str, Any] = {
         "targets_version": targets["version"],
-        "frozen_test_sha256": (DATA / "test_frozen.sha256").read_text(encoding="utf-8").split()[0],
+        "frozen_test_sha256": (data / "test_frozen.sha256").read_text(encoding="utf-8").split()[0],
         "encoder": json.loads((args.encoder_dir / "manifest.json").read_text(encoding="utf-8")),
         "C": meta["C"],
         "temperature": meta["temperature"],

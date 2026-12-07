@@ -23,7 +23,13 @@ FINETUNED = ARTIFACTS / "finetuned"
 
 
 def add_dir_args(parser: argparse.ArgumentParser, reports: bool = False) -> None:
-    """--encoder-dir/--head-dir/--cache-dir (and --reports-dir): baseline defaults, fine-tune overrides."""
+    """--encoder-dir/--head-dir/--cache-dir (and --reports-dir): baseline defaults, fine-tune overrides.
+
+    --data-dir and --targets default to dataset v1 (data/, targets.json); v2 passes data/v2 and
+    targets_v2.json.
+    """
+    parser.add_argument("--data-dir", type=Path, default=DATA)
+    parser.add_argument("--targets", type=Path, default=TARGETS)
     parser.add_argument("--encoder-dir", type=Path, default=ENCODER_DIR)
     parser.add_argument("--head-dir", type=Path, default=HEAD_DIR)
     parser.add_argument("--cache-dir", type=Path, default=CACHE_DIR)
