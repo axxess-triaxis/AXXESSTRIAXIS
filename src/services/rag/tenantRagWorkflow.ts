@@ -133,7 +133,7 @@ function storagePathForDocument(scope: TenantScope, title: string) {
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-|-$/g, "")
     .slice(0, 72) || "document";
   return `organizations/${scope.organizationId}/documents/manual-ingest/${Date.now()}-${slug}.txt`;
 }
@@ -173,7 +173,6 @@ export async function ingestTenantDocument(
   if (!bodyText) throw new Error("Document text is required for ingestion.");
 
   let document: Document;
-  let versionNumber = 1;
   const reindexingExisting = Boolean(input.documentId);
 
   if (input.documentId) {
@@ -194,7 +193,7 @@ export async function ingestTenantDocument(
     const priorVersions = await repositories.documentVersionsRepository
       .list(scope, { pageSize: 500 })
       .catch(() => [] as Awaited<ReturnType<TenantRagRepositories["documentVersionsRepository"]["list"]>>);
-    versionNumber = priorVersions.filter((version) => version.documentId === existing.id).length + 1;
+    const versionNumber = priorVersions.filter((version) => version.documentId === existing.id).length + 1;
 
     await repositories.documentVersionsRepository.create(scope, {
       organizationId: scope.organizationId,

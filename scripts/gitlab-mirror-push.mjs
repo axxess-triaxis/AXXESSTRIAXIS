@@ -10,13 +10,18 @@
 // e.g. because a second agent (Codex) pushed commits to GitLab that aren't in the local/github
 // history -- this script skips it and reports the conflict instead of overwriting anything.
 // Resolving a genuine divergence is a decision for a human, not a default script behavior.
-import { execSync } from "node:child_process";
+//
+// Remote and branch names come from argv and from git itself. Each one is checked with
+// assertSafeGitRef before use, and git always runs with an argument array (no shell), so none of
+// them can inject a command or a git option (CodeQL js/indirect-command-line-injection).
+import { assertSafeGitRef, runGit, safeLogText } from "./lib/script-safety.mjs";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
-const sourceRemote = argValue("--source", "github");
-const targetRemote = argValue("--target", "origin");
-const onlyBranch = argValue("--branch", undefined);
+const sourceRemote = assertSafeGitRef(argValue("--source", "github"), "remote");
+const targetRemote = assertSafeGitRef(argValue("--target", "origin"), "remote");
+const rawOnlyBranch = argValue("--branch", undefined);
+const onlyBranch = rawOnlyBranch === undefined ? undefined : assertSafeGitRef(rawOnlyBranch, "branch");
 
 function argValue(name, fallback) {
   const prefix = `${name}=`;
@@ -24,22 +29,18 @@ function argValue(name, fallback) {
   return hit ? hit.slice(prefix.length) : fallback;
 }
 
-function sh(command) {
-  return execSync(command, { encoding: "utf8" }).trim();
-}
-
-function shLines(command) {
-  const out = sh(command);
+function gitLines(gitArgs) {
+  const out = runGit(gitArgs);
   return out ? out.split("\n") : [];
 }
 
 function remoteExists(name) {
-  return shLines("git remote").includes(name);
+  return gitLines(["remote"]).includes(name);
 }
 
 function isAncestor(ancestor, descendant) {
   try {
-    execSync(`git merge-base --is-ancestor ${ancestor} ${descendant}`, { stdio: "ignore" });
+    runGit(["merge-base", "--is-ancestor", ancestor, descendant], { stdio: "ignore" });
     return true;
   } catch {
     return false;
@@ -48,7 +49,7 @@ function isAncestor(ancestor, descendant) {
 
 function refExists(ref) {
   try {
-    execSync(`git rev-parse --verify ${ref}`, { stdio: "ignore" });
+    runGit(["rev-parse", "--verify", "--end-of-options", ref], { stdio: "ignore" });
     return true;
   } catch {
     return false;
@@ -60,16 +61,25 @@ function main() {
   if (!remoteExists(targetRemote)) throw new Error(`Target remote '${targetRemote}' does not exist. See docs/GITLAB_MIRROR.md.`);
 
   console.log(`[gitlab-mirror] Fetching ${sourceRemote} and ${targetRemote}...`);
-  sh(`git fetch ${sourceRemote} --prune`);
-  sh(`git fetch ${targetRemote} --prune`);
+  runGit(["fetch", sourceRemote, "--prune"]);
+  runGit(["fetch", targetRemote, "--prune"]);
 
-  const localBranches = onlyBranch ? [onlyBranch] : shLines("git for-each-ref --format=%(refname:short) refs/heads/");
+  const localBranches = onlyBranch ? [onlyBranch] : gitLines(["for-each-ref", "--format=%(refname:short)", "refs/heads/"]);
   const pushed = [];
   const skippedUpToDate = [];
   const skippedDiverged = [];
   const created = [];
+  const skippedUnsafe = [];
 
-  for (const branch of localBranches) {
+  for (const rawBranch of localBranches) {
+    let branch;
+    try {
+      branch = assertSafeGitRef(rawBranch, "branch");
+    } catch {
+      // One odd branch name must not stop the rest of the mirror (or the tag push).
+      skippedUnsafe.push(safeLogText(rawBranch, 120));
+      continue;
+    }
     const sourceRef = `${sourceRemote}/${branch}`;
     const targetRef = `${targetRemote}/${branch}`;
     // Prefer the source remote's view of the branch if it has one (the canonical upstream);
@@ -78,17 +88,17 @@ function main() {
 
     if (!refExists(targetRef)) {
       created.push(branch);
-      if (!dryRun) sh(`git push ${targetRemote} ${effectiveSource}:refs/heads/${branch}`);
+      if (!dryRun) runGit(["push", targetRemote, `${effectiveSource}:refs/heads/${branch}`]);
       continue;
     }
 
     if (isAncestor(targetRef, effectiveSource)) {
-      if (sh(`git rev-parse ${targetRef}`) === sh(`git rev-parse ${effectiveSource}`)) {
+      if (runGit(["rev-parse", "--end-of-options", targetRef]) === runGit(["rev-parse", "--end-of-options", effectiveSource])) {
         skippedUpToDate.push(branch);
         continue;
       }
       pushed.push(branch);
-      if (!dryRun) sh(`git push ${targetRemote} ${effectiveSource}:refs/heads/${branch}`);
+      if (!dryRun) runGit(["push", targetRemote, `${effectiveSource}:refs/heads/${branch}`]);
       continue;
     }
 
@@ -100,6 +110,7 @@ function main() {
   if (created.length) console.log(`  Created on ${targetRemote}: ${created.join(", ")}`);
   if (pushed.length) console.log(`  Fast-forwarded on ${targetRemote}: ${pushed.join(", ")}`);
   if (skippedUpToDate.length) console.log(`  Already up to date: ${skippedUpToDate.join(", ")}`);
+  if (skippedUnsafe.length) console.log(`  SKIPPED (name not accepted by assertSafeGitRef, mirror by hand): ${skippedUnsafe.join(", ")}`);
   if (skippedDiverged.length) {
     console.log(`  SKIPPED (diverged, needs manual reconciliation): ${skippedDiverged.join(", ")}`);
     console.log(`  For each: compare 'git log ${targetRemote}/<branch>..${sourceRemote}/<branch>' and`);
@@ -110,9 +121,9 @@ function main() {
   console.log(`[gitlab-mirror] ${dryRun ? "Would push" : "Pushing"} tags...`);
   if (!dryRun) {
     try {
-      sh(`git push ${targetRemote} --tags`);
+      runGit(["push", targetRemote, "--tags"]);
     } catch (error) {
-      console.log(`[gitlab-mirror] Tag push reported an issue (often just "already up to date" for some tags): ${error.message.split("\n")[0]}`);
+      console.log(`[gitlab-mirror] Tag push reported an issue (often just "already up to date" for some tags): ${safeLogText(error.message.split("\n")[0])}`);
     }
   }
 
@@ -126,6 +137,6 @@ function main() {
 try {
   main();
 } catch (error) {
-  console.error(`[gitlab-mirror] Failed: ${error.message}`);
+  console.error(`[gitlab-mirror] Failed: ${safeLogText(error.message)}`);
   process.exit(1);
 }

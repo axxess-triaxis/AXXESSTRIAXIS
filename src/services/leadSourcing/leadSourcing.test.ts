@@ -59,6 +59,11 @@ describe("extract: emails", () => {
     expect(extractEmails(html, "example.com")).toEqual(["care@example.ae", "founder@example.com", "info@example.com", "sales@example.com"]);
   });
 
+  it("keeps a whole address with a long local part after a %20 prefix", () => {
+    const local = "a".repeat(62);
+    expect(extractEmails(`<a href="mailto:%20${local}@example.com">x</a>`, "example.com")).toEqual([`${local}@example.com`]);
+  });
+
   it("survives a malformed percent sequence", () => {
     expect(() => extractEmails("%E0%A4%info@example.com", "example.com")).not.toThrow();
     expect(extractEmails("x %zz sales@example.com", "example.com")).toEqual(["sales@example.com"]);
@@ -253,6 +258,13 @@ describe("seeds", () => {
     ]);
     const apollo = { organizations: [{ name: "Example Realty LLC", domain: "example.net" }, { name: "No Site" }, { name: "Web Only", website_url: "http://www.example.org" }] };
     expect(parseApolloSeeds(apollo, "brokerage", "AE").map((s) => s.domain)).toEqual(["example.net", "example.org"]);
+  });
+
+  it("reads the company domain from a subdomain URL with a hyphenated label", () => {
+    const known = knownFromCsv([`${IMPORT_HEADER}\nOld Group Ltd,,,https://team.example-group.com/about,IN,b2b_legitimate_interest,x`]);
+    expect([...known.labels]).toContain("example-group");
+    const report = filterSeeds([{ ...seed, company: "A Different Name", domain: "example-group.test" }], { companies: new Set(), labels: new Set() }, known);
+    expect(report.duplicates.map((s) => s.company)).toEqual(["A Different Name"]);
   });
 
   it("never keeps an exclusion-list company and skips already-known domains", () => {

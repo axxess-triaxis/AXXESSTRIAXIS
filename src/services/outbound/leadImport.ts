@@ -7,7 +7,9 @@ export const MAX_IMPORT_ROWS = 2000;
 const REQUIRED_COLUMNS = ["company", "contact_name", "email", "phone", "country", "consent_basis", "source"] as const;
 const CONSENT_BASES: ReadonlySet<string> = new Set<ConsentBasis>(["opt_in", "b2b_legitimate_interest"]);
 const COUNTRIES: ReadonlySet<string> = new Set<ConfiguredCountry>(["IN", "AE"]);
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Domain labels are separated by single dots; the label class excludes ".", so there is exactly one
+// way to match and no backtracking (Sonar S8786).
+const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const E164 = /^\+[1-9][0-9]{6,14}$/;
 
 export type ImportedLead = {

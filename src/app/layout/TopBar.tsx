@@ -73,7 +73,8 @@ export function TopBar({ activeLabel, notifOpen, isMobile, user, onToggleSidebar
 
   useEffect(() => {
     let isMounted = true;
-    (async () => {
+    // The async body catches its own errors, so the returned promise is deliberately not awaited.
+    void (async () => {
       try {
         const rows = await applicationServices.projectsRepository.list(scope);
         if (isMounted) setPortfolioProjects(rows.map((row) => ({ id: row.id, name: row.name })));

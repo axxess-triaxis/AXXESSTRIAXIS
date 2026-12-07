@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stripLineComments } from "./lib/text.mjs";
 
 // MN-1 (2026-08-23): mirrors scripts/lite-boundary-guard.mjs's structure exactly -- same static
 // import-scan approach, applied to X0 Mobile's own surface instead of Lite's. See
@@ -36,7 +37,7 @@ const forbiddenPatterns = [
 const allowedTestFilePattern = /\.(test|spec)\.(ts|tsx|js|jsx)$/;
 
 function stripComments(source) {
-  return source.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  return stripLineComments(source).replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
 function collectFiles(dir) {

@@ -1,6 +1,7 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import type { ConnectorProviderId } from "./connectorContract";
 import { getConnectorContract } from "./connectorContract";
+import { randomId } from "../../utils/random";
 import {
   getTokenVaultMissingConfiguration,
   sealTokenBundle,
@@ -128,7 +129,7 @@ export function createOAuthState(input: {
     organizationId: input.organizationId,
     userId: input.userId,
     providerId: input.providerId,
-    nonce: input.nonce ?? globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    nonce: input.nonce ?? randomId(),
     issuedAt: input.issuedAt ?? Date.now(),
     codeVerifier,
   };
