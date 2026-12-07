@@ -98,6 +98,63 @@ describe("uploadFaroSourcemaps", () => {
     }
   });
 
+  // PR #621 review, third round: cleanup must be verified, never assumed. A directory that cannot be
+  // read, or an archive that cannot be removed, must fail the build rather than ship the archive.
+  it("does not run the CLI when the output folder cannot be read beforehand", async () => {
+    const run = vi.fn();
+    const fs = {
+      readdir: async () => {
+        throw Object.assign(new Error("EACCES"), { code: "EACCES" });
+      },
+      rm: async () => {},
+    };
+    await expect(uploadFaroSourcemaps({ env: ready, run, fs })).resolves.toBe("failed");
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it("treats a missing output folder as having no archives", async () => {
+    const fs = {
+      readdir: async () => {
+        throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+      },
+      rm: async () => {},
+    };
+    await expect(uploadFaroSourcemaps({ env: ready, run: async () => {}, fs })).resolves.toBe("uploaded");
+  });
+
+  it("fails the build when the folder cannot be read after the run", async () => {
+    let calls = 0;
+    const fs = {
+      readdir: async () => {
+        calls += 1;
+        if (calls > 1) throw Object.assign(new Error("EIO"), { code: "EIO" });
+        return [];
+      },
+      rm: async () => {},
+    };
+    await expect(uploadFaroSourcemaps({ env: ready, run: async () => {}, fs })).rejects.toThrow(/archive/);
+  });
+
+  it("fails the build when a new archive cannot be removed", async () => {
+    let calls = 0;
+    const fs = {
+      readdir: async () => (++calls === 1 ? [] : ["1764115200000.tar.gz"]),
+      rm: async () => {
+        throw Object.assign(new Error("EPERM"), { code: "EPERM" });
+      },
+    };
+    await expect(uploadFaroSourcemaps({ env: ready, run: async () => {}, fs })).rejects.toThrow(/archive/);
+  });
+
+  it("fails the build when a removed archive is still listed afterwards", async () => {
+    let calls = 0;
+    const fs = {
+      readdir: async () => (++calls === 1 ? [] : ["1764115200000.tar.gz"]),
+      rm: async () => {},
+    };
+    await expect(uploadFaroSourcemaps({ env: ready, run: async () => {}, fs })).rejects.toThrow(/archive/);
+  });
+
   // PR #621 review: CLI output and error messages are forwarded to build logs; the key must not be.
   it("redacts the API key from the logged failure message", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

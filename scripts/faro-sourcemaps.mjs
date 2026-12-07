@@ -75,28 +75,46 @@ function runNode(script, args) {
 // With --gzip-contents faro-cli writes <output-path>/<timestamp>.tar.gz and removes it only on success.
 // After a timeout or failure it would stay in .next/static and be served, so any .tar.gz that was not
 // there before the run is removed. Files that existed before are left alone.
-async function listArchives(dir) {
+// Cleanup fails closed: only a missing folder counts as empty; any other read error throws. If the
+// folder cannot be read before the run, the upload is skipped. If removal cannot be verified after the
+// run, the build fails rather than ship a source map archive -- the one case where Faro fails the build.
+async function listArchives(fs, dir) {
   try {
-    return new Set((await readdir(dir)).filter((name) => name.endsWith(".tar.gz")));
-  } catch {
-    return new Set();
+    return new Set((await fs.readdir(dir)).filter((name) => name.endsWith(".tar.gz")));
+  } catch (error) {
+    if (error?.code === "ENOENT") return new Set();
+    throw error;
   }
 }
 
-async function removeNewArchives(dir, before) {
-  for (const name of await listArchives(dir)) {
-    if (!before.has(name)) await rm(path.join(dir, name), { force: true });
+async function removeNewArchives(fs, dir, before) {
+  const isNew = (name) => !before.has(name);
+  for (const name of [...(await listArchives(fs, dir))].filter(isNew)) {
+    await fs.rm(path.join(dir, name), { force: true });
   }
+  const left = [...(await listArchives(fs, dir))].filter(isNew);
+  if (left.length) throw new Error(`still present: ${left.join(", ")}`);
 }
 
-export async function uploadFaroSourcemaps({ distDir = ".next", env = process.env, run = runNode } = {}) {
+export async function uploadFaroSourcemaps({
+  distDir = ".next",
+  env = process.env,
+  run = runNode,
+  fs = { readdir, rm },
+} = {}) {
   const plan = planFaroUpload({ distDir, env });
   if (plan.skip) {
     console.log(`[faro] Skipping source map upload: ${plan.skip}.`);
     return "skipped";
   }
   const outputDir = path.join(distDir, "static");
-  const archivesBefore = await listArchives(outputDir);
+  let archivesBefore;
+  try {
+    archivesBefore = await listArchives(fs, outputDir);
+  } catch (error) {
+    console.warn(`[faro] Skipping source map upload: cannot read ${outputDir}: ${error?.message ?? error}`);
+    return "failed";
+  }
   try {
     const cli = createRequire(import.meta.url).resolve("@grafana/faro-cli/cli");
     await run(cli, plan.args);
@@ -108,9 +126,11 @@ export async function uploadFaroSourcemaps({ distDir = ".next", env = process.en
     return "failed";
   } finally {
     try {
-      await removeNewArchives(outputDir, archivesBefore);
+      await removeNewArchives(fs, outputDir, archivesBefore);
     } catch (error) {
-      console.warn(`[faro] Could not remove the upload archive from ${outputDir}: ${error?.message ?? error}`);
+      throw new Error(
+        `[faro] Could not verify the source map archive was removed from ${outputDir}; failing the build so it is not deployed: ${error?.message ?? error}`,
+      );
     }
   }
 }
