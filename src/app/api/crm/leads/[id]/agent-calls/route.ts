@@ -51,16 +51,16 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   let brief = await withinDeadline(loadLeadContext(organizationId, id)
     .then((loaded) => (loaded ? leadBrief(loaded.timeline) : undefined)), briefDeadline);
   // The lead's history leaves this system with the call, so the caller must still be allowed to see the
-  // lead now, not only when the request began (a senior may have reassigned it meanwhile).
-  // This recheck shares the history read's deadline: if it is slow, fails or denies, the brief is
-  // dropped and the call goes ahead without it. Both run before the suppression read, so neither
-  // widens the gap between that read and dispatch.
-  if (brief) {
-    const stillVisible = await withinDeadline(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)), briefDeadline);
-    if (stillVisible !== true) brief = undefined;
-  }
+  // lead at dispatch, not only when the request began (a senior may have reassigned it meanwhile). The
+  // recheck runs alongside the suppression read, so both are as close to dispatch as each other and
+  // neither adds a step between the opt-out check and the call. It shares the history read's deadline:
+  // if it is slow, fails or denies, the brief is dropped and the call goes ahead without it.
   const now = new Date();
-  const context = await loadCallContext(access.scope, [lead], now);
+  const [context, stillVisible] = await Promise.all([
+    loadCallContext(access.scope, [lead], now),
+    brief ? withinDeadline(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)), briefDeadline) : Promise.resolve(false),
+  ]);
+  if (stillVisible !== true) brief = undefined;
   const decision = decideCall({
     lead,
     suppressed: Boolean(lead.phoneE164 && context.suppressedAi.has(lead.phoneE164)),
