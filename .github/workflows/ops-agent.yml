@@ -1,0 +1,72 @@
+name: Ops Agent Worker
+
+# The LangGraph worker in workers/ops-agent: lint, types, and the kill-and-resume tests against a
+# throwaway Postgres. The model is a fake and the MCP server is an in-process stand-in, so this job
+# needs no secrets and calls nothing outside the runner.
+
+on:
+  pull_request:
+    paths:
+      - "workers/ops-agent/**"
+      - ".github/workflows/ops-agent.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "workers/ops-agent/**"
+      - ".github/workflows/ops-agent.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ops-agent:
+    name: Ops agent kill-and-resume tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: workers/ops-agent
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ops_agent
+          POSTGRES_DB: ops_agent
+          # Throwaway database reachable only from this job; no password to store.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ops_agent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      OPS_AGENT_TEST_DATABASE_URL: postgresql://ops_agent@localhost:5432/ops_agent
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # Exact versions and hashes from uv.lock; wheels only (--no-build), so no package setup code runs.
+      - name: Install
+        run: uv sync --locked --no-build --no-install-project --extra dev --python 3.12
+
+      - name: Ruff
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+
+      - name: Mypy
+        run: uv run --no-sync mypy src tests
+
+      - name: Tests
+        run: uv run --no-sync python -m pytest -v
