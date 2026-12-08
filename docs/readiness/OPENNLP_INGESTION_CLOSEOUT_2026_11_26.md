@@ -79,7 +79,7 @@ account has no CloudTrail trail today. The AWS profile signs in as the account r
 - PR #591 merged by merge commit `f1a8622207c0b20dc15db17030425f93e575cfc1` at 2026-11-27T04:31:41Z (founder: "Yes, merge
   when green"), at checked head `f67a2d55`: 14 check runs and 4 Vercel statuses succeeded; skipped `android-preview`,
   `ios-preview`, `Supabase Preview` (usual for a PR with no mobile or migration change); 0 commits behind `main`.
-- PR CI ran the full Vitest suite and the build green, closing the local out-of-memory gap for this change.
+- PR CI ran the full Vitest suite and the build green. The local full-suite run (OPENNLP-E1) is still not achieved.
 - Deploy Production run 45940466115: investor and lite deployed, beta skipped. GitHub deployments for `f1a86222`:
   axxesstriaxis, triaxis-product-investor-demo, triaxis-www-frontend-import all `success`.
 - Live check 2026-11-27T04:49Z: landing 200 (`/auth?next=%2Fdashboard`, served by `dpl_9tRYBSkVQ8vUvKKnmuxB6hT6Liko`,
