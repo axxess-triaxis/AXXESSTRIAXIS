@@ -22,6 +22,8 @@ pnpm run ci          # typecheck, lint (zero warnings), test, build
 pnpm exec playwright test   # when UI, routing, auth, onboarding or dashboard behaviour changes
 ```
 
+Auth specs skip unless `E2E_RUN_SEEDED=true` and demo-gated specs skip unless `NEXT_PUBLIC_AXXESS_DEMO_MODE=true`; see `tests/e2e/README.md` for the target and environment each needs, and check the run output for skipped tests in the area you changed.
+
 ## CI
 
 GitHub Actions runs the CI, CodeQL, dependency review, secret scanning and release workflows; see `.github/workflows/`.
