@@ -107,3 +107,10 @@ topics nobody has seen, with request wording that training never sees.
   frame-B frame changes the frozen file, so that would need a v3 freeze.
 - **Effective sample size.** It is still the number of topics: 12 restricted topics per gated
   language in test, twice the 6 in v1. The family-cluster bootstrap interval reflects this.
+
+### v2 result (run 47834044849, scored once)
+
+The founder chose to score before native review. Candidate B was selected on validation. It missed 4
+targets: hi recall 0.931, ar recall 0.833, hi_latn precision 0.737, ar precision 0.784. en passed every
+target. Full results are in `reports/v2/B/results.md`, with candidate A in `reports/v2/A/results.md`.
+The v2 test split has now been read during error analysis, so it is burned the same way v1's was.
