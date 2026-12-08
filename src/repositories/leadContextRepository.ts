@@ -81,44 +81,61 @@ export async function searchContextLeads(organizationId: string, term: string, o
 
 export type UpsertResult = { lead: ContextLead; created: boolean; changed: string[] };
 
+/** How many times an agent's patch is recomputed when a person or another agent changed the lead meanwhile. */
+const PATCH_ATTEMPTS = 3;
+
 /**
  * Creates the lead if no lead has this email or phone, else fills blanks and moves it forward under the
  * agent rules in agentLeadPatch. A new lead is owned by the human who issued the agent's key.
+ * Creation is serialised in the database per organization and contact (find_or_create_agent_lead), so
+ * two agents reporting the same new contact at once get one lead. The patch is applied only if the lead
+ * is unchanged since it was read (updated_at); otherwise it is recomputed from the current row, so an
+ * agent never overwrites a person's newer decision.
  */
 export async function upsertAgentLead(organizationId: string, ownerUserId: string | undefined, input: UpsertLeadInput): Promise<UpsertResult> {
-  const [existing] = await findLeadsByContact(organizationId, input);
-  if (existing) {
+  ensureConfigured();
+  let [existing] = await findLeadsByContact(organizationId, input);
+  if (!existing) {
+    const outcome = await supabaseAdminRest<{ id: string; created: boolean }>("rpc/find_or_create_agent_lead", {
+      method: "POST",
+      body: {
+        p_organization_id: organizationId,
+        p_contact_email: input.email ?? null,
+        p_contact_phone_e164: input.phoneE164 ?? null,
+        p_lead: {
+          title: leadTitleFor(input),
+          organization_name: input.organizationName ?? null,
+          contact_name: input.contactName ?? null,
+          country: input.country ?? null,
+          stage: input.stage ?? "new",
+          source: input.source,
+          owner_user_id: ownerUserId ?? null,
+        },
+      },
+    });
+    const lead = outcome?.id ? await getContextLead(organizationId, outcome.id) : null;
+    if (!lead) throw new Error("Lead creation did not return a row.");
+    if (outcome.created) return { lead, created: true, changed: [] };
+    existing = lead; // Another agent created it a moment ago: update it like any existing lead.
+  }
+
+  for (let attempt = 0; attempt < PATCH_ATTEMPTS; attempt += 1) {
     const patch = agentLeadPatch(existingFields(existing), input);
     const changed = Object.keys(patch);
     if (!changed.length) return { lead: existing, created: false, changed };
     const rows = await supabaseAdminRest<LeadRow[]>("crm_leads", {
       method: "PATCH",
-      query: new URLSearchParams({ organization_id: `eq.${organizationId}`, id: `eq.${existing.id}`, select: LEAD_SELECT }),
+      query: new URLSearchParams({
+        organization_id: `eq.${organizationId}`, id: `eq.${existing.id}`, updated_at: `eq.${existing.updatedAt}`, select: LEAD_SELECT,
+      }),
       body: { ...patch, updated_at: new Date().toISOString() },
     });
-    return { lead: rows[0] ? toLead(rows[0]) : existing, created: false, changed };
+    if (rows[0]) return { lead: toLead(rows[0]), created: false, changed };
+    const current = await getContextLead(organizationId, existing.id);
+    if (!current) throw new Error("The lead was removed while it was being updated.");
+    existing = current;
   }
-  const rows = await supabaseAdminRest<LeadRow[]>("crm_leads", {
-    method: "POST",
-    query: new URLSearchParams({ select: LEAD_SELECT }),
-    body: {
-      organization_id: organizationId,
-      title: leadTitleFor(input),
-      organization_name: input.organizationName ?? null,
-      contact_name: input.contactName ?? null,
-      contact_email: input.email ?? null,
-      contact_phone_e164: input.phoneE164 ?? null,
-      country: input.country ?? null,
-      stage: input.stage ?? "new",
-      status: "open",
-      priority: "medium",
-      source: input.source,
-      owner_user_id: ownerUserId ?? null,
-      created_by: ownerUserId ?? null,
-    },
-  });
-  if (!rows[0]) throw new Error("Lead creation did not return a row.");
-  return { lead: toLead(rows[0]), created: true, changed: [] };
+  throw new Error("The lead kept changing while it was being updated; try again.");
 }
 
 /** Appends one conversation; a repeat of the same (source, externalId) is reported, not stored twice. */

@@ -32,9 +32,22 @@ vi.mock("../../repositories/leadContextRepository", () => ({
   },
 }));
 
+const moveState = { active: 1, dbStage: "new" };
+
 vi.mock("../../repositories/replyRepository", () => ({
-  stopActiveEnrollments: async (org: string, lead: string, reason: string) => { state.stops.push({ org, lead, reason }); return 1; },
-  updateLeadFromReply: async (_org: string, _lead: string, patch: Record<string, unknown>) => { state.leadPatches.push(patch); },
+  // Like the database: only active enrollments stop, and the stage moves only from the stage it is at.
+  stopActiveEnrollments: async (org: string, lead: string, reason: string) => {
+    state.stops.push({ org, lead, reason });
+    const stopped = moveState.active;
+    moveState.active = 0;
+    return stopped;
+  },
+  moveLeadStageIf: async (_org: string, _lead: string, from: string, to: string) => {
+    if (moveState.dbStage !== from) return false;
+    moveState.dbStage = to;
+    state.leadPatches.push({ stage: to });
+    return true;
+  },
   recordSystemAudit: async (_org: string, entry: Record<string, unknown>) => { state.audits.push(entry); },
 }));
 
@@ -57,6 +70,7 @@ describe("lead context tools", () => {
     state.stops = [];
     state.leadPatches = [];
     state.audits = [];
+    moveState.active = 1; moveState.dbStage = "new";
     state.searches.length = 0; state.upserts.length = 0; state.conversations.length = 0; state.duplicate = false;
   });
 
@@ -119,9 +133,28 @@ describe("lead context tools", () => {
     expect(state.stops).toEqual([{ org: "org-1", lead: LEAD, reason: "conversation_omnidamus" }]);
     expect(state.leadPatches).toEqual([{ stage: "qualifying" }]);
     expect(state.audits[0]).toMatchObject({ action: "crm.lead.updated", resourceId: LEAD, metadata: { via: "conversation", source: "omnidamus" } });
+    // A repeat of the same delivery changes nothing: the effects only act on what is still to do.
     state.duplicate = true;
+    state.lead = { ...state.lead, stage: "qualifying" };
     expect(body(await call("log_conversation", stillScope, args)).applied).toEqual([]);
-    expect(state.stops).toHaveLength(1);
+    expect(state.leadPatches).toHaveLength(1);
+    expect(state.audits).toHaveLength(1);
+  });
+
+  it("a retry after a failure between the insert and its effects finishes the effects", async () => {
+    state.lead = { id: LEAD, ownerUserId: "u-owner", title: "Acme - Asha", stage: "new" };
+    state.duplicate = true; // the first attempt stored the conversation, then failed
+    const args = { leadId: LEAD, channel: "sms", direction: "inbound", source: "omnidamus", externalId: "omnidamus:e2", summary: "Call me." };
+    expect(body(await call("log_conversation", stillScope, args)).applied).toEqual(["stopped_1_enrollments", "stage_qualifying"]);
+  });
+
+  it("does not move a lead a person moved on after it was read, and audits no change", async () => {
+    state.lead = { id: LEAD, ownerUserId: "u-owner", title: "Acme - Asha", stage: "new" };
+    moveState.dbStage = "proposal";
+    const args = { leadId: LEAD, channel: "sms", direction: "inbound", source: "omnidamus", externalId: "omnidamus:e3", summary: "Yes." };
+    expect(body(await call("log_conversation", stillScope, args)).applied).toEqual(["stopped_1_enrollments"]);
+    expect(moveState.dbStage).toBe("proposal");
+    expect(state.audits).toEqual([]);
   });
 
   it("an outbound conversation or a lead past new changes no stage and stops nothing outbound", async () => {

@@ -87,7 +87,7 @@ describe("LeadsSection", () => {
     expect(await screen.findByText("Meeting booked logged. Outreach emails to this lead are stopped.")).toBeTruthy();
     expect(await screen.findByText(/Meeting booked \(Demo Tue\)/)).toBeTruthy();
     const post = fetchMock.mock.calls.find(([url, init]) => String(url) === "/api/crm/leads/l1/milestones" && (init as RequestInit | undefined)?.method === "POST");
-    expect(JSON.parse(String((post?.[1] as RequestInit).body))).toEqual({ kind: "meeting_booked", note: "Demo Tue" });
+    expect(JSON.parse(String((post?.[1] as RequestInit).body))).toEqual({ kind: "meeting_booked", note: "Demo Tue", requestId: expect.stringMatching(/^[0-9a-f-]{36}$/) });
   });
 
   it("shows the server's error when a milestone is refused", async () => {

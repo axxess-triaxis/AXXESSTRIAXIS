@@ -13,7 +13,7 @@ import { canReadAllLeads } from "../../security/rbac";
 import type { AgentScope } from "../../security/agentScope";
 import { isUuid, parseConversationInput, parseUpsertLeadInput, searchTerm } from "../crm/leadContext";
 import { getContextLead, loadLeadContext, recordConversation, searchContextLeads, upsertAgentLead } from "../../repositories/leadContextRepository";
-import { recordSystemAudit, stopActiveEnrollments, updateLeadFromReply } from "../../repositories/replyRepository";
+import { recordSystemAudit, stopActiveEnrollments, moveLeadStageIf } from "../../repositories/replyRepository";
 import type { McpToolDefinition, McpToolResult } from "./toolRegistry";
 
 function text(payload: unknown): McpToolResult {
@@ -128,14 +128,15 @@ export const logConversationTool: McpToolDefinition = {
     const agentConnectionId = isUuid(scope.agentConnectionId) ? scope.agentConnectionId : null;
     const result = await recordConversation(scope.organizationId, agentConnectionId, parsed.value);
     // Automation plan Phase 3 (2026-11-16): the lead answering on any channel counts like an email reply.
-    // Its cold sequence stops and a new lead moves to qualifying, once (a repeat changes nothing).
+    // Its cold sequence stops and a new lead moves to qualifying. Both steps only act on what is still
+    // to do (active enrollments, a lead still at new), so they also run on a repeat: a retry after a
+    // failure between the insert and these steps finishes them, and a repeat of a finished one changes nothing.
     const applied: string[] = [];
-    if (!result.duplicate && parsed.value.direction === "inbound") {
+    if (parsed.value.direction === "inbound") {
       const source = parsed.value.source;
       const stopped = await stopActiveEnrollments(scope.organizationId, lead.id, `conversation_${source}`);
       if (stopped) applied.push(`stopped_${stopped}_enrollments`);
-      if (lead.stage === "new") {
-        await updateLeadFromReply(scope.organizationId, lead.id, { stage: "qualifying" });
+      if (lead.stage === "new" && await moveLeadStageIf(scope.organizationId, lead.id, "new", "qualifying")) {
         await recordSystemAudit(scope.organizationId, {
           action: "crm.lead.updated", resourceType: "crm_lead", resourceId: lead.id,
           metadata: { via: "conversation", source, changed: ["stage"], stage: "qualifying" },

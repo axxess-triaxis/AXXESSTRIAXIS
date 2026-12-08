@@ -44,7 +44,13 @@ describe("agentLeadPatch", () => {
     expect(agentLeadPatch(existing, { source: "x", stage: "proposal" })).toEqual({ stage: "proposal" });
     expect(agentLeadPatch(existing, { source: "x", stage: "new" })).toEqual({});
     expect(agentLeadPatch({ stage: "won", status: "open" }, { source: "x", stage: "proposal" })).toEqual({});
-    expect(agentLeadPatch({ stage: "qualifying", status: "closed" }, { source: "x", stage: "proposal" })).toEqual({});
+    expect(agentLeadPatch({ stage: "qualifying", status: "lost" }, { source: "x", stage: "proposal" })).toEqual({});
+  });
+
+  it("treats stalled as open, like milestones and the funnel, and fills no blanks on a won or lost lead", () => {
+    expect(agentLeadPatch({ stage: "qualifying", status: "stalled" }, { source: "x", stage: "proposal" })).toEqual({ stage: "proposal" });
+    expect(agentLeadPatch({ stage: "proposal", status: "won" }, { source: "x", contactName: "Asha", country: "IN" })).toEqual({});
+    expect(agentLeadPatch({ stage: "lost", status: "open" }, { source: "x", organizationName: "Acme" })).toEqual({});
   });
 });
 

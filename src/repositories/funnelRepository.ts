@@ -37,7 +37,8 @@ export async function loadFunnel(scope: TenantScope, days: number, now = new Dat
     supabaseAdminRest<{ type: string }[]>("outreach_email_events", { query: new URLSearchParams({ organization_id: org, created_at: `gte.${since}`, select: "type", limit: LIMIT }) }),
     supabaseAdminRest<{ category: string }[]>("lead_replies", { query: new URLSearchParams({ organization_id: org, created_at: `gte.${since}`, select: "category", limit: LIMIT }) }),
     supabaseAdminRest<{ stage: string; status: string }[]>("crm_leads", { query: new URLSearchParams({ organization_id: org, select: "stage,status", limit: LIMIT }) }),
-    supabaseAdminRest<{ kind: string }[]>("lead_milestones", { query: new URLSearchParams({ organization_id: org, occurred_at: `gte.${since}`, select: "kind", limit: LIMIT }) }),
+    // An aggregate, so the counts are complete however many rows there are (the REST row cap does not apply).
+    supabaseAdminRest<{ kind: string; total: number | string }[]>("rpc/lead_milestone_counts", { method: "POST", body: { p_organization_id: scope.organizationId, p_since: since } }),
   ]);
 
   const countBy = <T>(rows: T[], key: (row: T) => string) => rows.reduce<Record<string, number>>((acc, row) => {
@@ -45,7 +46,7 @@ export async function loadFunnel(scope: TenantScope, days: number, now = new Dat
     return acc;
   }, {});
   const eventCounts = countBy(events, (e) => e.type);
-  const milestoneCounts = countBy(milestones, (m) => m.kind);
+  const milestoneCounts = (milestones ?? []).reduce<Record<string, number>>((acc, m) => ({ ...acc, [m.kind]: Number(m.total) }), {});
   const open = leads.filter((l) => l.status === "open" || l.status === "stalled");
 
   return {

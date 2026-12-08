@@ -8,6 +8,7 @@
 // passes the contactability gate, which needs a consent basis that only a human or a vetted import sets.
 import type { CrmLeadStage } from "../../domain";
 import { normaliseEmail, normalisePhone } from "../outbound/leadImport";
+import { CLOSED_OUTCOMES } from "../outbound/leadMilestones";
 
 export const AGENT_MAX_STAGE: CrmLeadStage = "proposal";
 const STAGE_ORDER: CrmLeadStage[] = ["new", "qualifying", "proposal", "negotiation", "won", "lost"];
@@ -96,16 +97,20 @@ export type ExistingLeadFields = {
   stage: CrmLeadStage; status: string;
 };
 
-/** What an agent's upsert may change on an existing lead: fill blanks, and move forward up to proposal. */
+/**
+ * What an agent's upsert may change on an existing lead: fill blanks, and move forward up to proposal.
+ * A closed lead (won or lost, the same definition as milestones and the funnel; stalled is still open)
+ * is not changed at all.
+ */
 export function agentLeadPatch(existing: ExistingLeadFields, input: UpsertLeadInput): Record<string, string> {
   const patch: Record<string, string> = {};
+  if (CLOSED_OUTCOMES.has(existing.status) || CLOSED_OUTCOMES.has(existing.stage)) return patch;
   if (!existing.contactName && input.contactName) patch.contact_name = input.contactName;
   if (!existing.organizationName && input.organizationName) patch.organization_name = input.organizationName;
   if (!existing.country && input.country) patch.country = input.country;
   if (!existing.contactEmail && input.email) patch.contact_email = input.email;
   if (!existing.contactPhoneE164 && input.phoneE164) patch.contact_phone_e164 = input.phoneE164;
-  const closed = existing.status !== "open" || existing.stage === "won" || existing.stage === "lost";
-  if (!closed && input.stage && stageRank(input.stage) > stageRank(existing.stage)) patch.stage = input.stage;
+  if (input.stage && stageRank(input.stage) > stageRank(existing.stage)) patch.stage = input.stage;
   return patch;
 }
 

@@ -17,11 +17,21 @@ const scope = { userId: "u1", organizationId: "org-1", role: "Manager" } as cons
 describe("lead milestones in the repositories", () => {
   afterEach(() => { calls.length = 0; rowsFor = () => []; });
 
-  it("records a milestone for the caller's organization and user", async () => {
-    await recordMilestone(scope as never, "l1", { kind: "meeting_booked", occurredAt: "2026-11-15T10:00:00.000Z", note: "Demo" });
-    expect(calls).toEqual([{ table: "lead_milestones", options: { method: "POST", prefer: "return=minimal", body: {
-      organization_id: "org-1", lead_id: "l1", kind: "meeting_booked", occurred_at: "2026-11-15T10:00:00.000Z", note: "Demo", recorded_by: "u1",
+  it("records a milestone, its outreach stop and stage move in one database call, with the stage rule", async () => {
+    rowsFor = () => ({ duplicate: false, stopped_enrollments: 2, stage: "qualifying" }) as never;
+    const result = await recordMilestone(scope as never, "l1", { kind: "meeting_booked", occurredAt: "2026-11-15T10:00:00.000Z", note: "Demo", requestId: "r-1" });
+    expect(result).toEqual({ duplicate: false, stoppedEnrollments: 2, stage: "qualifying" });
+    expect(calls).toEqual([{ table: "rpc/record_lead_milestone", options: { method: "POST", body: {
+      p_organization_id: "org-1", p_lead_id: "l1", p_kind: "meeting_booked", p_occurred_at: "2026-11-15T10:00:00.000Z", p_note: "Demo",
+      p_recorded_by: "u1", p_request_id: "r-1", p_from_stages: ["new"], p_to_stage: "qualifying",
     } } }]);
+  });
+
+  it("reports a repeated request as a duplicate that changed nothing", async () => {
+    rowsFor = () => ({ duplicate: true, stopped_enrollments: 0, stage: null }) as never;
+    const result = await recordMilestone(scope as never, "l1", { kind: "trial_started", occurredAt: "2026-11-15T10:00:00.000Z", note: null, requestId: "r-1" });
+    expect(result).toEqual({ duplicate: true, stoppedEnrollments: 0, stage: null });
+    expect(calls[0].options.body).toMatchObject({ p_from_stages: ["new", "qualifying"], p_to_stage: "proposal" });
   });
 
   it("adds milestones to the lead history and leaves their audit rows out", async () => {
@@ -39,15 +49,15 @@ describe("lead milestones in the repositories", () => {
     expect(calls.find((c) => c.table === "audit_logs")?.options.query?.get("action")).toBe("not.in.(outreach.reply.received,crm.lead.milestone_recorded)");
   });
 
-  it("the funnel counts meetings and trials from lead_milestones in the window; only paid stays untracked", async () => {
-    rowsFor = (table) => table === "lead_milestones"
-      ? [{ kind: "meeting_booked" }, { kind: "meeting_booked" }, { kind: "meeting_held" }, { kind: "trial_started" }]
+  it("the funnel counts meetings and trials with a database aggregate over the window; only paid stays untracked", async () => {
+    rowsFor = (table) => table === "rpc/lead_milestone_counts"
+      ? [{ kind: "meeting_booked", total: 1500 }, { kind: "meeting_held", total: "1" }, { kind: "trial_started", total: 1 }]
       : [];
     const funnel = await loadFunnel(scope as never, 30, new Date("2026-11-15T00:00:00Z"));
-    expect(funnel.activity).toMatchObject({ meetingsBooked: 2, meetingsHeld: 1, trialsStarted: 1 });
+    expect(funnel.activity).toMatchObject({ meetingsBooked: 1500, meetingsHeld: 1, trialsStarted: 1 });
     expect(funnel.notTracked).toEqual(["paid"]);
-    const query = calls.find((c) => c.table === "lead_milestones")?.options.query;
-    expect(query?.get("organization_id")).toBe("eq.org-1");
-    expect(query?.get("occurred_at")).toBe("gte.2026-10-16T00:00:00.000Z");
+    const call = calls.find((c) => c.table === "rpc/lead_milestone_counts");
+    expect(call?.options).toEqual({ method: "POST", body: { p_organization_id: "org-1", p_since: "2026-10-16T00:00:00.000Z" } });
   });
+
 });

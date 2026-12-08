@@ -4,6 +4,7 @@
 import type { ConsentBasis, ContactChannel } from "../compliance/contactability";
 import type { CallOutcome, QueueLead } from "../services/outbound/callQueue";
 import type { MilestoneInput, MilestoneKind } from "../services/outbound/leadMilestones";
+import { MILESTONE_STAGE_RULES } from "../services/outbound/leadMilestones";
 import type { TenantScope } from "./interfaces";
 import { isSupabaseAdminConfigured, supabaseAdminRest } from "./supabaseAdmin";
 
@@ -96,12 +97,24 @@ export async function recordCall(scope: TenantScope, call: {
 }
 
 /** Appends one milestone (meeting or trial) to lead_milestones. */
-export async function recordMilestone(scope: TenantScope, leadId: string, milestone: MilestoneInput): Promise<void> {
+export type MilestoneResult = { duplicate: boolean; stoppedEnrollments: number; stage: "qualifying" | "proposal" | null };
+
+/**
+ * Records a milestone, stops the lead's active outreach enrollments and makes the forward stage move in
+ * one database transaction (record_lead_milestone). A repeat of the same requestId changes nothing and
+ * reports duplicate. The stage moves only if the lead is still at a stage the rule moves from.
+ */
+export async function recordMilestone(scope: TenantScope, leadId: string, milestone: MilestoneInput): Promise<MilestoneResult> {
   ensureConfigured();
-  await supabaseAdminRest("lead_milestones", { method: "POST", prefer: "return=minimal", body: {
-    organization_id: scope.organizationId, lead_id: leadId, kind: milestone.kind, occurred_at: milestone.occurredAt,
-    note: milestone.note, recorded_by: scope.userId,
-  } });
+  const rule = MILESTONE_STAGE_RULES[milestone.kind];
+  const result = await supabaseAdminRest<{ duplicate: boolean; stopped_enrollments: number; stage: "qualifying" | "proposal" | null }>(
+    "rpc/record_lead_milestone", { method: "POST", body: {
+      p_organization_id: scope.organizationId, p_lead_id: leadId, p_kind: milestone.kind, p_occurred_at: milestone.occurredAt,
+      p_note: milestone.note, p_recorded_by: scope.userId, p_request_id: milestone.requestId,
+      p_from_stages: rule.from, p_to_stage: rule.to,
+    } },
+  );
+  return { duplicate: Boolean(result?.duplicate), stoppedEnrollments: result?.stopped_enrollments ?? 0, stage: result?.stage ?? null };
 }
 
 /** True if the user is an active staff member of the caller's organization (a valid lead owner). */

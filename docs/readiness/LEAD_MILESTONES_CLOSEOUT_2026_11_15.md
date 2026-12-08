@@ -68,7 +68,8 @@
 
 - **Founder (HITL):** apply `20261115140000_lead_milestones.sql` to production **before** the deploy. Without the table, the funnel route fails, because it now reads `lead_milestones`.
 - **Merge and deploy:** need the founder's go.
-- **After the deploy:** log one milestone on a test lead in production, confirm `/api/crm/funnel` counts it, then mark that test lead lost.
+- **Founder (HITL):** apply `20261208120000_lead_writes_atomic.sql` too. The milestone route and the funnel call its functions (`record_lead_milestone`, `lead_milestone_counts`).
+- **After the deploy:** log one milestone on a test lead **in an isolated test organization** in production, and confirm that organization's `/api/crm/funnel` counts it. Do not use a business organization: the milestone table is append-only and the funnel counts milestones by organization and date whatever the lead's status, so a test milestone there would stay in that organization's numbers even after the lead is marked lost.
 
 ## Decision ledger
 

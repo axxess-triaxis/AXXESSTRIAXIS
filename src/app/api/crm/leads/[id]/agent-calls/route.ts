@@ -35,6 +35,11 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Agent calls are not set up for this organization.", setup: notReady }, { status: 409 });
   }
 
+  // The brief is background only: if the history cannot be read, the call goes ahead without it. It is
+  // read before the suppression check, so that lookup does not widen the gap between the check and dispatch.
+  const brief = await loadLeadContext(organizationId, id)
+    .then((loaded) => (loaded ? leadBrief(loaded.timeline) : undefined))
+    .catch(() => undefined);
   const now = new Date();
   const context = await loadCallContext(access.scope, [lead], now);
   const decision = decideCall({
@@ -59,10 +64,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Agent calls are not set up for this organization.", setup: ["organization_name_missing"] }, { status: 409 });
   }
   const job = await createAgentCallJob(access.scope, id);
-  // The brief is background only: if the history cannot be read, the call goes ahead without it.
-  const brief = await loadLeadContext(organizationId, id)
-    .then((loaded) => (loaded ? leadBrief(loaded.timeline) : undefined))
-    .catch(() => undefined);
   const started = await startAgentCall({
     jobId: job.id, leadId: id, organizationId, phoneE164: lead.phoneE164 ?? "",
     country: lead.country ?? "", title: lead.title, contactName: lead.contactName, company: lead.organizationName, context: brief,

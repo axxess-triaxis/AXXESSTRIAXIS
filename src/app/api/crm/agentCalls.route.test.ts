@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WorkLead } from "../../../repositories/leadWorkRepository";
 import { DEFAULT_AGENT_SETTINGS, type AgentSettings } from "../../../services/stack/agentSettings";
+import { BRIEF_HEADER } from "../../../services/crm/leadBrief";
 
 type Session = { user: { id: string; organizationId: string; role: string } };
 const state = { session: null as Session | null, start: { ok: true } as { ok: true } | { ok: false; reason: string }, configured: true };
@@ -92,7 +93,7 @@ describe("agent call route", () => {
     const res = await POST(req(), params("l1"));
     expect(res.status).toBe(202);
     expect(await res.json()).toEqual({ jobId: "job-1", status: "calling" });
-    expect(calls.started).toEqual([expect.objectContaining({ jobId: "job-1", leadId: "l1", organizationId: "org-1", phoneE164: "+919876543210", country: "IN", context: "2026-11-14 meeting booked: Demo Tue" })]);
+    expect(calls.started).toEqual([expect.objectContaining({ jobId: "job-1", leadId: "l1", organizationId: "org-1", phoneE164: "+919876543210", country: "IN", context: `${BRIEF_HEADER}\n2026-11-14 meeting booked: "Demo Tue"` })]);
     expect(calls.recorded).toEqual([expect.objectContaining({ decision: "allowed", channel: "voice_ai", outcome: null })]);
     expect(calls.statuses).toEqual([{ jobId: "job-1", status: "calling" }]);
   });

@@ -35,7 +35,8 @@ Phase 1 is a shared lead memory: one timeline per lead that every agent reads an
   - reassign the owner;
   - move a lead back;
   - set negotiation, won or lost;
-  - touch a closed lead.
+  - change a closed (won or lost) lead in any way, blank fields included. A stalled lead is open, as in the funnel and milestones.
+- An agent's change applies only if the lead is unchanged since the agent read it; otherwise it is recomputed from the current lead, so a person's newer edit wins. Two agents reporting the same new contact at once get one lead (`find_or_create_agent_lead` serialises the create per organization and contact).
 - Recording a lead never makes it contactable for outreach. The contactability gate still needs a consent basis, which only a person or a vetted import sets.
 - The copilot cannot use `upsert_lead` or `log_conversation`. People edit leads on the Leads page.
 
@@ -55,7 +56,7 @@ Phase 1 is a shared lead memory: one timeline per lead that every agent reads an
 
 ## Remains partial or blocked
 - **Migration:** `20261116120000_lead_conversations.sql` must be applied to staging, then production. Owner: founder for production, the same path as `lead_milestones`.
-- **Dependency:** this branch is stacked on `feat/lead-milestones` (PR #503), because the timeline includes milestones. #503 merges first.
+- **Dependency:** this work was built on `feat/lead-milestones`, because the timeline includes milestones, and was merged into that branch; both now land together in PR #503. There is no separate merge to wait for.
 - **Live check:** a staging check through MCP: upsert, log a conversation, read the context. This needs the migration on staging.
 
 ## Unsupported claims
@@ -66,7 +67,7 @@ None. No automation percentage or time saving is claimed.
 Decision: Build one shared lead timeline exposed as MCP tools before wiring Callismatic and Omnidamus; no data warehouse now.
 Why: Founder goal "full automation with HITL"; agents need one memory; current volume fits Postgres.
 What changed: lead_conversations table, lead context repository, four MCP tools, copilot read access.
-Architecture boundary: Agents write only through MCP tools with opt-in capabilities; the service role writes, RLS governs reads.
+Architecture boundary: Agents write only through MCP tools with opt-in capabilities; the service role writes. Lead-context reads (MCP tools and the copilot) also run as the service role, which bypasses RLS: the organization filter and the copilot's ownership check are enforced in application code (leadContextRepository, leadTools), not by RLS. The RLS policies govern only direct reads by signed-in users.
 Product boundary: Agents never reassign, close or move a lead back; recording is not consent to contact.
 Verification: Typecheck, lint and focused tests pass locally; full suite in the PR; no live check yet.
 Outcome: Pending until the migration is applied and the staging MCP check passes.

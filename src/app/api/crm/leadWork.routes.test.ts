@@ -12,6 +12,8 @@ const calls = {
   stopped: [] as Array<{ organizationId: string; leadId: string; reason: string }>,
 };
 const stopState = { count: 1 };
+const seenRequests = new Set<string>();
+const auditState = { fail: false };
 let leads: WorkLead[] = [];
 let staffIds = new Set<string>();
 let attemptsByLead = new Map<string, { channel: "voice_human" | "email"; at: Date }[]>();
@@ -24,7 +26,10 @@ const lead = (over: Partial<WorkLead> = {}): WorkLead => ({
 vi.mock("../../../auth/serverSession", () => ({ getServerAuthSession: async () => state.session }));
 vi.mock("../../../repositories/supabaseEnterpriseRepositories", () => ({
   tenantScopeFromUser: (u: Session["user"]) => ({ userId: u.id, organizationId: u.organizationId, role: u.role }),
-  auditLogsRepository: { record: async (_s: unknown, e: { action: string }) => { calls.audits.push(e); } },
+  auditLogsRepository: { record: async (_s: unknown, e: { action: string }) => {
+    if (auditState.fail) throw new Error("audit_logs unavailable");
+    calls.audits.push(e);
+  } },
 }));
 vi.mock("../../../services/audit/auditEvents", () => ({ recordDeniedAttempt: async (_s: unknown, a: unknown) => { calls.denied.push(a); } }));
 vi.mock("../../../repositories/orgAgentSettingsRepository", () => ({
@@ -43,7 +48,15 @@ vi.mock("../../../repositories/leadWorkRepository", async (original) => ({
   listOpenLeads: async (_s: unknown, owner?: string) => leads.filter((l) => !owner || l.ownerUserId === owner || l.createdBy === owner),
   loadCallContext: async () => ({ suppressed: new Set<string>(), attemptsByLead }),
   recordCall: async (_s: unknown, c: Record<string, unknown>) => { calls.recorded.push(c); },
-  recordMilestone: async (_s: unknown, leadId: string, milestone: Record<string, unknown>) => { calls.milestones.push({ leadId, milestone }); },
+  // Stands in for record_lead_milestone: one call records, stops and moves; a seen requestId is a no-op.
+  recordMilestone: async (_s: unknown, leadId: string, milestone: { kind: "meeting_booked"; requestId: string | null }) => {
+    if (milestone.requestId && seenRequests.has(milestone.requestId)) return { duplicate: true, stoppedEnrollments: 0, stage: null };
+    if (milestone.requestId) seenRequests.add(milestone.requestId);
+    calls.milestones.push({ leadId, milestone });
+    const current = leads.find((l) => l.id === leadId)!;
+    const { leadChangesForMilestone } = await import("../../../services/outbound/leadMilestones");
+    return { duplicate: false, stoppedEnrollments: stopState.count, stage: leadChangesForMilestone(milestone.kind, current).stage ?? null };
+  },
   isActiveStaffMember: async (_s: unknown, id: string) => staffIds.has(id),
   listActiveStaff: async () => [{ id: "emp", displayName: "Emp" }],
   loadLeadHistory: async () => [{ kind: "change", at: "2026-11-13T00:00:00Z", action: "crm.lead.updated", metadata: {} }],
@@ -76,6 +89,8 @@ describe("lead work routes", () => {
   afterEach(() => {
     vi.useRealTimers();
     stopState.count = 1;
+    seenRequests.clear();
+    auditState.fail = false;
     state.session = null;
     for (const list of Object.values(calls)) list.length = 0;
   });
@@ -189,9 +204,10 @@ describe("lead work routes", () => {
     const response = await logMilestone(json({ kind: "meeting_booked", note: " Demo Tue " }), params("l1"));
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ kind: "meeting_booked", occurredAt: TEN_IST.toISOString(), changes: { stage: "qualifying" }, stoppedEnrollments: 1 });
-    expect(calls.milestones).toEqual([{ leadId: "l1", milestone: { kind: "meeting_booked", occurredAt: TEN_IST.toISOString(), note: "Demo Tue" } }]);
-    expect(calls.stopped).toEqual([{ organizationId: "org-1", leadId: "l1", reason: "milestone_meeting_booked" }]);
-    expect(calls.updates).toEqual([{ id: "l1", input: { stage: "qualifying" } }]);
+    expect(calls.milestones).toEqual([{ leadId: "l1", milestone: { kind: "meeting_booked", occurredAt: TEN_IST.toISOString(), note: "Demo Tue", requestId: null } }]);
+    // The stop and the stage move happen in the same database call as the insert, not as separate writes.
+    expect(calls.stopped).toEqual([]);
+    expect(calls.updates).toEqual([]);
     expect(calls.audits).toEqual([expect.objectContaining({
       action: "crm.lead.milestone_recorded", metadata: { kind: "meeting_booked", occurredAt: TEN_IST.toISOString(), stoppedEnrollments: 1, stage: "qualifying" },
     })]);
@@ -206,5 +222,25 @@ describe("lead work routes", () => {
     expect((await response.json()).changes).toEqual({});
     expect(calls.milestones[0].milestone).toMatchObject({ kind: "trial_started", occurredAt: "2026-11-12T09:00:00.000Z", note: null });
     expect(calls.updates).toEqual([]);
+  });
+
+  it("a retry with the same request id is recorded once and audited once", async () => {
+    as("Employee");
+    const requestId = "0b6d3c8e-6a0e-4b8f-9d61-6a3f2f1c9a10";
+    expect((await logMilestone(json({ kind: "meeting_booked", requestId }), params("l1"))).status).toBe(201);
+    const again = await logMilestone(json({ kind: "meeting_booked", requestId }), params("l1"));
+    expect(again.status).toBe(200);
+    expect((await again.json()).duplicate).toBe(true);
+    expect(calls.milestones).toHaveLength(1);
+    expect(calls.audits).toHaveLength(1);
+  });
+
+  it("a failed audit write is logged, not swallowed, and does not undo the committed milestone", async () => {
+    as("Employee");
+    auditState.fail = true;
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect((await logMilestone(json({ kind: "meeting_held" }), params("l1"))).status).toBe(201);
+    expect(errors).toHaveBeenCalledWith("milestones: audit write failed", expect.objectContaining({ leadId: "l1", kind: "meeting_held" }));
+    errors.mockRestore();
   });
 });

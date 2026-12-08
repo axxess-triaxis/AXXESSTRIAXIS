@@ -77,6 +77,19 @@ export async function updateLeadFromReply(organizationId: string, leadId: string
   });
 }
 
+/**
+ * Moves a lead from one stage to another only if it is still at the first one, and says whether it
+ * moved. A person who moved the lead on in the meantime keeps their stage.
+ */
+export async function moveLeadStageIf(organizationId: string, leadId: string, fromStage: string, toStage: string): Promise<boolean> {
+  const rows = await supabaseAdminRest<{ id: string }[]>("crm_leads", {
+    method: "PATCH",
+    query: new URLSearchParams({ organization_id: `eq.${organizationId}`, id: `eq.${leadId}`, stage: `eq.${fromStage}`, select: "id" }),
+    body: { stage: toStage, updated_at: new Date().toISOString() },
+  });
+  return rows.length > 0;
+}
+
 export async function createOwnerTask(organizationId: string, task: { title: string; description: string; assigneeId: string | null; dueDate: string }): Promise<void> {
   await supabaseAdminRest("tasks", {
     method: "POST", prefer: "return=minimal",

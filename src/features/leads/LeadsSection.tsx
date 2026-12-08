@@ -78,19 +78,22 @@ function LogMilestoneForm(props: { leadId: string; onLogged: () => void }) {
   const [note, setNote] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // One id per draft: if the answer is lost and the user clicks Log again, the server records it once.
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
 
   const submit = async () => {
     setBusy(true);
     setMessage(null);
     const response = await fetch(`/api/crm/leads/${props.leadId}/milestones`, {
       method: "POST", credentials: "include", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind, ...(occurredAt ? { occurredAt: new Date(occurredAt).toISOString() } : {}), ...(note.trim() ? { note: note.trim() } : {}) }),
+      body: JSON.stringify({ kind, requestId, ...(occurredAt ? { occurredAt: new Date(occurredAt).toISOString() } : {}), ...(note.trim() ? { note: note.trim() } : {}) }),
     }).catch(() => null);
     const data = (await response?.json().catch(() => null)) as { error?: string; stoppedEnrollments?: number } | null;
     setBusy(false);
-    if (response?.status === 201) {
+    if (response?.status === 201 || response?.status === 200) {
       setNote("");
       setOccurredAt("");
+      setRequestId(crypto.randomUUID());
       setMessage(`${MILESTONE_LABELS[kind]} logged.${data?.stoppedEnrollments ? " Outreach emails to this lead are stopped." : ""}`);
       props.onLogged();
       return;
@@ -167,7 +170,7 @@ function LeadPanel(props: { lead: CrmLead; senior: boolean; staff: { id: string;
       </div>
       {error ? <p className="mt-2 text-xs text-red-700">{error}</p> : null}
       <h3 className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#5F6B73]">Log a meeting or trial</h3>
-      <LogMilestoneForm leadId={lead.id} onLogged={() => { setHistoryVersion((v) => v + 1); props.onSaved(); }} />
+      <LogMilestoneForm key={lead.id} leadId={lead.id} onLogged={() => { setHistoryVersion((v) => v + 1); props.onSaved(); }} />
       <AgentMessageControl leadId={lead.id} />
       <h3 className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#5F6B73]">History</h3>
       {history === null ? <p className="mt-1 text-xs text-[#5F6B73]">Loading...</p> : history.length === 0 ? <p className="mt-1 text-xs text-[#5F6B73]">No contact or changes yet.</p> : (
