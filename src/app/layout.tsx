@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { isOnVercel } from "../lib/deployEnv";
 import { PostHogSessionReplayInit } from "../services/analytics/PostHogSessionReplayInit";
 import { MarketingScripts } from "./MarketingScripts";
 import "../styles/index.css";
@@ -15,7 +16,8 @@ const productionSiteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.triaxi
 export const metadata: Metadata = {
   metadataBase: new URL(productionSiteUrl),
   title: "AXXESS by Triaxis",
-  description: "AI-enabled human-in-the-loop institutional intelligence platform.",
+  description:
+    "AXXESS TRIaxis turns your team's work into decisions. Agents do the follow-up, a person signs off on anything critical, and every action is logged.",
   alternates: {
     canonical: "/",
   },
@@ -90,8 +92,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Script>
           </>
         ) : null}
-        <Analytics />
-        <SpeedInsights />
+        {/* Vercel-only: off Vercel (Render) these post to /_vercel/* and 404. PostHog/Mixpanel cover analytics. */}
+        {isOnVercel() ? (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        ) : null}
         <PostHogSessionReplayInit />
       </body>
     </html>

@@ -8,9 +8,9 @@ const useVercelBypass = Boolean(process.env.VERCEL_AUTOMATION_BYPASS_SECRET);
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
-  // Seeded specs share the same seeded accounts and mutate shared seeded rows, so they run one at a time.
-  // (Sign out used Supabase's global scope until 2026-11-16 and signed parallel workers out; it is now
-  // scope=local, but serial runs stay because specs still share data.)
+  // Seeded specs share the same seeded accounts and data. Sign-out now ends only the current session
+  // (scope=local), but the specs still edit shared rows, and staging is slow under parallel load, so
+  // seeded runs stay on one worker.
   workers: process.env.E2E_RUN_SEEDED === "true" ? 1 : undefined,
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"], ["html", { open: "never" }]],

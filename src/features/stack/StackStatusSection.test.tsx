@@ -67,7 +67,7 @@ describe("StackStatusSection", () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 403, json: async () => ({ error: "nope" }) })));
     render(<StackStatusSection />);
 
-    await screen.findByText(/Could not load workflow runs \(403\)/);
+    expect(await screen.findByText(/Could not load workflow runs \(403\)/)).toBeInTheDocument();
   });
 
   it("makes no API call on a deployment forced into demo mode, and labels its sample runs", async () => {

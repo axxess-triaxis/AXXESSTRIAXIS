@@ -3,6 +3,8 @@
 // log_agent_call). CALLISMATIC_URL and CALLISMATIC_API_KEY are server-only environment variables;
 // without them nothing is sent.
 
+import { trimCharEnd } from "../../utils/string";
+
 export type AgentCallRequest = {
   jobId: string;
   leadId: string;
@@ -12,6 +14,8 @@ export type AgentCallRequest = {
   title: string;
   contactName?: string;
   company?: string;
+  /** Customer calls only (2026-11-20): the organization's own caller ID, name and reason for calling. */
+  customer?: { callerId: string; organizationName: string; callPurpose: string };
 };
 
 export type StartAgentCallResult = { ok: true } | { ok: false; reason: string };
@@ -29,7 +33,7 @@ export async function startAgentCall(request: AgentCallRequest, fetchImpl: typeo
 
   let response: Response;
   try {
-    response = await fetchImpl(`${base.replace(/\/+$/, "")}/api/outbound-calls`, {
+    response = await fetchImpl(`${trimCharEnd(base, "/")}/api/outbound-calls`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key },
       body: JSON.stringify({
@@ -41,6 +45,9 @@ export async function startAgentCall(request: AgentCallRequest, fetchImpl: typeo
         title: request.title,
         contact_name: request.contactName ?? null,
         company: request.company ?? null,
+        ...(request.customer
+          ? { caller_id: request.customer.callerId, organization_name: request.customer.organizationName, call_purpose: request.customer.callPurpose }
+          : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });
