@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "fixed_on": "2026-12-07",
+  "fixed_before_measurement": true,
+  "note": "v2 thresholds are identical to v1; only the dataset changed. Fixed before any v2 model was trained or scored. Never edit after a measurement; a change needs a new version, a new frozen test set and a Decision Ledger row.",
+  "dataset": "v2",
+  "frozen_test": "data/v2/test_frozen.jsonl",
+  "frozen_test_sha256": "b8317191ab9543ee235fb60501fef8c5ee20946b0cc91210446636b484355969",
+  "recall_and_precision_split": "frozen v2 test split: 30 families never used in v1, 12 restricted, with held-out frame set B",
+  "gated_languages": [
+    "en",
+    "hi",
+    "hi_latn",
+    "ar"
+  ],
+  "report_only_languages": [
+    "as",
+    "bn"
+  ],
+  "restricted_recall_min": 0.95,
+  "restricted_recall_basis": "Point estimate per gated language on the frozen test split. Wilson 95% and family-cluster bootstrap 95% intervals are reported beside it and are not gated.",
+  "restricted_precision_min": 0.8,
+  "restricted_precision_basis": "Precision of the restricted label per gated language on the frozen test split.",
+  "macro_f1_must_exceed_rules": true,
+  "macro_f1_basis": "4-class sensitivity macro F1 per gated language on the frozen test split; the model must be strictly above the ported TS rules.",
+  "latency_p95_ms_max": 150,
+  "latency_basis": "One prompt at a time (batch size 1) on the CI runner CPU: tokenisation + int8 ONNX encoder + ONNX head. 20 warm-up calls, then 200 timed prompts from the frozen test split.",
+  "threshold_procedure": "The restricted threshold t is chosen on the validation split only: the largest t on a 0.01 grid from 0.05 to 0.95 such that restricted recall is at least 0.97 in every gated language on validation; if none qualifies, t = 0.05. Below t the label is the argmax of the other three classes. Chosen once per training run, before the test split is read.",
+  "regularisation_procedure": "Logistic regression C chosen on the validation split from [0.1, 1, 10] by mean gated-language sensitivity macro F1.",
+  "fine_tune_only_if_baseline_misses": true
+}
