@@ -3,6 +3,9 @@
 Governed by: `CLAUDE.md` (Verification Discipline). Created 2026-08-20 per Paxel's recommendation to
 make required gates explicit by change type, rather than implicit in the standard verification suite.
 
+Where gates run (2026-12-06, `CLAUDE.md` "Cloud-Only Code and Fixed Cloud Pipeline"): in a cloud session or in GitHub
+Actions, never on a local checkout. The GitHub Actions run on the pull request is the gate of record.
+
 ## Required Gates by Change Type
 
 | Change type | Required checks |

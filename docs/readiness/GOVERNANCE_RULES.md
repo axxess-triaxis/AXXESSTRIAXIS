@@ -32,6 +32,20 @@ Vercel status that stays pending; and `deploy-app` skipped while its variable is
 named exception in `CLAUDE.md` (Merge When Ready, condition 2) applies, checked by
 `node scripts/docs-pr-vercel-skip.mjs <pr>`.
 
+## Cloud-only code and the fixed pipeline (2026-12-06)
+
+The code lives only on GitHub. Nobody clones, checks out, pulls, pushes, builds or deploys it on a local machine.
+Every change follows one path: cloud session -> branch -> PR -> GitHub Actions checks (SonarCloud, CodeQL, audit) ->
+merge to `main` -> hosted deploy -> live check against the deployed SHA. Full rule, deploy target (Render + Firebase)
+and what is not built yet: `CLAUDE.md`, "Cloud-Only Code and Fixed Cloud Pipeline -- Standing Rule".
+
+## MCP servers and skills from the marketplaces (2026-12-08)
+
+When a task needs an MCP server, connector or skill, use the MCPmarket connector or the Claude plugin marketplace
+first. Build one by hand only when neither has a fit, and say in the closeout what was searched. Marketplace items
+are third-party code: same review, secret-handling and approval gates as any dependency. Full rule: `CLAUDE.md`,
+"MCP and Skills from the Marketplaces -- Standing Rule". It is the umbrella rule for every Triaxis repository.
+
 ## Where each rule actually lives in `CLAUDE.md`
 
 - **Mandatory Plan-First Sessions** -- `CLAUDE.md`, under "Mandatory Plan-First Sessions -- Standing Rule"
@@ -60,7 +74,8 @@ named exception in `CLAUDE.md` (Merge When Ready, condition 2) applies, checked 
   - every decision and product insight gets an Outcome or `Pending, review by <date>` (at most 14 days),
     closed in a weekly pass;
   - plan-first in at least 95% of build sessions;
-  - each repository's work runs in its own checkout; parallel agents get their own worktree, brief and PR;
+  - each piece of work runs in its own cloud session and branch; parallel agents get their own cloud session,
+    brief and PR (was "own checkout" until 2026-12-06);
   - every gate bypass closeout includes the filled `docs/readiness/PRODUCTION_DEPLOY_EXCEPTION_POLICY.md`
     template (targeted checks passed, what is unverified, and the deciding live check), added after Report #29.
 
