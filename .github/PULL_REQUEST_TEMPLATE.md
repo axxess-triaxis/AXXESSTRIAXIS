@@ -40,6 +40,7 @@ Linked issue: `AXX-___` or `N/A`
 ## Practice Standards (`CLAUDE.md`, "Paxel 9.5 Practice Standards")
 
 - [ ] Acceptance criteria were stated before the work began, and are met
+- [ ] Made in a cloud session (no local clone, push or deploy), and deploys only through the hosted pipeline (`CLAUDE.md`, "Cloud-Only Code and Fixed Cloud Pipeline")
 - [ ] Bug fix: a regression test fails before the fix and passes after it (or the reason none is possible is given)
 - [ ] Every error hit while making this change is fixed, or recorded with an ID and owner
 - [ ] Deploy-facing: an independent live check against the deployed SHA is recorded (not only a green run)

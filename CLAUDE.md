@@ -10,6 +10,17 @@ This file is read automatically at the start of any Claude Code session in this 
 - **Claude Code** (you) is engineer, tester, and sprint executor.
 - **Sudipta Koushik Sarmah**, Founder and Managing Director, is the HITL (human-in-the-loop) authority.
 - Work happens inside this canonical repository only. Do not create a second app, a duplicate project structure, or a parallel repo to satisfy a request -- extend what exists here.
+- This repository lives only in the cloud (GitHub). No local copy, no local push, no local deploy -- see Cloud-Only Code and Fixed Cloud Pipeline below.
+
+### Cloud-Only Code and Fixed Cloud Pipeline -- Standing Rule
+
+Adopted 2026-12-06 on the founder's instruction: "We have transferred all code from local to cloud. Set a clear decision and governance rule in claude.md and other relevant docs to never push code to local and set fixed pipeline to cloud." Recorded as CLOUD-ONLY-CODE in `docs/readiness/DECISION_OUTCOME_LEDGER.md`.
+
+1. **No code on a local machine.** `github.com/axxess-triaxis/AXXESSTRIAXIS` is the only copy of this code. Do not clone, check out, add a worktree of, pull, or push this repository on a laptop or desktop, and do not write repository files to local disk. A session running on a local machine may read files through the GitHub API (`gh api repos/axxess-triaxis/AXXESSTRIAXIS/contents/<path>`), and it changes them only through a cloud session or a pull request made through the GitHub API.
+2. **Code work runs in the cloud.** Edits, installs, builds and tests run in a cloud session (Claude Code on the web or another cloud environment, Codex cloud) or in GitHub Actions. Parallel agents each get their own cloud session, branch, written brief with acceptance criteria, and PR.
+3. **One fixed pipeline, no side doors.** Every change takes this path and no other: cloud session -> branch on GitHub -> pull request -> required checks in GitHub Actions (with the SonarCloud, CodeQL and dependency-audit gates) -> merge to `main` under Merge When Ready or an explicit founder yes -> deploy by the hosted pipeline -> live check against the deployed SHA, recorded in the closeout. No direct push to `main`. No deploy, release or migration started from a local machine (`vercel deploy`, Render or Firebase CLI deploys, `supabase db push`, store uploads, or similar).
+4. **Deploy target and its current state.** Under the founder's 2026-12-01 ruling, new deployments go to Render + Firebase (migration plan in PR #615, not yet merged). State on 2026-12-06, from `main` at `554d7d68`: `render.yaml` defines three Render staging services (landing, investor, lite) with `autoDeploy: false` and no deploy hook, so they deploy only by hand from Render; the repo has no Firebase configuration; production still deploys through `.github/workflows/deploy-production.yml` to Vercel, which has refused deploys since 2026-11-30 ("Account is blocked"). Until the hosted Render + Firebase deploy step exists, the pipeline ends at "merged with CI green". Nobody works around that gap with a local deploy. In that period the live check before the next merge (Merge When Ready) is replaced by every `main` workflow passing on the merge commit, except the blocked Vercel deploy; each closeout records that no live check was possible.
+5. **Exceptions.** Hosted migrations, production data, secrets, accounts and console settings keep their own rules (Approval Load item 4). Any step that has to break items 1 to 3 needs the founder's yes in the current conversation plus the five items of the Production Gate Bypass rule, stated before the step.
 
 ### Standing Agent Governance Rules -- Quick Reference
 
@@ -29,12 +40,15 @@ that connect an issue to its plan/commits/PR/tests/deploy/closeout live at
 
 Added 2026-11-01: every session also follows the **Paxel 9.5 Practice Standards** below -- close every error,
 live-check every deploy, regression test first, no bare retries, acceptance criteria up front, an outcome (or a
-dated review) for every decision, plan-first in at least 95% of build sessions, each repository's work in
-its own checkout, and a filled exception template for every gate bypass.
+dated review) for every decision, plan-first in at least 95% of build sessions, each piece of work in
+its own cloud session and branch, and a filled exception template for every gate bypass.
 
 Added 2026-11-25: every session follows **Approval Load** below -- Auto-fix on without asking, reversible
 steps done without asking, approvals batched, and critical actions still asked every time -- and **Merge When
 Ready**: a fully ready PR is merged without waiting for a request.
+
+Added 2026-12-06: **Cloud-Only Code and Fixed Cloud Pipeline** -- no code on a local machine; every change goes cloud
+session -> PR -> CI gates -> merge -> hosted deploy -> live check, with no local push or local deploy.
 
 ### Mandatory Plan-First Sessions -- Standing Rule
 
@@ -74,7 +88,7 @@ Adopted 2026-11-01 from Paxel Report #28 (`docs/readiness/PAXEL_REPORT_28_BEHAVI
 5. **Acceptance criteria up front.** Every session or sprint prompt states what done looks like, in checkable terms.
 6. **Outcome closure.** Every Decision Ledger entry and product insight gets an Outcome, or `Pending, review by <date>` at most 14 days out. A weekly pass in `docs/readiness/DECISION_OUTCOME_LEDGER.md` closes or re-dates Pending rows with the observed result, never an inferred one.
 7. **Plan-first in at least 95% of build sessions**, under the Mandatory Plan-First rule above; exceptions are still declared.
-8. **Each repository's work in its own checkout**, so Paxel attributes sessions and commits correctly; parallel agents each get their own worktree, a written brief with acceptance criteria, and their own PR.
+8. **Each piece of work in its own cloud session and branch** (until 2026-12-06 this read "its own checkout"; local checkouts are no longer allowed, see Cloud-Only Code and Fixed Cloud Pipeline), so Paxel attributes sessions and commits correctly; parallel agents each get their own cloud session, a written brief with acceptance criteria, and their own PR.
 9. **Bypass evidence** (added after Report #29, which found production deploys made with `--skip-checks` and no record of what had been checked). Every gate bypass closeout includes the filled `docs/readiness/PRODUCTION_DEPLOY_EXCEPTION_POLICY.md` template: the targeted checks that passed (raw output), what remains unverified, and the live check that decides whether the deploy is done. The deploy is not done until that live check passes. This adds to the Production Gate Bypass rule below and does not relax it.
 
 Progress is measured by a monthly Paxel rerun, logged as a new `PAXEL_REPORT_<n>_BEHAVIORAL_ANALYSIS_<date>.md` against the signals in Report #28's plan, including a comparison of unresolved errors in planned and unplanned work of similar size. The same rules are mirrored, as pointers, in `docs/readiness/GOVERNANCE_RULES.md`, `docs/readiness/TEST_GOVERNANCE.md`, `docs/readiness/CLOSEOUT_TEMPLATE.md`, `docs/readiness/DECISION_OUTCOME_LEDGER.md`, `.github/PULL_REQUEST_TEMPLATE.md`, and `CONTRIBUTING.md`; if a rule changes, change it here first.
@@ -131,11 +145,12 @@ New evidence-index or ledger documents (e.g., a founder execution evidence index
 
 ## Verification Discipline
 
-Standard verification suite for this repo: `pnpm run typecheck`, `pnpm --dir apps/mobile run typecheck`, `pnpm run lint` (zero warnings), `pnpm run test`, `pnpm run build`, `pnpm run supabase:verify`. Report exact pass/fail counts, not "tests pass." Never claim a live walkthrough, a deployment, or a manual verification step happened without actually having performed it -- if a step requires HITL action (real login, real payment, credentialed third-party console access), say so and hand it back rather than fabricating the result.
+Standard verification suite for this repo: `pnpm run typecheck`, `pnpm --dir apps/mobile run typecheck`, `pnpm run lint` (zero warnings), `pnpm run test`, `pnpm run build`, `pnpm run supabase:verify`. These run in a cloud session or in GitHub Actions (`ci.yml`), never on a local checkout (Cloud-Only Code rule). Report exact pass/fail counts, not "tests pass." Never claim a live walkthrough, a deployment, or a manual verification step happened without actually having performed it -- if a step requires HITL action (real login, real payment, credentialed third-party console access), say so and hand it back rather than fabricating the result.
 
 ## Git and Deployment Discipline
 
 - Never push or deploy to production without explicit confirmation in the current conversation, even if a prior conversation already approved a similar action. The one exception is the deploy triggered by merging a fully ready PR under Merge When Ready below.
+- Never push to `main` directly, and never clone, pull, push or deploy from a local machine (Cloud-Only Code and Fixed Cloud Pipeline).
 - Prefer new commits over amending; never force-push without explicit request.
 - Before any destructive git operation, run `git status` and preserve uncommitted work.
 
@@ -154,7 +169,7 @@ These rules change when to ask. They relax no gate and no evidence rule. The app
 
 ### Merge When Ready -- Standing Rule
 
-Adopted 2026-11-25 on the founder's instruction: "Merge all unmerged PRs whenever they are fully ready for merge. Do not wait for HITL explicit requests." A push to `main` deploys landing, investor and lite, so this is standing approval for that deploy too.
+Adopted 2026-11-25 on the founder's instruction: "Merge all unmerged PRs whenever they are fully ready for merge. Do not wait for HITL explicit requests." A push to `main` deploys landing, investor and lite, so this is standing approval for that deploy too. That deploy runs only through the hosted pipeline (`deploy-production.yml` to Vercel today, blocked since 2026-11-30; Render + Firebase once migrated), never from a local machine.
 
 **Fully ready** means all of these, checked by the session that merges:
 
@@ -164,7 +179,7 @@ Adopted 2026-11-25 on the founder's instruction: "Merge all unmerged PRs wheneve
 4. It depends on no unapplied hosted migration, secret, setting or founder sign-in, and bypasses no gate. A major dependency version also needs its release notes read and the result recorded.
 5. No other session is working on its branch.
 
-Merge one PR at a time, with a merge commit, at the exact head that was checked. Do the live check and record it before the next merge. If a live check fails or `main` goes red, stop merging, open a revert PR, and tell the founder. A PR that is not ready is reported with its reason, and is not pushed to unless that is the session's own task.
+Merge one PR at a time, with a merge commit, at the exact head that was checked. Do the live check and record it before the next merge (while no hosted deploy step exists, `main` CI green on the merge commit stands in for it, per Cloud-Only item 4). If a live check fails or `main` goes red, stop merging, open a revert PR, and tell the founder. A PR that is not ready is reported with its reason, and is not pushed to unless that is the session's own task.
 
 ### Production Gate Bypass -- Standing Rule
 
