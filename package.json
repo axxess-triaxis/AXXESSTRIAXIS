@@ -71,6 +71,9 @@
     "release:preflight": "node scripts/release-preflight.mjs",
     "release:ready": "pnpm run ci && pnpm run release:preflight -- --mode=ci && pnpm run mobile:capacitor:doctor",
     "rag:release-gate": "node scripts/rag-release-gate.mjs",
+    "ontology:validate": "uv run --project workers/ontology-kit ontology-kit validate",
+    "ontology:export": "uv run --project workers/ontology-kit ontology-kit export",
+    "ontology:odk:validate": "make -C workers/ontology-kit/odk validate",
     "repo:size:audit": "node scripts/repo-size-audit.mjs",
     "repo:large-files": "node scripts/repo-large-files.mjs",
     "repo:bloat:guard": "node scripts/repo-bloat-guard.mjs",
@@ -104,10 +107,7 @@
     "vercel:deploy:production": "node scripts/deploy-vercel.mjs --target=production",
     "gitlab:mirror": "node scripts/gitlab-mirror-push.mjs",
     "gitlab:mirror:dry-run": "node scripts/gitlab-mirror-push.mjs --dry-run",
-    "linear:sync": "node scripts/linear-sync.mjs",
-    "ontology:validate": "uv run --project workers/ontology-kit ontology-kit validate",
-    "ontology:export": "uv run --project workers/ontology-kit ontology-kit export",
-    "ontology:odk:validate": "make -C workers/ontology-kit/odk validate"
+    "linear:sync": "node scripts/linear-sync.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.5.0",
@@ -224,4 +224,4 @@
       "optional": true
     }
   }
-}`n
+}
