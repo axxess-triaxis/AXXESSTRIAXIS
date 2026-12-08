@@ -1,4 +1,5 @@
-import { withSentryConfig } from "@sentry/nextjs";
+// Sentry 11 moved the build-time wrapper out of the package root into the "config" entry point.
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { uploadFaroSourcemaps } from "./scripts/faro-sourcemaps.mjs";
 
 const contentSecurityPolicy = [
