@@ -50,17 +50,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const briefDeadline = Date.now() + BRIEF_TIMEOUT_MS;
   let brief = await withinDeadline(loadLeadContext(organizationId, id)
     .then((loaded) => (loaded ? leadBrief(loaded.timeline) : undefined)), briefDeadline);
-  // The lead's history leaves this system with the call, so the caller must still be allowed to see the
-  // lead at dispatch, not only when the request began (a senior may have reassigned it meanwhile). The
-  // recheck runs alongside the suppression read, so both are as close to dispatch as each other and
-  // neither adds a step between the opt-out check and the call. It shares the history read's deadline:
-  // if it is slow, fails or denies, the brief is dropped and the call goes ahead without it.
   const now = new Date();
-  const [context, stillVisible] = await Promise.all([
-    loadCallContext(access.scope, [lead], now),
-    brief ? withinDeadline(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)), briefDeadline) : Promise.resolve(false),
-  ]);
-  if (stillVisible !== true) brief = undefined;
+  const context = await loadCallContext(access.scope, [lead], now);
   const decision = decideCall({
     lead,
     suppressed: Boolean(lead.phoneE164 && context.suppressedAi.has(lead.phoneE164)),
@@ -81,6 +72,15 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const organizationName = isTriaxis ? null : await getOrganizationName(organizationId);
   if (!isTriaxis && !organizationName) {
     return NextResponse.json({ error: "Agent calls are not set up for this organization.", setup: ["organization_name_missing"] }, { status: 409 });
+  }
+  // The lead's history leaves this system with the call, so the caller must still be allowed to see the
+  // lead at dispatch, not only when the request began (a senior may have reassigned it meanwhile). The
+  // recheck sits just before the job is created and the call starts, so nothing else runs between it
+  // and disclosure. It shares the history read's deadline: if that is spent, or the recheck is slow,
+  // fails or denies, the brief is dropped and the call goes ahead without it.
+  if (brief) {
+    const stillVisible = await withinDeadline(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)), briefDeadline);
+    if (stillVisible !== true) brief = undefined;
   }
   const job = await createAgentCallJob(access.scope, id);
   const started = await startAgentCall({
