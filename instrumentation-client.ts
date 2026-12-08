@@ -1,5 +1,9 @@
 import posthog from "posthog-js";
 import * as Sentry from "@sentry/nextjs";
+import { startFaro } from "@/lib/observability/faro";
+
+// Grafana Faro: off unless NEXT_PUBLIC_FARO_URL is set; never throws (src/lib/observability/faro.ts).
+startFaro();
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
