@@ -2,6 +2,7 @@
 // route call these with data loaded by src/repositories/leadSourcingRepository.ts.
 import { filterSeeds } from "./seeds.ts";
 import type { Seed } from "./types.ts";
+import { cutAtFirst } from "../../utils/string.ts";
 
 export const MAX_SEEDS_PER_RUN = 150;
 export const MAX_VERIFY_PER_RUN = 40;
@@ -12,7 +13,8 @@ export const SOURCING_COUNTRIES = ["IN", "AE"] as const;
 const DOMAIN = /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.[a-z0-9-]{1,63})*\.[a-z]{2,24}$/;
 
 export function normaliseDomain(raw: string): string | null {
-  const host = raw.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
+  const withoutScheme = raw.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "");
+  const host = cutAtFirst(withoutScheme, ["/", "?", "#"]);
   return DOMAIN.test(host) ? host : null;
 }
 

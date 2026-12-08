@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
+import { trimCharEnd } from "../utils/string";
 
 // 2026-11-13: Vexo analytics and the LaunchList waitlist widget belong on the public marketing
 // pages only. Signed-in screens (Leads & Calls, Stakeholders, Documents) render personal data, so
@@ -21,7 +22,7 @@ const MARKETING_PATHS = [
 
 export function isMarketingPath(pathname: string | null): boolean {
   if (!pathname) return false;
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const path = pathname.length > 1 ? trimCharEnd(pathname, "/") : pathname;
   return MARKETING_PATHS.some((p) => (p === "/" ? path === "/" : path === p || path.startsWith(`${p}/`)));
 }
 

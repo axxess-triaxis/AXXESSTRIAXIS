@@ -1,4 +1,5 @@
 import type { EntityExtraction } from "./localNlp";
+import { trimCharEnd } from "../../utils/string";
 
 // Client for the OpenNLP Lambda (workers/opennlp). Server-side only: the key must never reach a browser.
 // Every failure path returns null so callers fall back to the deterministic localNlp layer.
@@ -26,7 +27,7 @@ const MAX_TEXT_CHARS = 200_000;
 export function openNlpConfigFromEnv(env: Record<string, string | undefined> = process.env): OpenNlpConfig {
   return {
     enabled: env.OPENNLP_ENABLED === "true",
-    endpoint: env.OPENNLP_ENDPOINT?.trim().replace(/\/+$/, "") || undefined,
+    endpoint: trimCharEnd(env.OPENNLP_ENDPOINT?.trim() ?? "", "/") || undefined,
     key: env.OPENNLP_KEY?.trim() || undefined,
   };
 }

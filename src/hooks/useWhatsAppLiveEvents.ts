@@ -12,6 +12,19 @@ const MAX_VISIBLE_EVENTS = 5;
 
 type WhatsAppEventsResponse = { events?: WhatsAppBusinessEvent[] };
 
+/**
+ * The next `since` cursor. The value comes from the server response, so it is only carried into
+ * the next request URL when it is an ISO 8601 timestamp (Sonar S8476 client-side request forgery).
+ * It is passed on exactly as the server sent it: received_at has microsecond precision, and
+ * rounding it to milliseconds would make the next poll return the newest event again.
+ */
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+export function nextEventCursor(current: string, receivedAt: unknown) {
+  if (typeof receivedAt !== "string" || !ISO_TIMESTAMP.test(receivedAt)) return current;
+  return Number.isNaN(Date.parse(receivedAt)) ? current : receivedAt;
+}
+
 export function useWhatsAppLiveEvents(enabled: boolean) {
   const [events, setEvents] = useState<WhatsAppBusinessEvent[]>([]);
   const sinceRef = useRef<string>(new Date().toISOString());
@@ -31,7 +44,7 @@ export function useWhatsAppLiveEvents(enabled: boolean) {
         const fresh = payload.events ?? [];
         if (fresh.length === 0) return;
 
-        sinceRef.current = fresh[0].receivedAt;
+        sinceRef.current = nextEventCursor(sinceRef.current, fresh[0].receivedAt);
         setEvents((current) => [...fresh, ...current].slice(0, MAX_VISIBLE_EVENTS));
       } catch {
         // Silent -- a missed poll cycle just means the next one catches up via the same cursor.

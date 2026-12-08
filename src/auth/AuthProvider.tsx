@@ -182,28 +182,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (featureFlags.enableAuthShell && session.source === "supabase-auth" && !isDemoModeEnabled()) {
       const authState = await saveServerProfile(input);
       const updatedUser = mergeUserProfile(authState.user, input);
-      saveStoredUserProfile(updatedUser, {
-        displayName: updatedUser.displayName,
-        email: updatedUser.email,
-        avatarInitials: updatedUser.avatarInitials,
-        avatarPath: updatedUser.avatarPath,
-        availability: updatedUser.availability,
-        department: updatedUser.department,
-        title: updatedUser.title,
-        timezone: updatedUser.timezone,
-      });
+      saveStoredUserProfile(updatedUser, input);
       setSession({ ...session, user: updatedUser });
       return updatedUser;
     }
     const updatedUser = mergeUserProfile(session.user, input);
-    saveStoredUserProfile(updatedUser, {
-      displayName: updatedUser.displayName,
-      email: updatedUser.email,
-      avatarInitials: updatedUser.avatarInitials,
-      department: updatedUser.department,
-      title: updatedUser.title,
-      timezone: updatedUser.timezone,
-    });
+    saveStoredUserProfile(updatedUser, input);
     setSession({ ...session, user: updatedUser });
     return updatedUser;
   }, [session]);
@@ -215,28 +199,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (featureFlags.enableAuthShell && session.source === "supabase-auth" && !isDemoModeEnabled()) {
       const authState = await createServerProfile(input);
       const createdUser = mergeUserProfile(authState.user, input);
-      saveStoredUserProfile(createdUser, {
-        displayName: createdUser.displayName,
-        email: createdUser.email,
-        avatarInitials: createdUser.avatarInitials,
-        avatarPath: createdUser.avatarPath,
-        availability: createdUser.availability,
-        department: createdUser.department,
-        title: createdUser.title,
-        timezone: createdUser.timezone,
-      });
+      saveStoredUserProfile(createdUser, input);
       setSession({ ...session, user: createdUser });
       return createdUser;
     }
     const createdUser = createUserProfile(session.user, input);
-    saveStoredUserProfile(createdUser, {
-      displayName: createdUser.displayName,
-      email: createdUser.email,
-      avatarInitials: createdUser.avatarInitials,
-      department: createdUser.department,
-      title: createdUser.title,
-      timezone: createdUser.timezone,
-    });
+    saveStoredUserProfile(createdUser, input);
     setSession({ ...session, user: createdUser });
     return createdUser;
   }, [session]);

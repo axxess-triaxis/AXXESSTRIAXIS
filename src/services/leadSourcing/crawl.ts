@@ -2,6 +2,7 @@
 // headless-browser fallback for pages that come back nearly empty (sites built in JavaScript).
 import { extractEmails, extractJsonLdPeople, extractRolePeople, extractTeamLinks, visibleTextLength } from "./extract.ts";
 import type { FetchText, Person, RenderHtml, Seed, SiteResult } from "./types.ts";
+import { cutAtFirst } from "../../utils/string.ts";
 
 export const USER_AGENT = "AXXESS-lead-research/1.0 (+https://triaxisventures.com)";
 /** Fallback paths tried when the homepage links to nothing useful. */
@@ -21,11 +22,13 @@ export function parseRobots(body: string): string[] {
   let applies = false;
   let sawRule = false;
   for (const rawLine of body.split(/\r?\n/)) {
-    const line = rawLine.replace(/#.*/, "").trim();
-    const m = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(line);
-    if (!m) continue;
-    const field = m[1].toLowerCase();
-    const value = m[2].trim();
+    // "Field: value" read with indexOf instead of /^([A-Za-z-]+)\s*:\s*(.*)$/ (Sonar S8786).
+    const line = cutAtFirst(rawLine, ["#"]).trim();
+    const colon = line.indexOf(":");
+    const name = colon > 0 ? line.slice(0, colon).trim() : "";
+    if (!/^[A-Za-z-]+$/.test(name)) continue;
+    const field = name.toLowerCase();
+    const value = line.slice(colon + 1).trim();
     if (field === "user-agent") {
       if (sawRule) {
         applies = false;
@@ -42,7 +45,7 @@ export function parseRobots(body: string): string[] {
 
 export function robotsAllows(disallow: string[], url: string): boolean {
   const path = new URL(url).pathname;
-  return !disallow.some((prefix) => path.startsWith(prefix.replace(/\*.*$/, "")));
+  return !disallow.some((prefix) => path.startsWith(cutAtFirst(prefix, ["*"])));
 }
 
 async function homepage(domain: string, fetchText: FetchText): Promise<{ url: string; html: string }> {
@@ -54,7 +57,8 @@ async function homepage(domain: string, fetchText: FetchText): Promise<{ url: st
 }
 
 export async function crawlSite(seed: Seed, options: CrawlOptions): Promise<SiteResult> {
-  const domain = (seed.domain ?? "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+  const host = (seed.domain ?? "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "");
+  const domain = cutAtFirst(host, ["/"]);
   const maxPages = options.maxPages ?? 6;
   const result: SiteResult = { seed, domain, pagesFetched: [], rendered: [], emails: [], people: [], skippedByRobots: [] };
   if (!domain) {

@@ -4,9 +4,10 @@ import { selectTenantModelRoute } from "../tenantModelPolicy";
 import { traceAi } from "../tracing/aiTracing";
 import { traceModelCall } from "../tracing/traceModelCall";
 import type { AiPromptClassification, AiPromptRequest, AiRouteResult } from "../types";
+import { randomId } from "../../../utils/random";
 
 function makeAuditId() {
-  return globalThis.crypto?.randomUUID?.() ?? `audit-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return randomId();
 }
 
 export async function routeAiRequest(request: AiPromptRequest, env: NodeJS.ProcessEnv = process.env): Promise<AiRouteResult> {
