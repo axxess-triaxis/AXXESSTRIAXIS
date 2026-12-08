@@ -1,3 +1,5 @@
+import { randomId } from "../../utils/random";
+
 export type ExecutionEnvironmentType = "local" | "github_actions" | "kubernetes" | "docker" | "vercel_sandbox";
 export type ExecutionSecurityTier = "standard" | "restricted" | "regulated";
 export type ExecutionJobKind = "plugin_sync" | "ai_tool" | "document_extraction" | "integration_webhook" | "report_export";
@@ -81,8 +83,8 @@ export type SandboxExecutionSpec = {
   };
 };
 
-function makeId(prefix: string) {
-  return globalThis.crypto?.randomUUID?.() ?? `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+function makeId() {
+  return randomId();
 }
 
 function basePolicyForTier(securityTier: ExecutionSecurityTier): ExecutionPolicy {
@@ -260,7 +262,7 @@ export function createExecutionJob(input: {
 }): ExecutionJob {
   const policy = input.policy ?? buildDefaultExecutionPolicy();
   return {
-    id: makeId("execution-job"),
+    id: makeId(),
     organizationId: input.organizationId,
     createdByUserId: input.createdByUserId,
     kind: input.kind,
@@ -293,7 +295,7 @@ export function runExecutionJobDryRun(job: ExecutionJob): ExecutionRun {
   const readiness = evaluateExecutionReadiness(job);
   const now = new Date().toISOString();
   return {
-    id: makeId("execution-run"),
+    id: makeId(),
     jobId: job.id,
     organizationId: job.organizationId,
     status: readiness.ready ? job.status : "policy_blocked",

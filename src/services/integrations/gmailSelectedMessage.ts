@@ -1,4 +1,5 @@
 import type { SelectedEmailImport } from "./connectorContract";
+import { trimTrailingBlanksPerLine } from "../../utils/string";
 
 export type GmailMessageHeader = {
   name?: string;
@@ -72,9 +73,8 @@ export function parseGmailSelectedMessage(
   const messageId = message.id ?? options.messageId;
   const headers = collectHeaders(message.payload);
   const textParts = collectTextParts(message.payload);
-  const bodyText = (textParts.length > 0 ? textParts.join("\n\n") : message.snippet ?? "")
-    .replace(/\r\n/g, "\n")
-    .replace(/[ \t]+\n/g, "\n")
+  const bodyText = trimTrailingBlanksPerLine((textParts.length > 0 ? textParts.join("\n\n") : message.snippet ?? "")
+    .replace(/\r\n/g, "\n"))
     .trim();
   const maxBodyCharacters = options.maxBodyCharacters ?? 30000;
 

@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import type { UserContext } from "../security/rbac";
 import { AccountSuspendedError, userContextFromAuthUser, userContextFromSupabaseRow, type SupabaseUserRow } from "./supabaseUser";
 import { parseSupabaseAuthErrorResponse, SupabaseAuthError } from "./supabaseAuthError";
+import { supabaseAuthUrl, supabaseDataApiUrl } from "../lib/supabaseEndpoints";
 
 export const accessTokenCookieName = "axxess-access-token";
 export const refreshTokenCookieName = "axxess-refresh-token";
@@ -34,8 +35,9 @@ type ServerSession = {
   user: UserContext;
 };
 
+// Auth calls (GoTrue) and the user-token REST reads can move separately (supabaseEndpoints).
 function getSupabaseUrl() {
-  return process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  return supabaseAuthUrl();
 }
 
 function getSupabaseAnonKey() {
@@ -127,7 +129,7 @@ async function supabaseAuthRequest<TResponse>(path: string, init: RequestInit = 
 }
 
 async function supabaseRestRequest<TResponse>(path: string, accessToken: string) {
-  const supabaseUrl = getSupabaseUrl();
+  const supabaseUrl = supabaseDataApiUrl();
   const anonKey = getSupabaseAnonKey();
   if (!supabaseUrl || !anonKey) throw new Error("Supabase is not configured.");
 
@@ -339,7 +341,9 @@ export async function getServerAuthSession(
 
 export async function signOutServerSide(accessToken?: string) {
   if (isSupabaseServerConfigured() && accessToken) {
-    await supabaseAuthRequest("logout", { method: "POST" }, accessToken).catch(() => undefined);
+    // scope=local ends this device's session only (founder decision 2026-11-15). Supabase's default,
+    // scope=global, also signed the user out on every other device.
+    await supabaseAuthRequest("logout?scope=local", { method: "POST" }, accessToken).catch(() => undefined);
   }
   await clearServerAuthCookies();
 }

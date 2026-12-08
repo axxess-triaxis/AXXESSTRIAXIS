@@ -10,6 +10,8 @@ import { getLead } from "../../repositories/leadWorkRepository";
 import { updateCrmLead } from "../../repositories/crmRepository";
 import { CALL_OUTCOMES, isCallOutcome, leadChangesForOutcome } from "../outbound/callQueue";
 import { leadTools } from "./leadTools";
+import { leadSourcingTools } from "./leadSourcingTools";
+import { getPendingToolCallTool } from "./pendingToolCallTool";
 
 export type McpToolContent = { type: "text"; text: string };
 export type McpToolResult = { content: McpToolContent[]; isError?: boolean };
@@ -29,6 +31,9 @@ export type McpToolDefinition = {
   // this connection+tool; otherwise a real approval_requests row is created and the call returns
   // pending instead of running.
   criticality: "auto" | "critical";
+  // Lead sourcing (2026-11-17): a critical tool with this flag never runs on a standing "Always
+  // Allow" grant -- every call needs a fresh human approval (or the in-app inline confirm).
+  requiresFreshApproval?: boolean;
   inputSchema: {
     type: "object";
     properties: Record<string, {
@@ -984,6 +989,8 @@ export const agentToolRegistry: McpToolDefinition[] = [
   queryExternalModelTool,
   logAgentCallTool,
   ...leadTools,
+  ...leadSourcingTools,
+  getPendingToolCallTool,
 ];
 
 export function getAgentTool(name: string): McpToolDefinition | undefined {

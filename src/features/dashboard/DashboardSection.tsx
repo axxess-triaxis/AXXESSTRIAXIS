@@ -273,13 +273,25 @@ export function DashboardSection() {
     let isMounted = true;
     fetchDashboardProjectsAndPrograms(tenantScope)
       .then((prefetched) => {
-        if (!isMounted) return;
-        getDashboardProjects(tenantScope, prefetched).then((projectRows) => {
-          if (isMounted) setProjects(projectRows);
-        });
-        getDashboardStrategicObjectives(tenantScope, prefetched).then((objectiveRows) => {
-          if (isMounted) setObjectives(objectiveRows);
-        });
+        if (!isMounted) return undefined;
+        // Each call handles its own failure, so one failing never replaces the other's loaded rows.
+        // The projects fallback is the same as the prefetch failure below.
+        return Promise.all([
+          getDashboardProjects(tenantScope, prefetched)
+            .then((projectRows) => {
+              if (isMounted) setProjects(projectRows);
+            })
+            .catch(() => {
+              if (isMounted) setProjects(isDemoModeEnabled() ? getDashboardFallbackProjects() : []);
+            }),
+          getDashboardStrategicObjectives(tenantScope, prefetched)
+            .then((objectiveRows) => {
+              if (isMounted) setObjectives(objectiveRows);
+            })
+            .catch(() => {
+              if (isMounted) setObjectives([]);
+            }),
+        ]);
       })
       .catch(() => {
         if (!isMounted) return;

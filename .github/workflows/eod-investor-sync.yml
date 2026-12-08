@@ -1,14 +1,14 @@
 name: EOD Investor Sync (investor -> landing's live commit)
 
 # 2026-10-29: founder rule -- "investor version auto-syncs to live version on landing at every EOD".
-# deploy-production.yml already deploys investor right after landing on every merge to main. This
+# deploy-production.yml deploys investor on every merge to main (Vercel Git integration deploys landing). This
 # is the end-of-day safety net for when that chain does not finish (a cancelled or failed investor
 # job, a Vercel quota error, a manual landing deploy): at 23:30 IST it compares the commit behind
 # each domain and, only if they differ, redeploys investor from landing's commit.
 #
 # Gates, none of which can be skipped (CLAUDE.md "Production Gate Bypass" rule):
 #   1. landing's commit must be on main and READY on Vercel;
-#   2. the required check runs on that commit must have succeeded
+#   2. the required checks on that commit must have succeeded, including Vercel's landing commit status
 #      (scripts/investor-sync-lib.mjs REQUIRED_CHECKS);
 #   3. the pulled investor env must force NEXT_PUBLIC_AXXESS_DEMO_MODE=true and carry no live
 #      credential names (demo/live partition guard);
@@ -31,8 +31,6 @@ on:
 
 permissions:
   contents: read
-  checks: read
-  actions: read
 
 # Deliberately NOT the deploy-production group: GitHub keeps only one pending run per group, so a
 # queued sync would cancel a queued merge deploy. Instead `plan` stands down while any
@@ -45,15 +43,21 @@ jobs:
   plan:
     name: Compare landing and investor
     runs-on: ubuntu-latest
+    # The plan script reads check runs, commit statuses and workflow runs on the landing commit.
+    permissions:
+      contents: read
+      checks: read
+      statuses: read
+      actions: read
     outputs:
       action: ${{ steps.plan.outputs.action }}
       landing_sha: ${{ steps.plan.outputs.landing_sha }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -75,7 +79,7 @@ jobs:
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_INVESTOR_DEMO }}
     steps:
       - name: Checkout landing's commit
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.plan.outputs.landing_sha }}
 
@@ -87,33 +91,41 @@ jobs:
           git show "${{ github.sha }}:scripts/investor-sync-lib.mjs" > "$RUNNER_TEMP/investor-sync-lib.mjs"
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.7.0
           run_install: false
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
 
       - name: Pull investor Vercel environment
-        run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: pnpm dlx vercel@65.9.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
 
       - name: Partition guard
         run: node "$RUNNER_TEMP/investor-eod-sync.mjs" guard-env .vercel/.env.production.local
 
       - name: Build
-        run: npx vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: pnpm dlx vercel@65.9.0 build --prod --token="$VERCEL_TOKEN"
 
       - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          LANDING_SHA: ${{ needs.plan.outputs.landing_sha }}
         run: >
-          npx vercel deploy --prebuilt --prod --archive=tgz
-          --meta eodSyncSourceSha=${{ needs.plan.outputs.landing_sha }}
-          --token=${{ secrets.VERCEL_TOKEN }}
+          pnpm dlx vercel@65.9.0 deploy --prebuilt --prod --archive=tgz
+          --meta "eodSyncSourceSha=$LANDING_SHA"
+          --token="$VERCEL_TOKEN"
 
       - name: Verify investor serves landing's commit
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: node "$RUNNER_TEMP/investor-eod-sync.mjs" verify ${{ needs.plan.outputs.landing_sha }}
+          LANDING_SHA: ${{ needs.plan.outputs.landing_sha }}
+        run: node "$RUNNER_TEMP/investor-eod-sync.mjs" verify "$LANDING_SHA"
