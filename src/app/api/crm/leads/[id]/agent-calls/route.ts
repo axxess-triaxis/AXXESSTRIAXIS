@@ -19,12 +19,12 @@ import { leadBrief } from "../../../../../../services/crm/leadBrief";
 // registrations, Callismatic must be on for it, and an organization other than Triaxis calls from its
 // own caller ID with its own name and call purpose. Those are checked before the gate, so a call
 // that could never be placed logs no attempt.
-/** The longest the optional history brief may delay a call decision; past it the call goes without the brief. */
+/** The longest the optional history brief (its read and the access recheck together) may delay a call; past it the call goes without the brief. */
 const BRIEF_TIMEOUT_MS = 2_000;
 
-function withinBriefTimeout<T>(work: Promise<T>): Promise<T | undefined> {
+function withinDeadline<T>(work: Promise<T>, deadline: number): Promise<T | undefined> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<undefined>((resolve) => { timer = setTimeout(resolve, BRIEF_TIMEOUT_MS, undefined); });
+  const timeout = new Promise<undefined>((resolve) => { timer = setTimeout(resolve, Math.max(0, deadline - Date.now()), undefined); });
   return Promise.race([work.catch(() => undefined), timeout]).finally(() => clearTimeout(timer));
 }
 
@@ -47,8 +47,9 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   // The brief is background only: if the history cannot be read in time, the call goes ahead without
   // it. It is read before the suppression check, so that lookup does not widen the gap between the
   // check and dispatch.
-  let brief = await withinBriefTimeout(loadLeadContext(organizationId, id)
-    .then((loaded) => (loaded ? leadBrief(loaded.timeline) : undefined)));
+  const briefDeadline = Date.now() + BRIEF_TIMEOUT_MS;
+  let brief = await withinDeadline(loadLeadContext(organizationId, id)
+    .then((loaded) => (loaded ? leadBrief(loaded.timeline) : undefined)), briefDeadline);
   const now = new Date();
   const context = await loadCallContext(access.scope, [lead], now);
   const decision = decideCall({
@@ -74,10 +75,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   }
   // The lead's history leaves this system with the call, so the caller must still be allowed to see the
   // lead now, not only when the request began (a senior may have reassigned it meanwhile).
-  // This recheck is bounded like the history read: if it is slow, fails or denies, the brief is dropped
-  // and the call goes ahead without it.
+  // This recheck shares the history read's deadline: if it is slow, fails or denies, the brief is
+  // dropped and the call goes ahead without it.
   if (brief) {
-    const stillVisible = await withinBriefTimeout(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)));
+    const stillVisible = await withinDeadline(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)), briefDeadline);
     if (stillVisible !== true) brief = undefined;
   }
   const job = await createAgentCallJob(access.scope, id);
