@@ -117,6 +117,7 @@ test.describe("AI stack live: RAG, MCP, agentic chat, AI workspace", () => {
     const body = await answer.json() as RagAnswer;
     // The UI must show what the API returned: the cited title when there is one, else the answer text.
     const expected = body.sources?.[0]?.title ?? (body.answer ?? "").slice(0, 40);
+    expect(expected.trim(), "the RAG answer must name a source or carry answer text").not.toBe("");
     await expect(page.getByText(expected, { exact: false }).first()).toBeVisible({ timeout: 20_000 });
   });
 });
