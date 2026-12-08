@@ -206,14 +206,26 @@ would also have run four later migrations nobody approved. This one is not recor
 behind `main`, without #575, so it still takes the previous path. Updating staging is a deploy and was not part
 of the approval. Production is untouched.
 
+**Staging app updated, 2026-11-27,** on the founder's "Yes, update staging": `main` `f1a86222` merged into
+`staging` as `26fb9a17` (pushed 05:11:34Z). Staging's database already had the objects of the four later
+migrations its history does not record (`20261118120000` to `20261124060000`). The merge differs from `main`
+only by the staging login timing change that was already on `staging`. Vercel deployment `8102480306` for
+`26fb9a17` reported `success` (status 05:18:25Z).
+
+**Signed-in question: not done.** Staging sits behind Vercel sign-in; after the founder signed in to Vercel,
+the app itself was not signed in. From 2026-11-30 14:13:16Z, and again 2026-12-07 04:40:29Z and 2026-12-08
+09:25:54Z, `staging.triaxisventures.com` and `triaxisventures.com` returned HTTP 402 "This deployment is
+temporarily paused": a Vercel account pause, outside this change. Retrieval through the app remains unverified.
+(This note was first written 2026-11-30; that push was lost, and it is re-added here 2026-12-08.)
+
 ## Remains open
 
 - RAGQ-1, owner Claude Code: the first local full-suite run exited 139 after every test passed. It did not
   happen on the rerun or in CI. `CHUNKED_DOCUMENT_UPLOAD_ARCHITECTURE_CLOSEOUT_2026_07_31.md` and
   `RAG_DOCUMENT_TEXT_EXTRACTION_CLOSEOUT_2026_07_30.md` describe similar local crashes from native modules.
   Same cause here is a hypothesis, not shown.
-- Founder decisions: update the staging app to a commit with #575 and ask a signed-in question there; then
-  production. Applied on staging 2026-11-27 (above).
+- Founder decisions: lift the Vercel pause, then a signed-in question on staging (which runs #575 since
+  2026-11-27); then production. Migration applied on staging 2026-11-27 (above).
 - Possible follow-up, unverified: `match_rag_document_chunks` filters by organization and document after the
   HNSW search, so on a large multi-tenant table it could return fewer rows than exist. The golden sets are
   too small to show it.
