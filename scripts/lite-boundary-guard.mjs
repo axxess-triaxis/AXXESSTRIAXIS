@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stripLineComments } from "./lib/text.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -50,7 +51,7 @@ const forbiddenPatterns = [
 const allowedTestFilePattern = /\.(test|spec)\.(ts|tsx|js|jsx)$/;
 
 function stripComments(source) {
-  return source.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  return stripLineComments(source).replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
 function collectFiles(dir) {

@@ -43,7 +43,9 @@ export function useMobileBackButton(isAtHome: boolean, goHome: () => void): void
       .then((registered) => {
         if (cancelled) registered.remove();
         else handle = registered;
-      });
+      })
+      // A plugin that cannot register leaves the default back behaviour in place; nothing to undo.
+      .catch(() => undefined);
 
     return () => {
       cancelled = true;

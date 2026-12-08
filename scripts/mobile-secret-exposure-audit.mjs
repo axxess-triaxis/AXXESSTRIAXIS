@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stripLineComments } from "./lib/text.mjs";
 
 // MN-5 (2026-08-23): a real, runnable check for the exact secret-name list the sprint prompt
 // names -- scans X0 Mobile's own source tree (the surface that ships to the Capacitor WebView)
@@ -36,7 +37,7 @@ const forbiddenSecretNames = [
 ];
 
 function stripComments(source) {
-  return source.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  return stripLineComments(source).replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
 function collectSourceFiles(dir) {

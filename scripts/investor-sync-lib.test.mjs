@@ -5,11 +5,15 @@ import {
   checkInvestorPartition,
   deploymentSha,
   envNames,
+  envValue,
   evaluateChecks,
   isOnMain,
   planSync,
   statusesAsCheckRuns,
+  githubOutputLine as libGithubOutputLine,
+  safeLogText as libSafeLogText,
 } from "./investor-sync-lib.mjs";
+import { githubOutputLine, safeLogText } from "./lib/script-safety.mjs";
 
 const landing = (sha, readyState = "READY") => ({ id: "dpl_landing", readyState, meta: { githubCommitSha: sha } });
 const investor = (sha) => ({ id: "dpl_investor", readyState: "READY", meta: { githubCommitSha: sha } });
@@ -121,5 +125,26 @@ describe("investor demo/live partition guard", () => {
 
   it("reads names without needing values", () => {
     expect(envNames('A="1"\nexport B=2\n# C=3\n\nD=')).toEqual(["A", "B", "D"]);
+  });
+});
+
+describe("output guards copied from scripts/lib/script-safety.mjs (the workflow copies only this lib)", () => {
+  it.each([
+    "plain",
+    "ok\r\nforged line",
+    "a\u2028b\u0000c\u001bd",
+    "x".repeat(2100),
+  ])("safeLogText agrees for %j", (value) => {
+    expect(libSafeLogText(value)).toBe(safeLogText(value));
+  });
+
+  it("githubOutputLine agrees, and refuses a value that would inject a second output", () => {
+    expect(libGithubOutputLine("landing_sha", "a".repeat(40))).toBe(githubOutputLine("landing_sha", "a".repeat(40)));
+    expect(() => libGithubOutputLine("action", "deploy\naction=in-sync")).toThrow(/Refusing/);
+  });
+
+  it("still reads an env value after the regex change (Sonar S8786)", () => {
+    expect(envValue('  export NEXT_PUBLIC_AXXESS_DEMO_MODE = "true"  ', "NEXT_PUBLIC_AXXESS_DEMO_MODE")).toBe("true");
+    expect(envValue("A=1=2", "A")).toBe("1=2");
   });
 });

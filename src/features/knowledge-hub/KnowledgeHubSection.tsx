@@ -188,7 +188,7 @@ export const KnowledgeHubSection = () => {
   const scope = useMemo(() => user ? tenantScopeFromUser(user) : undefined, [user]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [activeTab, setActiveTab] = useState<HubTab>(() => (typeof window !== "undefined" && window.location.pathname.includes("documents") ? "documents" : "documents"));
+  const [activeTab, setActiveTab] = useState<HubTab>("documents");
   const [documents, setDocuments] = useState<Document[]>(() => isDemoModeEnabled() ? fallbackDocuments : []);
   const [articles, setArticles] = useState<KnowledgeArticle[]>(() => isDemoModeEnabled() ? fallbackKnowledgeArticles : []);
   const [categories, setCategories] = useState<DocumentCategory[]>(() => isDemoModeEnabled() ? fallbackDocumentCategories : []);

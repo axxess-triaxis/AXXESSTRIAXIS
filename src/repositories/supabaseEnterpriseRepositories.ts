@@ -664,7 +664,7 @@ function slugFromName(value: unknown) {
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "uncategorized";
+    .replace(/^-|-$/g, "") || "uncategorized";
 }
 
 function documentMutation(scope: TenantScope, input: Record<string, unknown>) {

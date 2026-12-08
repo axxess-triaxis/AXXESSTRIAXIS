@@ -59,20 +59,22 @@ for (const run of runs) {
 }
 
 console.log(`Window: ${since.toISOString()} to ${until.toISOString()} (${days} days), ${repo}\n`);
+// Sorts [key, value] entries by key in plain code-unit order, as the default sort did (Sonar S2871).
+const byKey = ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0);
 console.log("Vercel Git integration deployments (GitHub deployments API)");
 let gitTotal = 0;
-for (const [key, count] of [...table].sort()) {
+for (const [key, count] of [...table].sort(byKey)) {
   console.log(`  ${key}\t${count}`);
   gitTotal += count;
 }
 console.log(`  total\t${gitTotal}\n`);
 console.log(`Vercel CLI deployments (successful deploy-production.yml jobs, ${runs.length} runs)`);
 let cliTotal = 0;
-for (const [name, count] of [...cliJobs].sort()) {
+for (const [name, count] of [...cliJobs].sort(byKey)) {
   console.log(`  ${name}\t${count}`);
   cliTotal += count;
 }
 console.log(`  total\t${cliTotal}\n`);
 console.log("Per day (Git + CLI)");
-for (const [day, count] of [...perDay].sort()) console.log(`  ${day}\t${count}`);
+for (const [day, count] of [...perDay].sort(byKey)) console.log(`  ${day}\t${count}`);
 console.log(`\nAll: ${gitTotal + cliTotal} (${((gitTotal + cliTotal) / days).toFixed(1)} a day)`);
