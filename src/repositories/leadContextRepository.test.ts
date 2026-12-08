@@ -45,11 +45,11 @@ describe("upsertAgentLead", () => {
   });
 
   it("updates the lead another agent created a moment earlier instead of adding a second one", async () => {
-    let raced = false;
+    let step: "lookup" | "raced" | "patched" = "lookup";
     respond = (c) => {
-      if (c.table === "rpc/find_or_create_agent_lead") { raced = true; return { id: "lead-1", created: false }; }
-      if (isLookup(c)) return raced ? [row()] : [];
-      if (c.options.method === "PATCH") return [row({ contact_name: "Asha" })];
+      if (c.table === "rpc/find_or_create_agent_lead") { step = "raced"; return { id: "lead-1", created: false }; }
+      if (c.table === "rpc/apply_agent_lead_patch") { step = "patched"; return { applied: true, dropped: [] }; }
+      if (isLookup(c)) return step === "lookup" ? [] : [row(step === "patched" ? { contact_name: "Asha" } : {})];
       return [];
     };
     const result = await upsertAgentLead(ORG, "u-owner", { source: "callismatic", email: "asha@acme.in", contactName: "Asha" });
@@ -60,14 +60,28 @@ describe("upsertAgentLead", () => {
     let patches = 0;
     respond = (c) => {
       if (isLookup(c)) return patches === 0 ? [row()] : [row({ stage: "won", status: "won", updated_at: "2026-11-16T10:05:00+00:00" })];
-      if (c.options.method === "PATCH") { patches += 1; return []; } // someone else saved first
+      if (c.table === "rpc/apply_agent_lead_patch") { patches += 1; return { applied: false, dropped: [] }; } // someone else saved first
       return [];
     };
     const result = await upsertAgentLead(ORG, undefined, { source: "omnidamus", email: "asha@acme.in", stage: "proposal" });
-    const patch = calls.find((c) => c.options.method === "PATCH");
-    expect(patch?.options.query?.get("updated_at")).toBe("eq.2026-11-16T10:00:00+00:00");
+    const patch = calls.find((c) => c.table === "rpc/apply_agent_lead_patch");
+    expect(patch?.options.body).toMatchObject({ p_lead_id: "lead-1", p_expected_updated_at: "2026-11-16T10:00:00+00:00", p_patch: { stage: "proposal" } });
     // The re-read lead is won: the agent changes nothing rather than moving it back to proposal.
     expect(result).toMatchObject({ created: false, changed: [], lead: { stage: "won" } });
     expect(patches).toBe(1);
+    expect(calls.some((c) => c.table === "crm_leads" && c.options.method === "PATCH")).toBe(false);
+  });
+
+  it("does not report a contact the database refused because another lead already holds it", async () => {
+    let patched = false;
+    respond = (c) => {
+      if (c.table === "rpc/apply_agent_lead_patch") { patched = true; return { applied: true, dropped: ["contact_phone_e164"] }; }
+      if (isLookup(c)) return [row(patched ? { contact_name: "Asha" } : {})];
+      return [];
+    };
+    const result = await upsertAgentLead(ORG, undefined, { source: "omnidamus", email: "asha@acme.in", phoneE164: "+919800000000", contactName: "Asha" });
+    const patch = calls.find((c) => c.table === "rpc/apply_agent_lead_patch");
+    expect(patch?.options.body?.p_patch).toEqual({ contact_name: "Asha", contact_phone_e164: "+919800000000" });
+    expect(result).toMatchObject({ created: false, changed: ["contact_name"] });
   });
 });

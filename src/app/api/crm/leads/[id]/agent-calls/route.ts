@@ -19,6 +19,15 @@ import { leadBrief } from "../../../../../../services/crm/leadBrief";
 // registrations, Callismatic must be on for it, and an organization other than Triaxis calls from its
 // own caller ID with its own name and call purpose. Those are checked before the gate, so a call
 // that could never be placed logs no attempt.
+/** The longest the optional history brief may delay a call decision; past it the call goes without the brief. */
+const BRIEF_TIMEOUT_MS = 2_000;
+
+function withinBriefTimeout<T>(work: Promise<T>): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<undefined>((resolve) => { timer = setTimeout(resolve, BRIEF_TIMEOUT_MS, undefined); });
+  return Promise.race([work.catch(() => undefined), timeout]).finally(() => clearTimeout(timer));
+}
+
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const access = await requireCrmAccess("/api/crm/leads/[id]/agent-calls", "POST");
@@ -35,11 +44,11 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Agent calls are not set up for this organization.", setup: notReady }, { status: 409 });
   }
 
-  // The brief is background only: if the history cannot be read, the call goes ahead without it. It is
-  // read before the suppression check, so that lookup does not widen the gap between the check and dispatch.
-  const brief = await loadLeadContext(organizationId, id)
-    .then((loaded) => (loaded ? leadBrief(loaded.timeline) : undefined))
-    .catch(() => undefined);
+  // The brief is background only: if the history cannot be read in time, the call goes ahead without
+  // it. It is read before the suppression check, so that lookup does not widen the gap between the
+  // check and dispatch.
+  let brief = await withinBriefTimeout(loadLeadContext(organizationId, id)
+    .then((loaded) => (loaded ? leadBrief(loaded.timeline) : undefined)));
   const now = new Date();
   const context = await loadCallContext(access.scope, [lead], now);
   const decision = decideCall({
@@ -63,6 +72,9 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (!isTriaxis && !organizationName) {
     return NextResponse.json({ error: "Agent calls are not set up for this organization.", setup: ["organization_name_missing"] }, { status: 409 });
   }
+  // The lead's history leaves this system with the call, so the caller must still be allowed to see the
+  // lead now, not only when the request began (a senior may have reassigned it meanwhile).
+  if (brief && (await loadVisibleLead(access, id)) instanceof NextResponse) brief = undefined;
   const job = await createAgentCallJob(access.scope, id);
   const started = await startAgentCall({
     jobId: job.id, leadId: id, organizationId, phoneE164: lead.phoneE164 ?? "",

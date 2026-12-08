@@ -8,7 +8,8 @@ import { loadVisibleLead, requireCrmAccess } from "../../../leadAccess";
 // Staff may log only on leads they can see, the same rule as logging a call. Logging stops the
 // lead's active outreach enrollments, so no more cold emails go to someone who has engaged, and
 // moves the stage forward (MILESTONE_STAGE_RULES). The insert, the stop and the stage move commit
-// together in the database; a repeat of the same requestId is answered 200 and changes nothing.
+// together in the database; a repeat of the same requestId is answered 200 and changes nothing, and
+// a different milestone sent under a requestId already used is refused 409, so it is never reported logged.
 // The funnel counts these rows.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,6 +24,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const milestone = parsed.value;
   const result = await recordMilestone(access.scope, id, milestone);
+  if (result.conflict) {
+    return NextResponse.json({ error: "This request id was already used for a different milestone. Reload and log it again." }, { status: 409 });
+  }
   const changes = result.stage ? { stage: result.stage } : {};
   const body = { kind: milestone.kind, occurredAt: milestone.occurredAt, changes, stoppedEnrollments: result.stoppedEnrollments };
   if (result.duplicate) return NextResponse.json({ ...body, duplicate: true }, { status: 200 });

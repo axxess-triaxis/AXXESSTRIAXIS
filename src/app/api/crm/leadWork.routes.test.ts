@@ -12,7 +12,7 @@ const calls = {
   stopped: [] as Array<{ organizationId: string; leadId: string; reason: string }>,
 };
 const stopState = { count: 1 };
-const seenRequests = new Set<string>();
+const seenRequests = new Map<string, string>();
 const auditState = { fail: false };
 let leads: WorkLead[] = [];
 let staffIds = new Set<string>();
@@ -50,12 +50,15 @@ vi.mock("../../../repositories/leadWorkRepository", async (original) => ({
   recordCall: async (_s: unknown, c: Record<string, unknown>) => { calls.recorded.push(c); },
   // Stands in for record_lead_milestone: one call records, stops and moves; a seen requestId is a no-op.
   recordMilestone: async (_s: unknown, leadId: string, milestone: { kind: "meeting_booked"; requestId: string | null }) => {
-    if (milestone.requestId && seenRequests.has(milestone.requestId)) return { duplicate: true, stoppedEnrollments: 0, stage: null };
-    if (milestone.requestId) seenRequests.add(milestone.requestId);
+    const seen = milestone.requestId ? seenRequests.get(milestone.requestId) : undefined;
+    if (seen) return seen === `${leadId}:${milestone.kind}`
+      ? { duplicate: true, conflict: false, stoppedEnrollments: 0, stage: null }
+      : { duplicate: false, conflict: true, stoppedEnrollments: 0, stage: null };
+    if (milestone.requestId) seenRequests.set(milestone.requestId, `${leadId}:${milestone.kind}`);
     calls.milestones.push({ leadId, milestone });
     const current = leads.find((l) => l.id === leadId)!;
     const { leadChangesForMilestone } = await import("../../../services/outbound/leadMilestones");
-    return { duplicate: false, stoppedEnrollments: stopState.count, stage: leadChangesForMilestone(milestone.kind, current).stage ?? null };
+    return { duplicate: false, conflict: false, stoppedEnrollments: stopState.count, stage: leadChangesForMilestone(milestone.kind, current).stage ?? null };
   },
   isActiveStaffMember: async (_s: unknown, id: string) => staffIds.has(id),
   listActiveStaff: async () => [{ id: "emp", displayName: "Emp" }],
@@ -231,6 +234,16 @@ describe("lead work routes", () => {
     const again = await logMilestone(json({ kind: "meeting_booked", requestId }), params("l1"));
     expect(again.status).toBe(200);
     expect((await again.json()).duplicate).toBe(true);
+    expect(calls.milestones).toHaveLength(1);
+    expect(calls.audits).toHaveLength(1);
+  });
+
+  it("a different milestone under a request id already used is refused, not reported logged", async () => {
+    as("Employee");
+    const requestId = "5d1e2f3a-4b5c-4d6e-8f70-8192a3b4c5d6";
+    expect((await logMilestone(json({ kind: "meeting_booked", requestId }), params("l1"))).status).toBe(201);
+    const changed = await logMilestone(json({ kind: "trial_started", requestId }), params("l1"));
+    expect(changed.status).toBe(409);
     expect(calls.milestones).toHaveLength(1);
     expect(calls.audits).toHaveLength(1);
   });

@@ -1,7 +1,7 @@
 "use client";
 
 import { Filter, PhoneCall, Users, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../auth/AuthProvider";
 import { SectionHeader } from "../../components/layout/SectionHeader";
 import { Card } from "../../components/ui/Card";
@@ -78,23 +78,31 @@ function LogMilestoneForm(props: { leadId: string; onLogged: () => void }) {
   const [note, setNote] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // One id per draft: if the answer is lost and the user clicks Log again, the server records it once.
-  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  // One id per draft: if the answer is lost and the user clicks Log again on the unchanged draft, the
+  // server records it once. Any edit makes a new draft with a new id, so a changed milestone is never
+  // swallowed as a repeat of the first one.
+  const requestId = useRef(crypto.randomUUID());
+  const edit = <T,>(set: (value: T) => void) => (value: T) => { requestId.current = crypto.randomUUID(); set(value); };
 
   const submit = async () => {
+    const submittedId = requestId.current;
+    const submittedKind = kind;
     setBusy(true);
     setMessage(null);
     const response = await fetch(`/api/crm/leads/${props.leadId}/milestones`, {
       method: "POST", credentials: "include", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind, requestId, ...(occurredAt ? { occurredAt: new Date(occurredAt).toISOString() } : {}), ...(note.trim() ? { note: note.trim() } : {}) }),
+      body: JSON.stringify({ kind, requestId: submittedId, ...(occurredAt ? { occurredAt: new Date(occurredAt).toISOString() } : {}), ...(note.trim() ? { note: note.trim() } : {}) }),
     }).catch(() => null);
     const data = (await response?.json().catch(() => null)) as { error?: string; stoppedEnrollments?: number } | null;
     setBusy(false);
     if (response?.status === 201 || response?.status === 200) {
-      setNote("");
-      setOccurredAt("");
-      setRequestId(crypto.randomUUID());
-      setMessage(`${MILESTONE_LABELS[kind]} logged.${data?.stoppedEnrollments ? " Outreach emails to this lead are stopped." : ""}`);
+      // Clear the form only if it still holds the draft that was sent; later edits are kept.
+      if (requestId.current === submittedId) {
+        setNote("");
+        setOccurredAt("");
+        requestId.current = crypto.randomUUID();
+      }
+      setMessage(`${MILESTONE_LABELS[submittedKind]} logged.${data?.stoppedEnrollments ? " Outreach emails to this lead are stopped." : ""}`);
       props.onLogged();
       return;
     }
@@ -103,11 +111,11 @@ function LogMilestoneForm(props: { leadId: string; onLogged: () => void }) {
 
   return (
     <div data-testid="log-milestone" className="mt-2 flex flex-wrap items-center gap-2">
-      <select aria-label="Milestone" className={input} value={kind} onChange={(e) => setKind(e.target.value as MilestoneKind)}>
+      <select aria-label="Milestone" className={input} value={kind} onChange={(e) => edit(setKind)(e.target.value as MilestoneKind)}>
         {MILESTONE_KINDS.map((k) => <option key={k} value={k}>{MILESTONE_LABELS[k]}</option>)}
       </select>
-      <input aria-label="When" type="datetime-local" className={input} value={occurredAt} onChange={(e) => setOccurredAt(e.target.value)} />
-      <input aria-label="Milestone note" className={`${input} min-w-0 flex-1`} maxLength={MAX_MILESTONE_NOTE} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+      <input aria-label="When" type="datetime-local" className={input} value={occurredAt} onChange={(e) => edit(setOccurredAt)(e.target.value)} />
+      <input aria-label="Milestone note" className={`${input} min-w-0 flex-1`} maxLength={MAX_MILESTONE_NOTE} placeholder="Note (optional)" value={note} onChange={(e) => edit(setNote)(e.target.value)} />
       <button type="button" disabled={busy} onClick={() => void submit()} className="rounded-md bg-[#8B1E2D] px-3 py-1 text-xs font-semibold text-white disabled:opacity-50">Log</button>
       {message ? <p className="w-full text-xs text-[#5F6B73]">{message}</p> : null}
     </div>

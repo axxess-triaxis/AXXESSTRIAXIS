@@ -2,7 +2,8 @@
 --
 -- 1. record_lead_milestone: the milestone insert, the stop of the lead's active outreach enrollments and
 --    the forward stage move commit together or not at all. A client request id makes a retry a no-op,
---    so a failed or repeated request cannot count the same meeting twice in the funnel. The stage move
+--    so a failed or repeated request cannot count the same meeting twice in the funnel. A request id
+--    reused for a different lead, kind or note is refused (conflict), never reported as logged. The stage move
 --    is conditional on the stage the database holds at that moment, under a row lock, so a concurrent
 --    edit is never moved backwards. The stage rule itself (which stages move, and to what) is passed in
 --    by the server from src/services/outbound/leadMilestones.ts, so it is written down once.
@@ -10,9 +11,12 @@
 --    lock on the organization + email and organization + phone, looks again, and inserts only if no
 --    lead has that email or phone. Two agents reporting the same new contact at once get one lead.
 --    (Email locks are always taken before phone locks, so two calls cannot wait on each other.)
+--    apply_agent_lead_patch fills an existing lead's blank email or phone under the same locks and
+--    checks again that no other lead has that contact, so a fill and a creation cannot make two leads
+--    with one contact. The whole patch applies only if the lead is unchanged since the agent read it.
 -- 3. lead_milestone_counts: the funnel's meeting and trial counts as a database aggregate, so they are
 --    not cut short by the API row limit.
--- All three run as the service role only; no other role may execute them.
+-- All of them run as the service role only; no other role may execute them.
 
 alter table public.lead_milestones add column if not exists request_id uuid;
 create unique index if not exists lead_milestones_request_uidx
@@ -53,8 +57,16 @@ begin
     returning id into v_milestone_id;
 
   if v_milestone_id is null then
-    -- A retry of a request that already committed: everything it did is already in place.
-    return jsonb_build_object('duplicate', true, 'stopped_enrollments', 0, 'stage', null);
+    -- The request id is taken. A retry of the same request: everything it did is already in place.
+    -- A different draft under the same id: refuse it, so the caller never reports an event that was not stored.
+    if exists (
+      select 1 from public.lead_milestones
+      where organization_id = p_organization_id and request_id = p_request_id
+        and lead_id = p_lead_id and kind = p_kind and note is not distinct from p_note
+    ) then
+      return jsonb_build_object('duplicate', true, 'conflict', false, 'stopped_enrollments', 0, 'stage', null);
+    end if;
+    return jsonb_build_object('duplicate', false, 'conflict', true, 'stopped_enrollments', 0, 'stage', null);
   end if;
 
   update public.outreach_enrollments
@@ -72,6 +84,7 @@ begin
 
   return jsonb_build_object(
     'duplicate', false,
+    'conflict', false,
     'stopped_enrollments', v_stopped,
     'stage', case when v_moved > 0 then p_to_stage else null end
   );
@@ -133,6 +146,57 @@ begin
 end;
 $$;
 
+create or replace function public.apply_agent_lead_patch(
+  p_organization_id uuid,
+  p_lead_id uuid,
+  p_expected_updated_at timestamptz,
+  p_patch jsonb
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_patch jsonb := p_patch;
+  v_dropped text[] := array[]::text[];
+  v_id uuid;
+begin
+  -- The same locks, in the same order, as find_or_create_agent_lead.
+  if v_patch ? 'contact_email' then
+    perform pg_advisory_xact_lock(hashtextextended('crm_lead_contact:' || p_organization_id || ':email:' || (v_patch->>'contact_email'), 0));
+  end if;
+  if v_patch ? 'contact_phone_e164' then
+    perform pg_advisory_xact_lock(hashtextextended('crm_lead_contact:' || p_organization_id || ':phone:' || (v_patch->>'contact_phone_e164'), 0));
+  end if;
+  -- A contact another lead already holds is not copied onto this one.
+  if v_patch ? 'contact_email' and exists (
+    select 1 from public.crm_leads where organization_id = p_organization_id and id <> p_lead_id and contact_email = v_patch->>'contact_email'
+  ) then
+    v_patch := v_patch - 'contact_email';
+    v_dropped := v_dropped || 'contact_email';
+  end if;
+  if v_patch ? 'contact_phone_e164' and exists (
+    select 1 from public.crm_leads where organization_id = p_organization_id and id <> p_lead_id and contact_phone_e164 = v_patch->>'contact_phone_e164'
+  ) then
+    v_patch := v_patch - 'contact_phone_e164';
+    v_dropped := v_dropped || 'contact_phone_e164';
+  end if;
+
+  update public.crm_leads c set
+    contact_name = case when v_patch ? 'contact_name' then v_patch->>'contact_name' else c.contact_name end,
+    organization_name = case when v_patch ? 'organization_name' then v_patch->>'organization_name' else c.organization_name end,
+    country = case when v_patch ? 'country' then v_patch->>'country' else c.country end,
+    contact_email = case when v_patch ? 'contact_email' then v_patch->>'contact_email' else c.contact_email end,
+    contact_phone_e164 = case when v_patch ? 'contact_phone_e164' then v_patch->>'contact_phone_e164' else c.contact_phone_e164 end,
+    stage = case when v_patch ? 'stage' then v_patch->>'stage' else c.stage end,
+    updated_at = now()
+  where c.id = p_lead_id and c.organization_id = p_organization_id and c.updated_at = p_expected_updated_at
+  returning c.id into v_id;
+
+  return jsonb_build_object('applied', v_id is not null, 'dropped', to_jsonb(v_dropped));
+end;
+$$;
+
 create or replace function public.lead_milestone_counts(p_organization_id uuid, p_since timestamptz)
 returns table (kind text, total bigint)
 language sql
@@ -148,7 +212,9 @@ $$;
 
 revoke all on function public.record_lead_milestone(uuid, uuid, text, timestamptz, text, uuid, uuid, text[], text) from public, anon, authenticated;
 revoke all on function public.find_or_create_agent_lead(uuid, text, text, jsonb) from public, anon, authenticated;
+revoke all on function public.apply_agent_lead_patch(uuid, uuid, timestamptz, jsonb) from public, anon, authenticated;
 revoke all on function public.lead_milestone_counts(uuid, timestamptz) from public, anon, authenticated;
 grant execute on function public.record_lead_milestone(uuid, uuid, text, timestamptz, text, uuid, uuid, text[], text) to service_role;
 grant execute on function public.find_or_create_agent_lead(uuid, text, text, jsonb) to service_role;
+grant execute on function public.apply_agent_lead_patch(uuid, uuid, timestamptz, jsonb) to service_role;
 grant execute on function public.lead_milestone_counts(uuid, timestamptz) to service_role;

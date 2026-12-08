@@ -4,7 +4,7 @@ import type { AgentScope } from "../../security/agentScope";
 const LEAD = "11111111-2222-3333-4444-555555555555";
 const CONNECTION = "99999999-8888-7777-6666-555555555555";
 const state = {
-  lead: null as null | { id: string; ownerUserId?: string; title: string; stage?: string },
+  lead: null as null | { id: string; ownerUserId?: string; title: string; stage?: string; status?: string },
   stops: [] as Array<{ org: string; lead: string; reason: string }>,
   leadPatches: [] as Array<Record<string, unknown>>,
   audits: [] as Array<Record<string, unknown>>,
@@ -12,6 +12,8 @@ const state = {
   upserts: [] as Array<{ org: string; owner?: string; input: Record<string, unknown> }>,
   conversations: [] as Array<{ org: string; connection: string | null; input: Record<string, unknown> }>,
   duplicate: false,
+  /** For a duplicate: the lead and direction it was first stored with; defaults to the request's own. */
+  stored: null as { leadId: string; direction: string } | null,
 };
 
 vi.mock("../../repositories/leadContextRepository", () => ({
@@ -28,7 +30,8 @@ vi.mock("../../repositories/leadContextRepository", () => ({
   },
   recordConversation: async (org: string, connection: string | null, input: Record<string, unknown>) => {
     state.conversations.push({ org, connection, input });
-    return { id: state.duplicate ? "c-old" : "c-new", duplicate: state.duplicate };
+    if (!state.duplicate) return { id: "c-new", duplicate: false };
+    return { id: "c-old", duplicate: true, stored: state.stored ?? { leadId: String(input.leadId), direction: String(input.direction) } };
   },
 }));
 
@@ -71,7 +74,7 @@ describe("lead context tools", () => {
     state.leadPatches = [];
     state.audits = [];
     moveState.active = 1; moveState.dbStage = "new";
-    state.searches.length = 0; state.upserts.length = 0; state.conversations.length = 0; state.duplicate = false;
+    state.searches.length = 0; state.upserts.length = 0; state.conversations.length = 0; state.duplicate = false; state.stored = null;
   });
 
   it("are auto tools, each behind its own capability", () => {
@@ -155,6 +158,25 @@ describe("lead context tools", () => {
     expect(body(await call("log_conversation", stillScope, args)).applied).toEqual(["stopped_1_enrollments"]);
     expect(moveState.dbStage).toBe("proposal");
     expect(state.audits).toEqual([]);
+  });
+
+  it("refuses an externalId already stored for another lead or direction, and changes nothing", async () => {
+    state.lead = { id: LEAD, ownerUserId: "u-owner", title: "Acme - Asha", stage: "new" };
+    const args = { leadId: LEAD, channel: "voice", direction: "inbound", source: "callismatic", externalId: "call-42", summary: "Call me back." };
+    state.duplicate = true;
+    state.stored = { leadId: "00000000-0000-4000-8000-0000000000ff", direction: "inbound" };
+    expect((await call("log_conversation", stillScope, args)).isError).toBe(true);
+    state.stored = { leadId: LEAD, direction: "outbound" };
+    expect((await call("log_conversation", stillScope, args)).isError).toBe(true);
+    expect(state.stops).toEqual([]);
+    expect(state.leadPatches).toEqual([]);
+  });
+
+  it("a closed lead still at new keeps its stage on an inbound conversation", async () => {
+    state.lead = { id: LEAD, ownerUserId: "u-owner", title: "Acme - Asha", stage: "new", status: "lost" };
+    const args = { leadId: LEAD, channel: "sms", direction: "inbound", source: "omnidamus", externalId: "omnidamus:e9", summary: "Stop." };
+    expect(body(await call("log_conversation", stillScope, args)).applied).toEqual(["stopped_1_enrollments"]);
+    expect(state.leadPatches).toEqual([]);
   });
 
   it("an outbound conversation or a lead past new changes no stage and stops nothing outbound", async () => {

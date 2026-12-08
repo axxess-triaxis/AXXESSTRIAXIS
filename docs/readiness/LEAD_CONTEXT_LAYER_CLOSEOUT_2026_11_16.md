@@ -17,7 +17,7 @@ Phase 1 is a shared lead memory: one timeline per lead that every agent reads an
 ## What changed
 | File | Change |
 |---|---|
-| `supabase/migrations/20261116120000_lead_conversations.sql` | New append-only table `lead_conversations`: channel, direction, source, external id, summary (at most 2,000 characters), time, and the agent connection. It has a unique index on (organization, source, external id), so a retry is not stored twice. RLS on: senior members read everything, staff read their own leads. There is no write policy; only the server writes. |
+| `supabase/migrations/20261116120000_lead_conversations.sql` | New append-only table `lead_conversations`: channel, direction, source, external id, summary (at most 2,000 characters), time, and the agent connection. It has a unique index on (organization, source, external id), so a retry that sends the same source and a non-empty external id is not stored twice. A conversation sent without an external id is stored again on every retry. The same external id sent for a different lead or direction is refused. RLS on: senior members read everything, staff read their own leads. There is no write policy; only the server writes. |
 | `src/services/crm/leadContext.ts` | Pure rules: validating an upsert and a conversation, and `agentLeadPatch`, which defines what an agent may change. |
 | `src/repositories/leadContextRepository.ts` | Finds a lead by exact email or phone, search, the agent upsert, the idempotent conversation insert, and `loadLeadContext`. That one timeline combines contact attempts, audit changes, replies, milestones and conversations. |
 | `src/services/agents/leadTools.ts` | Four MCP tools: `get_lead_context`, `search_leads`, `upsert_lead` and `log_conversation`. |
@@ -41,7 +41,7 @@ Phase 1 is a shared lead memory: one timeline per lead that every agent reads an
 - The copilot cannot use `upsert_lead` or `log_conversation`. People edit leads on the Leads page.
 
 ## What did not change
-- STILL, Callismatic and Omnidamus are not connected yet. That is Phases 2 and 3.
+- STILL, Callismatic and Omnidamus do not write to the lead context through MCP yet. That is Phases 2 and 3. Callismatic already receives the lead timeline: the agent-call route sends a short brief of it as the call's `context` (`src/services/crm/leadBrief.ts`).
 - No UI change. The Leads page history does not show conversations yet; it will once conversations exist (Phase 2).
 - Callismatic's Google Sheet sync is untouched.
 

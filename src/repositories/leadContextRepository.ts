@@ -88,9 +88,10 @@ const PATCH_ATTEMPTS = 3;
  * Creates the lead if no lead has this email or phone, else fills blanks and moves it forward under the
  * agent rules in agentLeadPatch. A new lead is owned by the human who issued the agent's key.
  * Creation is serialised in the database per organization and contact (find_or_create_agent_lead), so
- * two agents reporting the same new contact at once get one lead. The patch is applied only if the lead
- * is unchanged since it was read (updated_at); otherwise it is recomputed from the current row, so an
- * agent never overwrites a person's newer decision.
+ * two agents reporting the same new contact at once get one lead. The patch (apply_agent_lead_patch) is
+ * applied only if the lead is unchanged since it was read (updated_at); otherwise it is recomputed from
+ * the current row, so an agent never overwrites a person's newer decision. A contact another lead
+ * already holds is not copied onto this one.
  */
 export async function upsertAgentLead(organizationId: string, ownerUserId: string | undefined, input: UpsertLeadInput): Promise<UpsertResult> {
   ensureConfigured();
@@ -121,31 +122,48 @@ export async function upsertAgentLead(organizationId: string, ownerUserId: strin
 
   for (let attempt = 0; attempt < PATCH_ATTEMPTS; attempt += 1) {
     const patch = agentLeadPatch(existingFields(existing), input);
-    const changed = Object.keys(patch);
-    if (!changed.length) return { lead: existing, created: false, changed };
-    const rows = await supabaseAdminRest<LeadRow[]>("crm_leads", {
-      method: "PATCH",
-      query: new URLSearchParams({
-        organization_id: `eq.${organizationId}`, id: `eq.${existing.id}`, updated_at: `eq.${existing.updatedAt}`, select: LEAD_SELECT,
-      }),
-      body: { ...patch, updated_at: new Date().toISOString() },
+    if (!Object.keys(patch).length) return { lead: existing, created: false, changed: [] };
+    // Applied in the database under the same per-contact locks as creation: an email or phone that
+    // another lead already holds is dropped, so a fill and a concurrent creation never make two leads
+    // with one contact. The patch applies only if the lead is unchanged since it was read.
+    const outcome = await supabaseAdminRest<{ applied: boolean; dropped: string[] }>("rpc/apply_agent_lead_patch", {
+      method: "POST",
+      body: { p_organization_id: organizationId, p_lead_id: existing.id, p_expected_updated_at: existing.updatedAt, p_patch: patch },
     });
-    if (rows[0]) return { lead: toLead(rows[0]), created: false, changed };
     const current = await getContextLead(organizationId, existing.id);
     if (!current) throw new Error("The lead was removed while it was being updated.");
+    if (outcome?.applied) {
+      const dropped = new Set(outcome.dropped ?? []);
+      return { lead: current, created: false, changed: Object.keys(patch).filter((key) => !dropped.has(key)) };
+    }
     existing = current;
   }
   throw new Error("The lead kept changing while it was being updated; try again.");
 }
 
-/** Appends one conversation; a repeat of the same (source, externalId) is reported, not stored twice. */
-export async function recordConversation(organizationId: string, agentConnectionId: string | null, input: ConversationInput): Promise<{ id: string | null; duplicate: boolean }> {
+export type RecordedConversation = {
+  id: string | null; duplicate: boolean;
+  /** For a duplicate: the lead and direction the conversation was first stored with. */
+  stored?: { leadId: string; direction: string };
+};
+
+async function findConversation(organizationId: string, source: string, externalId: string) {
+  const rows = await supabaseAdminRest<{ id: string; lead_id: string; direction: string }[]>("lead_conversations", { query: new URLSearchParams({
+    organization_id: `eq.${organizationId}`, source: `eq.${source}`, external_id: `eq.${externalId}`, select: "id,lead_id,direction",
+  }) });
+  return rows[0] ? { id: rows[0].id, duplicate: true, stored: { leadId: rows[0].lead_id, direction: rows[0].direction } } : null;
+}
+
+/**
+ * Appends one conversation; a repeat of the same (source, externalId) is reported, not stored twice,
+ * together with the lead and direction it was stored with, so the caller can tell a retry from a
+ * different conversation sent under a reused id.
+ */
+export async function recordConversation(organizationId: string, agentConnectionId: string | null, input: ConversationInput): Promise<RecordedConversation> {
   ensureConfigured();
   if (input.externalId) {
-    const existing = await supabaseAdminRest<{ id: string }[]>("lead_conversations", { query: new URLSearchParams({
-      organization_id: `eq.${organizationId}`, source: `eq.${input.source}`, external_id: `eq.${input.externalId}`, select: "id",
-    }) });
-    if (existing[0]) return { id: existing[0].id, duplicate: true };
+    const existing = await findConversation(organizationId, input.source, input.externalId);
+    if (existing) return existing;
   }
   try {
     const rows = await supabaseAdminRest<{ id: string }[]>("lead_conversations", {
@@ -159,8 +177,11 @@ export async function recordConversation(organizationId: string, agentConnection
     });
     return { id: rows[0]?.id ?? null, duplicate: false };
   } catch (error) {
-    // A concurrent retry lost the race to the unique index: the conversation is already stored.
-    if (error instanceof Error && / 409 /.test(error.message)) return { id: null, duplicate: true };
+    // A concurrent request won the race to the unique index: report the row it stored.
+    if (input.externalId && error instanceof Error && / 409 /.test(error.message)) {
+      const stored = await findConversation(organizationId, input.source, input.externalId);
+      if (stored) return stored;
+    }
     throw error;
   }
 }

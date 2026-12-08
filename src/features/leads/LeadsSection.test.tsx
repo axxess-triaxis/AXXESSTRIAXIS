@@ -90,6 +90,32 @@ describe("LeadsSection", () => {
     expect(JSON.parse(String((post?.[1] as RequestInit).body))).toEqual({ kind: "meeting_booked", note: "Demo Tue", requestId: expect.stringMatching(/^[0-9a-f-]{36}$/) });
   });
 
+  it("resends an unchanged draft with the same request id, and an edited draft with a new one", async () => {
+    const fetchMock = stubApi();
+    const sent: string[] = [];
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/milestones") && init?.method === "POST") {
+        sent.push(JSON.parse(String(init.body)).requestId);
+        throw new Error("network lost"); // the answer never arrives
+      }
+      const body = url.includes("/history") ? { history: [] } : url.includes("call-queue") ? queue : { leads };
+      return { ok: true, status: 200, json: async () => body };
+    });
+    render(<LeadsSection />);
+    fireEvent.click(await screen.findByText("Acme - Asha"));
+    await screen.findByText("No contact or changes yet.");
+    fireEvent.click(screen.getByRole("button", { name: "Log" }));
+    await screen.findByText("Could not log it.");
+    fireEvent.click(screen.getByRole("button", { name: "Log" }));
+    await waitFor(() => expect(sent).toHaveLength(2));
+    fireEvent.change(screen.getByLabelText("Milestone"), { target: { value: "trial_started" } });
+    await waitFor(() => expect((screen.getByRole("button", { name: "Log" }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: "Log" }));
+    await waitFor(() => expect(sent).toHaveLength(3));
+    expect(sent[1]).toBe(sent[0]);
+    expect(sent[2]).not.toBe(sent[0]);
+  });
+
   it("shows the server's error when a milestone is refused", async () => {
     const fetchMock = stubApi();
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {

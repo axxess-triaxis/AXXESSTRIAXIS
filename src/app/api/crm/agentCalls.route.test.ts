@@ -37,10 +37,16 @@ vi.mock("../../../repositories/agentCallRepository", () => ({
   setAgentCallJobStatus: async (_s: unknown, jobId: string, change: Record<string, unknown>) => { calls.statuses.push({ jobId, ...change }); },
   latestAgentCallJobs: async () => new Map([["l1", { id: "job-1", leadId: "l1", status: "completed", outcome: "interested" }]]),
 }));
+const history = { mode: "ready" as "ready" | "hang" | "reassign" };
 vi.mock("../../../repositories/leadContextRepository", () => ({
-  loadLeadContext: async (_org: string, id: string) => (id === "l1"
-    ? { lead: { id }, timeline: [{ kind: "milestone", at: "2026-11-14T09:00:00Z", milestone: "meeting_booked", note: "Demo Tue" }] }
-    : null),
+  loadLeadContext: async (_org: string, id: string) => {
+    if (history.mode === "hang") return new Promise(() => undefined);
+    // A senior reassigns the lead away from the caller while its history is being read.
+    if (history.mode === "reassign") leads = leads.map((l) => (l.id === id ? { ...l, ownerUserId: "other" } : l));
+    return id === "l1"
+      ? { lead: { id }, timeline: [{ kind: "milestone", at: "2026-11-14T09:00:00Z", milestone: "meeting_booked", note: "Demo Tue" }] }
+      : null;
+  },
 }));
 
 vi.mock("../../../repositories/orgAgentSettingsRepository", () => ({
@@ -65,6 +71,7 @@ describe("agent call route", () => {
     vi.setSystemTime(TEN_IST);
     leads = [lead(), lead({ id: "l2", ownerUserId: "other" })];
     suppressedAi = new Set();
+    history.mode = "ready";
     state.start = { ok: true };
     state.configured = true;
     settings = { ...DEFAULT_AGENT_SETTINGS, callismaticEnabled: true };
@@ -85,6 +92,24 @@ describe("agent call route", () => {
     expect(calls.recorded).toEqual([expect.objectContaining({ leadId: "l1", decision: "refused", channel: "voice_ai" })]);
     expect(calls.created).toEqual([]);
     expect(calls.started).toEqual([]);
+  });
+
+  it("a history read that does not answer in time does not hold up the call; it goes without the brief", async () => {
+    registered();
+    as("Employee");
+    history.mode = "hang";
+    const res = await POST(req(), params("l1"));
+    expect(res.status).toBe(202);
+    expect(calls.started).toEqual([expect.objectContaining({ leadId: "l1", context: undefined })]);
+  }, 10_000);
+
+  it("does not send the lead's history if the caller lost sight of the lead while it was read", async () => {
+    registered();
+    as("Employee");
+    history.mode = "reassign";
+    const res = await POST(req(), params("l1"));
+    expect(res.status).toBe(202);
+    expect(calls.started).toEqual([expect.objectContaining({ leadId: "l1", context: undefined })]);
   });
 
   it("once registrations are recorded, starts the job and logs an allowed voice_ai attempt", async () => {

@@ -198,7 +198,8 @@ export async function updateEnrollment(organizationId: string, id: string, patch
   await supabaseAdminRest("outreach_enrollments", {
     method: "PATCH",
     prefer: "return=minimal",
-    query: new URLSearchParams({ organization_id: `eq.${organizationId}`, id: `eq.${id}` }),
+    // Only a still-active enrollment: a milestone or reply that stopped it after the tick loaded it stays stopped.
+    query: new URLSearchParams({ organization_id: `eq.${organizationId}`, id: `eq.${id}`, status: "eq.active" }),
     body: {
       ...(patch.stepIndex === undefined ? {} : { step_index: patch.stepIndex }),
       next_send_at: patch.nextSendAt?.toISOString() ?? null,

@@ -84,7 +84,8 @@ export async function updateLeadFromReply(organizationId: string, leadId: string
 export async function moveLeadStageIf(organizationId: string, leadId: string, fromStage: string, toStage: string): Promise<boolean> {
   const rows = await supabaseAdminRest<{ id: string }[]>("crm_leads", {
     method: "PATCH",
-    query: new URLSearchParams({ organization_id: `eq.${organizationId}`, id: `eq.${leadId}`, stage: `eq.${fromStage}`, select: "id" }),
+    // A won or lost lead keeps its stage, also if it closed after the caller read it.
+    query: new URLSearchParams({ organization_id: `eq.${organizationId}`, id: `eq.${leadId}`, stage: `eq.${fromStage}`, status: "not.in.(won,lost)", select: "id" }),
     body: { stage: toStage, updated_at: new Date().toISOString() },
   });
   return rows.length > 0;

@@ -20,7 +20,7 @@ describe("lead milestones in the repositories", () => {
   it("records a milestone, its outreach stop and stage move in one database call, with the stage rule", async () => {
     rowsFor = () => ({ duplicate: false, stopped_enrollments: 2, stage: "qualifying" }) as never;
     const result = await recordMilestone(scope as never, "l1", { kind: "meeting_booked", occurredAt: "2026-11-15T10:00:00.000Z", note: "Demo", requestId: "r-1" });
-    expect(result).toEqual({ duplicate: false, stoppedEnrollments: 2, stage: "qualifying" });
+    expect(result).toEqual({ duplicate: false, conflict: false, stoppedEnrollments: 2, stage: "qualifying" });
     expect(calls).toEqual([{ table: "rpc/record_lead_milestone", options: { method: "POST", body: {
       p_organization_id: "org-1", p_lead_id: "l1", p_kind: "meeting_booked", p_occurred_at: "2026-11-15T10:00:00.000Z", p_note: "Demo",
       p_recorded_by: "u1", p_request_id: "r-1", p_from_stages: ["new"], p_to_stage: "qualifying",
@@ -30,8 +30,14 @@ describe("lead milestones in the repositories", () => {
   it("reports a repeated request as a duplicate that changed nothing", async () => {
     rowsFor = () => ({ duplicate: true, stopped_enrollments: 0, stage: null }) as never;
     const result = await recordMilestone(scope as never, "l1", { kind: "trial_started", occurredAt: "2026-11-15T10:00:00.000Z", note: null, requestId: "r-1" });
-    expect(result).toEqual({ duplicate: true, stoppedEnrollments: 0, stage: null });
+    expect(result).toEqual({ duplicate: true, conflict: false, stoppedEnrollments: 0, stage: null });
     expect(calls[0].options.body).toMatchObject({ p_from_stages: ["new", "qualifying"], p_to_stage: "proposal" });
+  });
+
+  it("reports a request id reused for a different milestone as a conflict", async () => {
+    rowsFor = () => ({ duplicate: false, conflict: true, stopped_enrollments: 0, stage: null }) as never;
+    const result = await recordMilestone(scope as never, "l1", { kind: "trial_started", occurredAt: "2026-11-15T10:00:00.000Z", note: null, requestId: "r-1" });
+    expect(result).toEqual({ duplicate: false, conflict: true, stoppedEnrollments: 0, stage: null });
   });
 
   it("adds milestones to the lead history and leaves their audit rows out", async () => {
