@@ -22,6 +22,30 @@ Adopted 2026-12-06 on the founder's instruction: "We have transferred all code f
 4. **Deploy target and its current state.** Under the founder's 2026-12-01 ruling, new deployments go to Render + Firebase (migration plan in PR #615, not yet merged). State on 2026-12-06, from `main` at `554d7d68`: `render.yaml` defines three Render staging services (landing, investor, lite) with `autoDeploy: false` and no deploy hook, so they deploy only by hand from Render; the repo has no Firebase configuration; production still deploys through `.github/workflows/deploy-production.yml` to Vercel, which has refused deploys since 2026-11-30 ("Account is blocked"). Until the hosted Render + Firebase deploy step exists, the pipeline ends at "merged with CI green". Nobody works around that gap with a local deploy. In that period the live check before the next merge (Merge When Ready) is replaced by every `main` workflow passing on the merge commit, except the blocked Vercel deploy; each closeout records that no live check was possible.
 5. **Exceptions.** Hosted migrations, production data, secrets, accounts and console settings keep their own rules (Approval Load item 4). Any step that has to break items 1 to 3 needs the founder's yes in the current conversation plus the five items of the Production Gate Bypass rule, stated before the step.
 
+### MCP and Skills from the Marketplaces -- Standing Rule
+
+Added 2026-12-08 on the founder's instruction: "Use MCP marketplace plugin whenever MCPs/skills required." This is the
+umbrella rule for every Triaxis repository; each repository's `CLAUDE.md` points here instead of repeating it.
+
+1. **Marketplace first.** When a task needs an MCP server, a connector or a skill, look in the two marketplaces
+   before writing or wiring one by hand:
+   - **MCPmarket** (the `MCP_Market_Hub` connector): the tools and skills set up for this account, and its Drives
+     search for company files, policies and past work.
+   - **The Claude plugin marketplace**: plugins and skills installed through Claude Code (`/plugin`, or the plugin
+     search in a cloud session).
+2. **Use what is there.** If either marketplace has a fit, use it. Prefer one that is already enabled for the
+   account; otherwise name the plugin or connector and ask the founder to enable it (enabling is the founder's step).
+   Until it is enabled, that part of the task is blocked: say so in the closeout, and do not hand-build a substitute
+   for an item that exists but is not enabled yet.
+3. **Build only when neither has it.** A hand-built MCP server or skill is allowed only when neither marketplace has
+   a fit. The closeout records what was searched and why nothing fit.
+4. **Same gates as any dependency.** A marketplace plugin, connector or skill is third-party code. Read what it
+   does and which tools and hosts it reaches before using it. Keys go in the connector's own settings or the
+   environment's secrets, never in code, config, chat or a commit. Critical actions it can take still need the
+   founder's approval under Approval Load.
+5. **Record it.** The decision ledger row or closeout names the marketplace item used (or the search that found
+   none), so the evidence chain shows where each tool came from.
+
 ### Standing Agent Governance Rules -- Quick Reference
 
 Added 2026-08-20 per Paxel's recommendation to make these rules unmissable rather than requiring a scroll
@@ -46,6 +70,10 @@ its own cloud session and branch, and a filled exception template for every gate
 Added 2026-11-25: every session follows **Approval Load** below -- Auto-fix on without asking, reversible
 steps done without asking, approvals batched, and critical actions still asked every time -- and **Merge When
 Ready**: a fully ready PR is merged without waiting for a request.
+
+Added 2026-12-08: when a task needs an MCP server, connector or skill, use **the marketplaces first** (MCPmarket or
+the Claude plugin marketplace) and build one only when neither has a fit -- see "MCP and Skills from the
+Marketplaces" above. This is the umbrella rule for every Triaxis repository.
 
 Added 2026-12-06: **Cloud-Only Code and Fixed Cloud Pipeline** -- no code on a local machine; every change goes cloud
 session -> PR -> CI gates -> merge -> hosted deploy -> live check, with no local push or local deploy.

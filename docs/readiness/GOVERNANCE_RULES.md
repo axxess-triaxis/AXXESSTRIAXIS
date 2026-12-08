@@ -39,6 +39,13 @@ Every change follows one path: cloud session -> branch -> PR -> GitHub Actions c
 merge to `main` -> hosted deploy -> live check against the deployed SHA. Full rule, deploy target (Render + Firebase)
 and what is not built yet: `CLAUDE.md`, "Cloud-Only Code and Fixed Cloud Pipeline -- Standing Rule".
 
+## MCP servers and skills from the marketplaces (2026-12-08)
+
+When a task needs an MCP server, connector or skill, use the MCPmarket connector or the Claude plugin marketplace
+first. Build one by hand only when neither has a fit, and say in the closeout what was searched. Marketplace items
+are third-party code: same review, secret-handling and approval gates as any dependency. Full rule: `CLAUDE.md`,
+"MCP and Skills from the Marketplaces -- Standing Rule". It is the umbrella rule for every Triaxis repository.
+
 ## Where each rule actually lives in `CLAUDE.md`
 
 - **Mandatory Plan-First Sessions** -- `CLAUDE.md`, under "Mandatory Plan-First Sessions -- Standing Rule"
