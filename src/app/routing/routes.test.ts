@@ -18,6 +18,12 @@ describe("enterprise route metadata", () => {
     expect(routeForPath("/workflow-records/approval-requests").section).toBe("tasks");
   });
 
+  it("maps the stack status page to an admin-only route", () => {
+    expect(routeForSection("stack-status").path).toBe("admin/stack");
+    expect(sectionFromPath("/admin/stack")).toBe("stack-status");
+    expect(routeForPath("/admin/stack").requiredRoles).toEqual(["Super Admin", "Organization Admin"]);
+  });
+
   it("maps Sprint 8 admin pages to role-protected routes", () => {
     expect(routeForSection("beta-readiness").path).toBe("admin/beta-readiness");
     expect(routeForSection("product-analytics").path).toBe("admin/product-analytics");
@@ -60,6 +66,12 @@ describe("enterprise route metadata", () => {
     expect(routeForPath("/approvals").requiresAuth).toBe(true);
     expect(routeForSection("approvals").path).toBe("approvals");
     expect(routeForSection("approvals").label).toBe("Approvals & Governance");
+  });
+
+  it("maps the Lead sourcing page to a senior-only route under CRM (2026-11-18)", () => {
+    expect(routeForSection("lead-sourcing").path).toBe("crm/lead-sourcing");
+    expect(sectionFromPath("/crm/lead-sourcing")).toBe("lead-sourcing");
+    expect(routeForPath("/crm/lead-sourcing").requiredRoles).toEqual(["Super Admin", "Organization Admin", "Executive", "Manager"]);
   });
 
   it("routes Employees to a section they can act on instead of a mostly-locked dashboard", () => {

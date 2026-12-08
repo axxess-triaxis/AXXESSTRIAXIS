@@ -94,10 +94,11 @@ export const ProjectsSection = () => {
 
   const canManageProjects = Boolean(user && ["Super Admin", "Organization Admin", "Executive", "Manager"].includes(user.role));
 
+  // The save handlers clear the toast before saving and then set a success toast before calling
+  // this reload, so clearing it here too would hide every "... created." / "... updated." message.
   const loadProjects = useCallback(async () => {
     if (!scope) return;
     setLoading(true);
-    setToast(null);
     try {
       const [projectRows, programRows, userRows, organizationRows] = await Promise.all([
         applicationServices.projectsRepository.list(scope),
@@ -349,7 +350,7 @@ export const ProjectsSection = () => {
                                 </div>
                                 <div className="text-right">
                                   <div className="text-[10px] text-[#5F6B73]">Due</div>
-                                  <div className="font-mono text-[11px] text-[#0F1117]">{project.dueDate?.slice(5) ?? "TBD"}</div>
+                                  <div className="font-mono text-[11px] text-[#0F1117]">{project.dueDate?.slice(5, 10) ?? "TBD"}</div>
                                 </div>
                               </div>
                             </button>

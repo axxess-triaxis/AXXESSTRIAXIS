@@ -38,6 +38,8 @@ number, existing closeout doc) -- not backfilled in bulk from memory or estimate
 | PAXEL-REPORT-20 | Paxel behavioral analysis report #20 (50 sessions, 2026-08-24) -- second decision-closure and release-gate-discipline read since Report #14 | Founder ran `curl -fsSL https://paxel.ycombinator.com/upload.sh \| bash` and pasted the report content, 2026-08-25 | Report content pasted into chat, 2026-08-25; public result URL `https://paxel.ycombinator.com/results/ozujtpcm` (no login required, not access-controlled) | N/A (artifact-logging only; no code implementation) | N/A | N/A (docs-only; no test suite applies) | N/A (not deploy-facing) | `docs/readiness/PAXEL_REPORT_20_BEHAVIORAL_ANALYSIS_2026_08_25.md` | Researched |
 | BETA-DEMO-FEEDBACK-SUBMISSIONS | Beta (`landing.triaxisventures.com`) and Demo (`investor.triaxisventures.com`) submitted to 3 external testing/critique platforms -- CanaryLaunch, ReviewLab, Feedbackqueue.dev | Founder message, 2026-08-25, reporting the submissions | N/A (founder-stated; platforms/submissions not independently researched or confirmed this session) | N/A (artifact-logging only; no code implementation) | N/A | N/A (docs-only; no test suite applies) | N/A (not deploy-facing) | `docs/readiness/BETA_DEMO_EXTERNAL_FEEDBACK_SUBMISSIONS_2026_08_25.md` | Researched |
 | GOVERNANCE-AUDITS-353-365 | Three point-in-time governance audits of merged PRs #353-#365: HITL decision visibility, plan-before-ship, diff size vs claimed change | None (session-generated audits, 2026-09-26/27; left untracked in `docs/findings/` and committed 2026-10-22 on founder approval) | `docs/readiness/HITL_AUDIT_PRS_353_365_2026_09_27.md`, `docs/readiness/PLAN_BEFORE_SHIP_AUDIT_PRS_353_365_2026_09_26.md`, `docs/readiness/SPAGHETTI_DIFF_SIZE_AUDIT_PRS_353_365_2026_09_26.md` (local git history + `docs/` only; GitHub API not used) | Branch `docs/governance-audits-2026-09` | Pending | N/A (docs-only; no test suite applies) | N/A (not deploy-facing) | The three audit files themselves | Researched |
+| ACCESS-AUDIT-INTEGRITY | Make access follow one source, limit `Super Admin` grants, make the audit log reliable | Approved plan-mode plan, `~/.claude/plans/transient-drifting-wilkinson.md` | `docs/readiness/STACK_PERSONA_ORCHESTRATION_AUDIT_2026_11_05.md` | `590e976`, branch `fix/access-and-audit-integrity` | #456 | Vitest 1890/1890 before merging `main`, full run on merged code left to CI, Playwright 6/6, API round 54/54, `verify-access-integrity.mjs` 44/44, local only | N/A, not deployed | `docs/readiness/ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md` | Code complete |
+| API-ROLE-CHECKS | Make "Access restricted" true at the API and the database | Approved plan-mode plan, `~/.claude/plans/transient-drifting-wilkinson.md` | `docs/readiness/STACK_PERSONA_ORCHESTRATION_AUDIT_2026_11_05.md` | `c68f63c`, `954271e`, branch `fix/api-role-checks` | #457, draft, stacked on #456 | Vitest 2033/2033, Playwright `auth`, `user-admin`, `audit-logs` 6/6 and gate specs, round 163/163, `verify-access-integrity.mjs` 105/105, local only | N/A, not deployed | `docs/readiness/API_ROLE_CHECKS_CLOSEOUT_2026_11_06.md` | Code complete |
 
 ## How to add a row
 
@@ -49,3 +51,22 @@ number, existing closeout doc) -- not backfilled in bulk from memory or estimate
    as "forgot to check," `Pending` reads as "known gap").
 4. Cross-link: if the row involved a scope/architecture call, add the matching row in
    `docs/readiness/DECISION_OUTCOME_LEDGER.md` and reference it back here.
+
+## Lead sourcing v2 (2026-11-19)
+
+| Issue ID | Title | Origin plan | Research artifact | Implementation commit(s) | PR | Test evidence | Deploy evidence | Closeout artifact | Final status |
+|---|---|---|---|---|---|---|---|---|---|
+| LEAD-SOURCING-V2 | Automatic discovery on schedules, auto-import | Approved plan-mode plan, `~/.claude/plans/i-need-to-log-eager-donut.md` | Bedrock and AgentCore research in the plan; staging runs `1c8c5775`, `1f823eb2`, `09a9ad4f` | `23b3c2b2`, `bfe64637`, `368cb82e` and the PR stack | #535, #536, #538, #539, #540 (merge `afd0c898`) | 2373 tests; 24 of 24 PR checks incl. Playwright | Vercel prod serving `afd0c898` (tick route 401 at 12:06 UTC); `axxess-lead-sourcing-prod` updated, 12:12 UTC tick clean | `LEAD_SOURCING_V2_PRODUCTION_CLOSEOUT_2026_11_19.md` | Shipped; first production schedule pending |
+
+## LangSmith tracing (2026-11-25)
+
+| Issue ID | Title | Origin plan | Research artifact | Implementation commit(s) | PR | Test evidence | Deploy evidence | Closeout artifact | Final status |
+|---|---|---|---|---|---|---|---|---|---|
+| LANGSMITH-TRACING | LangSmith tracing for the app's AI, developer machine only | Approved plan-mode plan, 2026-11-25 | The plan's Context section | `a6474ebf` | #584 | 2714 passed, 1 skipped (forks pool); 225 in the touched folders on final code | Run 45641421107: landing on attempt 1, investor and lite on attempt 2 | `docs/readiness/LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md` | Live verified on landing, investor and lite |
+| VITEST-EXIT-139 | Full suite can exit 139 after every test passes (threads pool) | None | `CHUNKED_DOCUMENT_UPLOAD_ARCHITECTURE_CLOSEOUT_2026_07_31.md:117` | None | None | Forks pool exits 0 | Not applicable | Recorded in `docs/readiness/LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md`, owner Claude Code | Researched |
+
+## Vector search benchmark (2026-11-27)
+
+| Issue ID | Title | Origin plan | Research artifact | Implementation commit(s) | PR | Test evidence | Deploy evidence | Closeout artifact | Final status |
+|---|---|---|---|---|---|---|---|---|---|
+| RAGBENCH | pgvector filtered search at scale; private MongoDB comparison | `RAG_VECTOR_BENCHMARK_PLAN_2026_11_25.md` | plan, licence reading | `1171d3a0`, `c5bca5ab` | #585 | 21 unit tests; CI run 45867443226 | none: nothing deployed changes | `RAG_VECTOR_BENCHMARK_CLOSEOUT_2026_11_25.md` | Partial: pgvector measured, MongoDB not run, RAG gate failing (RAGBENCH-1) |

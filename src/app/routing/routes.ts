@@ -1,5 +1,6 @@
 import type { NavSection } from "../navigation";
 import type { RoleName } from "../../domain";
+import { trimCharBoth } from "../../utils/string";
 
 export type AppRoute = {
   id: string;
@@ -26,7 +27,9 @@ export const appRoutes: AppRoute[] = [
   { id: "tasks", section: "tasks", path: "tasks", label: "Tasks & Workflow", module: "tasks", description: "Task execution and workflow", access: "organization-protected", requiresAuth: true },
   { id: "workflow-records", section: "tasks", path: "workflow-records", label: "Workflow Records", module: "workflow-records", description: "Approval requests, stakeholder notes, and project updates created from governed AI decisions", access: "organization-protected", requiresAuth: true },
   { id: "approvals", section: "approvals", path: "approvals", label: "Approvals & Governance", module: "approvals", description: "Human-in-the-loop review and approval queue for high-trust institutional actions", access: "organization-protected", requiresAuth: true },
-  { id: "crm", section: "stakeholders", path: "crm", label: "CRM", module: "stakeholders", description: "CRM route mapped to stakeholder intelligence", access: "organization-protected", requiresAuth: true },
+  { id: "crm", section: "stakeholders", path: "crm", label: "CRM", module: "stakeholders", description: "CRM route mapped to stakeholder intelligence", access: "organization-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin", "Executive", "Manager", "Employee"] },
+  { id: "leads", section: "leads", path: "crm/leads", label: "Leads & Calls", module: "leads", description: "Leads page and the daily human call queue, gated by contactability", access: "organization-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin", "Executive", "Manager", "Employee"] },
+  { id: "lead-sourcing", section: "lead-sourcing", path: "crm/lead-sourcing", label: "Lead sourcing", module: "lead-sourcing", description: "Scheduled discovery of new companies, auto-imported as open leads, with review and exclusions", access: "role-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin", "Executive", "Manager"] },
   { id: "stakeholders", section: "stakeholders", path: "stakeholders", label: "Stakeholders & CRM", module: "stakeholders", description: "Stakeholder relationship intelligence", access: "organization-protected", requiresAuth: true },
   { id: "knowledge", section: "knowledge", path: "knowledge", label: "Knowledge Hub", module: "knowledge", description: "Enterprise documents, articles, and knowledge discovery", access: "organization-protected", requiresAuth: true },
   { id: "documents", section: "documents", path: "documents", label: "Documents & Files", module: "documents", description: "Enterprise document registry and storage", access: "organization-protected", requiresAuth: true },
@@ -37,6 +40,7 @@ export const appRoutes: AppRoute[] = [
   { id: "audit-logs", section: "audit-logs", path: "admin/audit-logs", label: "Audit Logs", module: "audit-logs", description: "Tenant audit trail, export readiness, and integrity review", access: "role-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin"] },
   { id: "product-analytics", section: "product-analytics", path: "admin/product-analytics", label: "Product Analytics", module: "product-analytics", description: "Internal product usage and activation dashboard", access: "role-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin"] },
   { id: "pilot-conversion", section: "pilot-conversion", path: "admin/pilot-conversion", label: "Pilot Conversion", module: "pilot-conversion", description: "Pilot readiness events, health score, and conversion controls", access: "role-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin"] },
+  { id: "stack-status", section: "stack-status", path: "admin/stack", label: "Stack", module: "stack-status", description: "How the four products connect, with stats and workflow runs", access: "role-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin"] },
   { id: "pilot-command-center", section: "organization-admin", path: "admin/pilot-command-center", label: "Pilot Command Center", module: "pilot-command-center", description: "Unified pilot operations command center for connectors, AI review, sandbox policy, RAG evaluation, and audit evidence", access: "role-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin"] },
   { id: "organization-admin", section: "organization-admin", path: "admin/organization", label: "Organization Admin", module: "organization-admin", description: "Tenant profile, users, roles, departments, and pilot setup", access: "role-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin"] },
   { id: "plugin-runtime", section: "integrations", path: "admin/plugin-runtime", label: "Plugin Runtime", module: "plugin-runtime", description: "Tenant-owned connector runtime, scopes, sync, webhook, and revocation controls", access: "role-protected", requiresAuth: true, requiredRoles: ["Super Admin", "Organization Admin"] },
@@ -56,7 +60,7 @@ export function routeForSection(section: NavSection) {
 }
 
 export function routeForPath(pathname: string) {
-  const normalized = pathname.replace(/^\/+/, "").replace(/\/+$/, "") || "dashboard";
+  const normalized = trimCharBoth(pathname, "/") || "dashboard";
   const firstSegment = normalized.split("/")[0];
   return appRoutes.find((route) => route.path === normalized) ?? appRoutes.find((route) => route.path === firstSegment) ?? appRoutes[1];
 }

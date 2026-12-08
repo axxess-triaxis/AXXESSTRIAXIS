@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
+  LANDING_VERCEL_STATUS,
   REQUIRED_CHECKS,
   checkInvestorPartition,
   deploymentSha,
   envNames,
+  envValue,
   evaluateChecks,
   isOnMain,
   planSync,
+  statusesAsCheckRuns,
+  githubOutputLine as libGithubOutputLine,
+  safeLogText as libSafeLogText,
 } from "./investor-sync-lib.mjs";
+import { githubOutputLine, safeLogText } from "./lib/script-safety.mjs";
 
 const landing = (sha, readyState = "READY") => ({ id: "dpl_landing", readyState, meta: { githubCommitSha: sha } });
 const investor = (sha) => ({ id: "dpl_investor", readyState: "READY", meta: { githubCommitSha: sha } });
@@ -67,6 +73,27 @@ describe("EOD investor sync decision logic", () => {
     ];
     expect(evaluateChecks([...others, ...passedThenFailed]).ok).toBe(false);
   });
+
+  // 2026-11-26: deploy-production.yml no longer has a landing job (Vercel Git integration deploys
+  // landing alone), so the landing proof is Vercel's commit status, which GitHub reports as a status,
+  // not a check run.
+  it("requires the landing Vercel commit status instead of the removed landing deploy job", () => {
+    expect(REQUIRED_CHECKS).toContain("Vercel – triaxis-www-frontend-import");
+    expect(REQUIRED_CHECKS).not.toContain("Deploy landing.triaxisventures.com");
+  });
+
+  it("reads Vercel commit statuses like check runs, newest state winning", () => {
+    const ciGreen = REQUIRED_CHECKS.filter((name) => name !== LANDING_VERCEL_STATUS).map((name) => green(name));
+    const status = (state, updated_at) => ({ context: LANDING_VERCEL_STATUS, state, updated_at, created_at: updated_at });
+    // GitHub lists statuses newest first: Vercel posts "pending" at build start, then the result.
+    const passed = statusesAsCheckRuns([status("success", "2026-11-26T10:05:00Z"), status("pending", "2026-11-26T10:00:00Z")]);
+    expect(evaluateChecks([...ciGreen, ...passed]).ok).toBe(true);
+    const building = statusesAsCheckRuns([status("pending", "2026-11-26T10:00:00Z")]);
+    expect(evaluateChecks([...ciGreen, ...building]).problems).toEqual([`${LANDING_VERCEL_STATUS}: in_progress`]);
+    const failed = statusesAsCheckRuns([status("failure", "2026-11-26T10:05:00Z"), status("pending", "2026-11-26T10:00:00Z")]);
+    expect(evaluateChecks([...ciGreen, ...failed]).problems).toEqual([`${LANDING_VERCEL_STATUS}: failure`]);
+    expect(evaluateChecks(ciGreen).problems).toEqual([`${LANDING_VERCEL_STATUS}: missing`]);
+  });
 });
 
 describe("investor demo/live partition guard", () => {
@@ -98,5 +125,26 @@ describe("investor demo/live partition guard", () => {
 
   it("reads names without needing values", () => {
     expect(envNames('A="1"\nexport B=2\n# C=3\n\nD=')).toEqual(["A", "B", "D"]);
+  });
+});
+
+describe("output guards copied from scripts/lib/script-safety.mjs (the workflow copies only this lib)", () => {
+  it.each([
+    "plain",
+    "ok\r\nforged line",
+    "a\u2028b\u0000c\u001bd",
+    "x".repeat(2100),
+  ])("safeLogText agrees for %j", (value) => {
+    expect(libSafeLogText(value)).toBe(safeLogText(value));
+  });
+
+  it("githubOutputLine agrees, and refuses a value that would inject a second output", () => {
+    expect(libGithubOutputLine("landing_sha", "a".repeat(40))).toBe(githubOutputLine("landing_sha", "a".repeat(40)));
+    expect(() => libGithubOutputLine("action", "deploy\naction=in-sync")).toThrow(/Refusing/);
+  });
+
+  it("still reads an env value after the regex change (Sonar S8786)", () => {
+    expect(envValue('  export NEXT_PUBLIC_AXXESS_DEMO_MODE = "true"  ', "NEXT_PUBLIC_AXXESS_DEMO_MODE")).toBe("true");
+    expect(envValue("A=1=2", "A")).toBe("1=2");
   });
 });

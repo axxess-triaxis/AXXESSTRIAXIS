@@ -12,6 +12,7 @@ export default defineConfig({
     environment: "jsdom",
     exclude: [
       "tests/e2e/**",
+      "tests/stack/*.spec.ts",
       "**/node_modules/**",
       "node_modules/**",
       "dist/**",
@@ -41,12 +42,12 @@ export default defineConfig({
     // core), each loading its own jsdom + transform pipeline. Capping concurrency trades some of the
     // fileParallelism speedup above for not OOM-killing a worker mid-run. Revisit upward if this
     // machine's available memory profile changes.
-    poolOptions: {
-      threads: {
-        minThreads: 2,
-        maxThreads: 4,
-      },
-    },
+    // 2026-11-26 (OPENNLP-E1): moved from `poolOptions.threads.maxThreads` to top-level
+    // `maxWorkers`. Vitest 4 removed `poolOptions` (pool rework, see
+    // https://v4.vitest.dev/guide/migration#pool-rework), so after the upgrade the old cap was
+    // ignored and runs spawned ~22 workers until Node ran out of memory. `minThreads` has no
+    // Vitest 5 equivalent and is dropped.
+    maxWorkers: 4,
     // 2026-08-01: paired with re-enabling fileParallelism above. The default 5000ms testTimeout
     // is tight enough that genuine CPU contention across up to 200 concurrently-running test
     // files can push a handful of async-heavy tests (large list renders, waitFor on mocked

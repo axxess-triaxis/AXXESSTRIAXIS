@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { auditLogsRepository, documentsRepository, invitationsRepository, projectsRepository, ragFullTextSearchRepository, remindersRepository, stakeholdersRepository, tasksRepository } from "./supabaseEnterpriseRepositories";
+import { auditLogsRepository, documentsRepository, invitationsRepository, meetingsRepository, programsRepository, projectsRepository, ragFullTextSearchRepository, remindersRepository, stakeholdersRepository, tasksRepository, usersRepository } from "./supabaseEnterpriseRepositories";
 import type { TenantScope } from "./interfaces";
 
 const scope: TenantScope = {
@@ -98,9 +98,13 @@ describe("Supabase enterprise repositories", () => {
     });
 
     expect(auditLog?.action).toBe("project.created");
-    const [, init] = fetchCall(fetchMock);
+    // Regression for audit findings M20 and L17: the write goes through the record_audit_event RPC,
+    // which works for non-admins and takes the actor from the token. The caller cannot name an actor.
+    const [url, init] = fetchCall(fetchMock);
+    expect(String(url)).toContain("/rest/v1/rpc/record_audit_event");
     expect(String(init?.body)).toContain("org_public_safety");
-    expect(String(init?.body)).toContain("Organization Admin");
+    expect(String(init?.body)).not.toContain("actor");
+    expect(String(init?.body)).not.toContain("Organization Admin");
   });
 
   it("creates projects through the server repository gateway when no client token is present", async () => {
@@ -491,6 +495,48 @@ describe("Supabase enterprise repositories", () => {
 
     const [url] = fetchCall(fetchMock);
     expect(String(url)).toContain("limit=2500");
+  });
+
+  // Staging stack test, 2026-11-23: an agent's task was created but never shown, because the Tasks page
+  // asks for no page size, got 50 rows, and an undated task sorts after every dated one.
+  it.each([
+    ["tasks", (s: TenantScope) => tasksRepository.list(s)],
+    ["projects", (s: TenantScope) => projectsRepository.list(s)],
+    ["programs", (s: TenantScope) => programsRepository.list(s)],
+    ["meetings", (s: TenantScope) => meetingsRepository.list(s)],
+    ["users", (s: TenantScope) => usersRepository.listByOrganization(s)],
+    ["stakeholders", (s: TenantScope) => stakeholdersRepository.list(s)],
+  ])("lists %s past 50 rows when no page size is asked for", async (_name, list) => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify([]), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
+
+    await list({ ...scope, accessToken: "server-token" });
+
+    expect(new URL(String(fetchCall(fetchMock)[0])).searchParams.get("limit")).toBe("1000");
+  });
+
+  it("keeps 50 rows as the default for logs and other lists", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify([]), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
+
+    await auditLogsRepository.list({ ...scope, accessToken: "server-token" });
+
+    expect(new URL(String(fetchCall(fetchMock)[0])).searchParams.get("limit")).toBe("50");
+  });
+
+  it("lists undated tasks newest first, so a new agent task is not last", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify([]), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
+
+    await tasksRepository.list({ ...scope, accessToken: "server-token" });
+
+    expect(new URL(String(fetchCall(fetchMock)[0])).searchParams.get("order")).toBe("due_date.asc,created_at.desc");
   });
 
   describe("ragFullTextSearchRepository", () => {

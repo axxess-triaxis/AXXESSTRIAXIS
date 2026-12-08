@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { isOnVercel } from "../lib/deployEnv";
 import { PostHogSessionReplayInit } from "../services/analytics/PostHogSessionReplayInit";
+import { MarketingScripts } from "./MarketingScripts";
 import "../styles/index.css";
 
-// Added Vexo Analytics script for web React app
+// Vexo and LaunchList load from MarketingScripts, on public marketing pages only (2026-11-13).
 // A-89 (2026-08-03): CI's `vercel pull` build path (unlike Vercel's own build servers, which the
 // prior manual `vercel --prod` CLI deploys used) can resolve this to an empty string rather than
 // leaving it unset -- `??` only falls back on null/undefined, so `new URL("")` crashed the build.
@@ -14,7 +16,8 @@ const productionSiteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.triaxi
 export const metadata: Metadata = {
   metadataBase: new URL(productionSiteUrl),
   title: "AXXESS by Triaxis",
-  description: "AI-enabled human-in-the-loop institutional intelligence platform.",
+  description:
+    "AXXESS TRIaxis turns your team's work into decisions. Agents do the follow-up, a person signs off on anything critical, and every action is logged.",
   alternates: {
     canonical: "/",
   },
@@ -63,8 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         {children}
-        <Script src="https://www.vexo.co/analytics.js" strategy="afterInteractive" />
-        <Script src="https://getlaunchlist.com/js/widget.js" strategy="afterInteractive" />
+        <MarketingScripts />
         {facebookAppId ? (
           <>
             <div id="fb-root" />
@@ -90,8 +92,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Script>
           </>
         ) : null}
-        <Analytics />
-        <SpeedInsights />
+        {/* Vercel-only: off Vercel (Render) these post to /_vercel/* and 404. PostHog/Mixpanel cover analytics. */}
+        {isOnVercel() ? (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        ) : null}
         <PostHogSessionReplayInit />
       </body>
     </html>

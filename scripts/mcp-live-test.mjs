@@ -14,6 +14,8 @@
 // failure, printing which step failed and the raw JSON-RPC response, so it's usable both
 // interactively and as a HITL go/no-go gate.
 
+import { safeLogText } from "./lib/script-safety.mjs";
+
 function parseArgs(argv) {
   const args = { baseUrl: process.env.AXXESS_MCP_BASE_URL, key: process.env.AXXESS_MCP_KEY };
   for (let i = 0; i < argv.length; i += 1) {
@@ -42,21 +44,18 @@ async function main() {
   }
 
   const steps = [];
-  let ok = true;
 
   // Step 1: initialize
   const init = await callMcp(baseUrl, key, { jsonrpc: "2.0", id: 1, method: "initialize" });
   const initOk = init.httpStatus === 200 && init.json?.result?.protocolVersion === "2025-06-18";
   steps.push({ step: "initialize", ok: initOk, response: init.json });
-  ok = ok && initOk;
-  console.log(`[${initOk ? "PASS" : "FAIL"}] initialize -> protocolVersion=${init.json?.result?.protocolVersion ?? "?"}`);
+  console.log(`[${initOk ? "PASS" : "FAIL"}] initialize -> protocolVersion=${safeLogText(init.json?.result?.protocolVersion ?? "?", 64)}`);
 
   // Step 2: tools/list
   const list = await callMcp(baseUrl, key, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const tools = Array.isArray(list.json?.result?.tools) ? list.json.result.tools : [];
   const listOk = list.httpStatus === 200 && tools.length > 0;
   steps.push({ step: "tools/list", ok: listOk, toolCount: tools.length });
-  ok = ok && listOk;
   console.log(`[${listOk ? "PASS" : "FAIL"}] tools/list -> ${tools.length} tool(s) available to this connection`);
 
   if (!listOk) {
@@ -73,9 +72,10 @@ async function main() {
   const call = await callMcp(baseUrl, key, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: target?.name, arguments: args } });
   const callOk = call.httpStatus === 200 && !call.json?.error;
   steps.push({ step: `tools/call (${target?.name ?? "none"})`, ok: callOk, response: call.json });
-  ok = ok && callOk;
-  console.log(`[${callOk ? "PASS" : "FAIL"}] tools/call(${target?.name ?? "none"}) -> ${callOk ? "succeeded" : JSON.stringify(call.json?.error ?? call.json)}`);
+  console.log(`[${callOk ? "PASS" : "FAIL"}] tools/call(${safeLogText(target?.name ?? "none", 120)}) -> ${callOk ? "succeeded" : safeLogText(JSON.stringify(call.json?.error ?? call.json))}`);
 
+  // Every step pushed above records its own ok; the run passes only when all of them did.
+  const ok = steps.every((step) => step.ok);
   printSummary(steps, ok);
   process.exit(ok ? 0 : 1);
 }

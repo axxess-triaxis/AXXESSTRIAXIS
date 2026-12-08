@@ -12,10 +12,15 @@
 //   node scripts/backfill-rag-embeddings.mjs --dry-run   # count only
 //   node scripts/backfill-rag-embeddings.mjs             # embed and write
 
+import { assertAllowedHttpUrl, assertSafeId, safeLogText } from "./lib/script-safety.mjs";
+
 const PAGE = 32; // matches the app's batch size; the embed function accepts up to 64
 const dryRun = process.argv.includes("--dry-run");
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+// Only a hosted Supabase project or a local Supabase stack, so the service key and embed secret
+// are never sent to another host (Sonar S8476).
+const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const url = rawUrl ? assertAllowedHttpUrl(rawUrl, { hostSuffixes: [".supabase.co"], allowLocalhost: true }).origin : undefined;
 const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 const embedSecret = process.env.EMBED_FUNCTION_SECRET;
 const missing = [
@@ -54,7 +59,7 @@ async function embed(texts) {
 }
 
 const total = await pendingCount();
-console.log(`[backfill-rag-embeddings] ${total} chunk(s) without an embedding`);
+console.log(`[backfill-rag-embeddings] ${safeLogText(total)} chunk(s) without an embedding`);
 if (dryRun || total === 0) process.exit(0);
 
 let done = 0;
@@ -66,7 +71,7 @@ for (;;) {
 
   const vectors = await embed(rows.map((row) => row.chunk_text));
   for (let i = 0; i < rows.length; i += 1) {
-    const update = await rest(`rag_document_chunks?id=eq.${rows[i].id}`, {
+    const update = await rest(`rag_document_chunks?id=eq.${assertSafeId(rows[i].id, "chunk id")}`, {
       method: "PATCH",
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify({ embedding: `[${vectors[i].join(",")}]` }),
@@ -74,6 +79,6 @@ for (;;) {
     if (!update.ok) throw new Error(`update failed for one chunk: HTTP ${update.status}`);
   }
   done += rows.length;
-  console.log(`[backfill-rag-embeddings] ${done}/${total}`);
+  console.log(`[backfill-rag-embeddings] ${safeLogText(done)}/${safeLogText(total)}`);
 }
-console.log(`[backfill-rag-embeddings] done: ${done} chunk(s) embedded; ${await pendingCount()} remaining`);
+console.log(`[backfill-rag-embeddings] done: ${safeLogText(done)} chunk(s) embedded; ${safeLogText(await pendingCount())} remaining`);

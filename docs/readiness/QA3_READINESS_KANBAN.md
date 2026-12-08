@@ -438,3 +438,51 @@ No cards moved yet.
 - HITL decision: founder authorized each merge on green CI (no skip-checks or admin overrides)
   and closing the superseded Dependabot PRs #394/#398/#399. Pending: whether to act on #413
   (Expo 54 -> 58), which also unblocks image-size.
+
+## Access and Audit Integrity Update (2026-11-06)
+
+- Card: ACCESS-AUDIT-INTEGRITY, audit findings L1, L2, M10, L16, L17, M20, M7, M21, M22.
+- Column: Blocked, not Verified. Fixes pass locally, but nothing is deployed.
+- Blocker: founder review, the two pre-merge queries, then merge and deploy. Owner: founder. Next review: 2026-11-20.
+- Evidence: `docs/readiness/ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md`.
+- Still open from the same audit: role checks on API routes (L3, L6, L8 to L10, L13, L18), so "Access restricted" remains mostly a screen.
+
+## API Role Checks Update (2026-11-06)
+
+- Card: API-ROLE-CHECKS, audit findings L3, L6, L8, L9, L10, L13, L18.
+- Column: Blocked, not Verified. Fixes pass locally, but nothing is deployed.
+- Blocker: #456 merges first, then founder review, merge and deploy. Owner: founder. Next review: 2026-11-20.
+- Evidence: `docs/readiness/API_ROLE_CHECKS_CLOSEOUT_2026_11_06.md`.
+- Added the same day, by founder decision: Employees see only their own tasks, projects, meetings and timeline events.
+- Still open: the leads page and agent sidebar link (M1 to M3), a finance role (M23), `programs` readable by outside roles, and `project_updates`, `decisions`, `risks` and `meeting_attendees` readable by every member.
+
+## App E2E Suite on Staging Update (2026-11-15)
+
+- Card: E2E-STAGING-TRIAGE, the app Playwright suite (`tests/e2e`) against staging.
+- Column: Blocked, not Verified. Staging went from 13 passed / 33 failed to 18 passed / 25 skipped / 3 failed (run 5). The 25 skips are demo-build-only specs.
+- Fixed: the create/update toast product bug (deployed to staging `94b003c4`), plus test drift and the parallel sign-out collisions.
+- Blocker 1: no documents seed, so the `knowledge-hub` admin test cannot pass. Owner: founder decision. Next review: 2026-11-29.
+- Blocker 2: intermittent staging slowness (saves over 5 to 30 s, "Checking session" over 20 s). Owner: Claude Code investigation. Next review: 2026-11-29.
+- Open product question: should Sign out end every session of the user (current global scope)?
+- Evidence: `docs/readiness/E2E_STAGING_TRIAGE_CLOSEOUT_2026_11_15.md`, PR #504.
+- Update 2026-11-18 (PR #541, not merged):
+  - Founder answered both questions on 2026-11-15. Sign out now ends only the current device's session (`scope=local`), with a unit regression test; not deployed yet.
+  - Blocker 1 cleared: the `knowledge-hub` test uploads its own document. Staging run kh2: 2 passed.
+  - Blocker 2 is unchanged. The Knowledge Hub admin page also took more than 5 s to load on staging (run kh1).
+- Update 2026-11-19: full suite on staging at `1e3c8ad3`, run9: 20 passed, 25 skipped, 1 failed (a sign-in over 20 s). Column stays Blocked on staging slowness.
+- Update 2026-11-19 (PR #543): upload text extraction fixed. It had returned 500 on every upload. Working on staging (run13, including a real PDF); a production upload check is pending. Also: staging is served by Vercel project `triaxis-www-frontend-import`, and its functions run in `syd1`.
+
+## Dependency Security Update (2026-11-20)
+
+- Dependabot on `main` before this batch: 26 open (11 high, 9 medium, 6 low).
+- High-alert batch (this PR): `node-forge@<1.4.3` -> 1.4.3 and `metro@0.87.0` -> 0.87.2 overrides.
+  Closes node-forge #136, #189-#192, #196, #203, #204 and image-size #123/#124 (high), plus 7
+  medium and 6 low node-forge alerts. Ledger 82.
+- Expected after merge: 3 open (1 high, 2 medium). Confirm on GitHub after the merge.
+- Cards moved: none -- no actionables card tracks dependency security; evidence only.
+- Blocked (named blocker, owner, next action):
+  - zod #179 (high) -- no 3.x fix; zod 3.22.4 is in the Vercel CLI dev tooling and 3.25.76 in
+    `@expo/cli@58.1.14`. Owner: Claude Code. Next action: re-check on Vercel CLI and Expo updates.
+  - glob #200, minimatch #202 (medium) -- not in this high-only pass.
+- Entry 81 blockers cleared: node-forge now has a patched release; image-size is gone from the tree.
+- HITL decision pending: merge to `main` (deploys production).

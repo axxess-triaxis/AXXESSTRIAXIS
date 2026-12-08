@@ -13,6 +13,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { safeLogText } from "./lib/script-safety.mjs";
 
 const root = process.cwd();
 const actionablesPath = path.join(
@@ -47,7 +48,10 @@ function parseActionables(markdown) {
       externalRef: `A${id}`,
       statusEmoji,
       stateType: statusToStateType[statusEmoji] ?? "unstarted",
-      title: rawTitle.replace(/\s+/g, " ").replace(/\.$/, "").trim(),
+      // The title is read from a repository file and sent to Linear: that is this script's purpose.
+      // Control characters are removed and the length is capped so a malformed file cannot send
+      // anything but one short line of text (CodeQL js/file-access-to-http).
+      title: safeLogText(rawTitle.replace(/\s+/g, " ").replace(/\.$/, "").trim(), 250),
     });
   }
   return items;
@@ -156,7 +160,7 @@ async function main() {
 
   for (const item of items) {
     const result = await upsertIssue(team, item);
-    console.log(`  [${result.action}] ${result.identifier ?? "?"} ${result.title}${result.newState ? ` -> ${result.newState}` : ""}`);
+    console.log(`  [${safeLogText(result.action)}] ${safeLogText(result.identifier ?? "?")} ${safeLogText(result.title)}${result.newState ? ` -> ${safeLogText(result.newState)}` : ""}`);
   }
   console.log("[linear-sync] Done.");
 }
