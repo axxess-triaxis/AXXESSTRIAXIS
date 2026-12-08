@@ -35,6 +35,8 @@ umbrella rule for every Triaxis repository; each repository's `CLAUDE.md` points
      search in a cloud session).
 2. **Use what is there.** If either marketplace has a fit, use it. Prefer one that is already enabled for the
    account; otherwise name the plugin or connector and ask the founder to enable it (enabling is the founder's step).
+   Until it is enabled, that part of the task is blocked: say so in the closeout, and do not hand-build a substitute
+   for an item that exists but is not enabled yet.
 3. **Build only when neither has it.** A hand-built MCP server or skill is allowed only when neither marketplace has
    a fit. The closeout records what was searched and why nothing fit.
 4. **Same gates as any dependency.** A marketplace plugin, connector or skill is third-party code. Read what it
