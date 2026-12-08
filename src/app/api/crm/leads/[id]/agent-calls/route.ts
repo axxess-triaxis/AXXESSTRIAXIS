@@ -74,7 +74,12 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   }
   // The lead's history leaves this system with the call, so the caller must still be allowed to see the
   // lead now, not only when the request began (a senior may have reassigned it meanwhile).
-  if (brief && (await loadVisibleLead(access, id)) instanceof NextResponse) brief = undefined;
+  // This recheck is bounded like the history read: if it is slow, fails or denies, the brief is dropped
+  // and the call goes ahead without it.
+  if (brief) {
+    const stillVisible = await withinBriefTimeout(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)));
+    if (stillVisible !== true) brief = undefined;
+  }
   const job = await createAgentCallJob(access.scope, id);
   const started = await startAgentCall({
     jobId: job.id, leadId: id, organizationId, phoneE164: lead.phoneE164 ?? "",

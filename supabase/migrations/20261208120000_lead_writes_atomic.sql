@@ -173,13 +173,13 @@ begin
     select 1 from public.crm_leads where organization_id = p_organization_id and id <> p_lead_id and contact_email = v_patch->>'contact_email'
   ) then
     v_patch := v_patch - 'contact_email';
-    v_dropped := v_dropped || 'contact_email';
+    v_dropped := array_append(v_dropped, 'contact_email');
   end if;
   if v_patch ? 'contact_phone_e164' and exists (
     select 1 from public.crm_leads where organization_id = p_organization_id and id <> p_lead_id and contact_phone_e164 = v_patch->>'contact_phone_e164'
   ) then
     v_patch := v_patch - 'contact_phone_e164';
-    v_dropped := v_dropped || 'contact_phone_e164';
+    v_dropped := array_append(v_dropped, 'contact_phone_e164');
   end if;
 
   update public.crm_leads c set
