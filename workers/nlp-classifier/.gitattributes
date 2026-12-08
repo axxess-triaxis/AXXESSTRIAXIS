@@ -1,0 +1,4 @@
+# Hashed files: keep exact bytes on every platform.
+*.jsonl -text
+*.sha256 -text
+*.csv -text

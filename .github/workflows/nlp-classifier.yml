@@ -1,0 +1,155 @@
+name: NLP Classifier
+
+# Step A1 of the multilingual prompt-sensitivity classifier (workers/nlp-classifier/PLAN.md).
+# checks: ruff, mypy, pytest, and parity between the Python rules port and the live TypeScript rules.
+# v2: trains candidate A (frozen encoder + head) and B (multi-task fine-tune + head), selects one on
+# validation, scores both on the frozen v2 test split and fails below workers/nlp-classifier/targets_v2.json
+# (FINETUNE_V2.md). Training runs here, not on a laptop. Nothing is deployed.
+
+on:
+  pull_request:
+    paths:
+      - "workers/nlp-classifier/**"
+      - "src/services/ai/prompt-classifier.ts"
+      - "src/services/ai/types.ts"
+      - "src/services/nlp/localNlp.ts"
+      - "src/services/nlp/gazetteers.json"
+      - ".github/workflows/nlp-classifier.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "workers/nlp-classifier/**"
+      - "src/services/ai/prompt-classifier.ts"
+      - "src/services/ai/types.ts"
+      - "src/services/nlp/localNlp.ts"
+      - "src/services/nlp/gazetteers.json"
+      - ".github/workflows/nlp-classifier.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.5"
+  HF_HUB_DISABLE_TELEMETRY: "1"
+
+defaults:
+  run:
+    working-directory: workers/nlp-classifier
+
+jobs:
+  checks:
+    name: Lint, types, tests, TS parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install uv
+        run: pipx install "uv==${UV_VERSION}"
+
+      - name: Install
+        run: uv sync --frozen --extra model
+
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Mypy
+        run: uv run mypy src tests
+
+      - name: Run the TypeScript rules on the parity inputs
+        working-directory: .
+        run: |
+          npx --yes tsx@4.20.6 workers/nlp-classifier/parity/dump_ts_rules.ts \
+            workers/nlp-classifier/parity/inputs.jsonl \
+            workers/nlp-classifier/parity/ts_rules_live.jsonl
+
+      - name: Pytest (with live TS parity)
+        env:
+          PARITY_TS_OUTPUT: ${{ github.workspace }}/workers/nlp-classifier/parity/ts_rules_live.jsonl
+        run: uv run pytest -v
+
+  v2:
+    name: v2 - train A and B, select on validation, score frozen v2 test, gate
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    # Procedure fixed in workers/nlp-classifier/FINETUNE_V2.md before this ran. The v1 jobs were removed:
+    # the v1 test split is burned (read during error analysis) and its results are in reports/.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        run: pipx install "uv==${UV_VERSION}"
+
+      - name: Install
+        run: uv sync --frozen --extra model --extra finetune
+
+      - name: Generate v2 train and validation (frozen v2 test split is checked, not rewritten)
+        run: uv run python -m nlp_classifier.data.generate_v2 --out data/v2
+
+      - name: Fetch pinned encoder and quantise to int8
+        run: uv run python -m nlp_classifier.model.fetch
+
+      - name: Candidate A - head on the frozen encoder (validation-only choices)
+        run: >-
+          uv run python -m nlp_classifier.model.train --data-dir data/v2 --targets targets_v2.json
+          --head-dir artifacts/v2/A/head --cache-dir artifacts/v2/A/embeddings
+
+      - name: Candidate B - multi-task fine-tune, export, int8
+        run: >-
+          uv run python -m nlp_classifier.model.finetune --data-dir data/v2 --multitask
+          --out artifacts/v2/B/encoder
+
+      - name: Candidate B - head on the fine-tuned encoder (validation-only choices)
+        run: >-
+          uv run python -m nlp_classifier.model.train --data-dir data/v2 --targets targets_v2.json
+          --encoder-dir artifacts/v2/B/encoder --head-dir artifacts/v2/B/head
+          --cache-dir artifacts/v2/B/embeddings
+
+      - name: Select on validation, before the test split is read
+        run: |
+          mkdir -p reports/v2
+          uv run python -m nlp_classifier.model.select A=artifacts/v2/A/head B=artifacts/v2/B/head             > reports/v2/selected.txt 2> reports/v2/selection.log
+          cat reports/v2/selection.log reports/v2/selected.txt
+
+      - name: Score both candidates and the rules on the frozen v2 test split
+        run: |
+          uv run python -m nlp_classifier.model.evaluate --data-dir data/v2 --targets targets_v2.json             --head-dir artifacts/v2/A/head --cache-dir artifacts/v2/A/embeddings             --reports-dir reports/v2/A | tee reports/v2/A.log
+          uv run python -m nlp_classifier.model.evaluate --data-dir data/v2 --targets targets_v2.json             --encoder-dir artifacts/v2/B/encoder --head-dir artifacts/v2/B/head             --cache-dir artifacts/v2/B/embeddings --reports-dir reports/v2/B | tee reports/v2/B.log
+          cp artifacts/v2/A/head/head.json reports/v2/A/head.json
+          cp artifacts/v2/B/head/head.json reports/v2/B/head.json
+          cp artifacts/v2/B/encoder/manifest.json reports/v2/B/finetune_manifest.json
+
+      - name: Upload v2 reports and heads
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nlp-classifier-v2-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            workers/nlp-classifier/reports/v2/
+            workers/nlp-classifier/artifacts/v2/A/head/
+            workers/nlp-classifier/artifacts/v2/B/head/
+            workers/nlp-classifier/artifacts/v2/B/encoder/manifest.json
+
+      - name: Gate the selected candidate against targets_v2.json
+        run: |
+          selected="$(cat reports/v2/selected.txt)"
+          echo "Gating candidate ${selected}"
+          uv run python -m nlp_classifier.gate "reports/v2/${selected}/results.json" targets_v2.json
