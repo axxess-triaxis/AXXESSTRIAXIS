@@ -22,3 +22,6 @@ a6474ebf5247fbafa74a816b17709825f4318cc8:src/services/ai/tracing/langsmithTracer
 # The same value, quoted in the closeout by two later commits and since removed.
 7f51cf3808bb336a286220b28e777660d304b580:docs/readiness/LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md:generic-api-key:104
 ebb679107fa541bd337d0b30a57eea2726d88f69:docs/readiness/LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md:generic-api-key:104
+# NLP classifier reports: "tokenizer_sha256" is the SHA-256 of the model's tokenizer file, not a secret.
+3d57ee1c9a672bce2852e2ca55457518ef550a3c:workers/nlp-classifier/reports/baseline_rerun/results.json:generic-api-key:11
+979d1207f6553cab2aa0fff05105dab66e1feb70:workers/nlp-classifier/reports/results.json:generic-api-key:11
