@@ -3,6 +3,7 @@
 // STILL (conversation.completed.v1 with job_id -> POST /api/stack/results). OMNIDAMUS_START_URL (the
 // Function URL, ending in "/") and OMNIDAMUS_START_API_KEY are server-only; without them nothing is sent.
 import type { MessageChannel } from "../stack/agentSettings";
+import { trimCharEnd } from "../../utils/string";
 
 export type AgentMessageRequest = {
   jobId: string;
@@ -50,7 +51,7 @@ export async function startAgentMessage(request: AgentMessageRequest, fetchImpl:
 
   let response: Response;
   try {
-    response = await fetchImpl(`${base.replace(/\/+$/, "")}/start`, {
+    response = await fetchImpl(`${trimCharEnd(base, "/")}/start`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key },
       body: JSON.stringify(body),

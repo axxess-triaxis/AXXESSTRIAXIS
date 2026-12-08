@@ -30,6 +30,7 @@ describe("LangSmith tracing", () => {
       ["the environment is production", { LANGSMITH_AGENT_ENVIRONMENT: "production" }],
       ["it is a production build", { NODE_ENV: "production" }],
       ["it runs on Vercel", { VERCEL: "1" }],
+      ["it runs on Render", { RENDER: "true" }],
       ["the endpoint is not https", { LANGSMITH_ENDPOINT: "http://example.test" }],
       ["extra destinations are set", { LANGSMITH_RUNS_ENDPOINTS: "{}" }],
       ["extra destinations are set by the legacy name", { LANGCHAIN_RUNS_ENDPOINTS: "{}" }],

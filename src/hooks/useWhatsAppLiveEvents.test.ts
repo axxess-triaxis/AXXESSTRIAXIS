@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useWhatsAppLiveEvents } from "./useWhatsAppLiveEvents";
+import { nextEventCursor, useWhatsAppLiveEvents } from "./useWhatsAppLiveEvents";
 
 describe("useWhatsAppLiveEvents", () => {
   beforeEach(() => {
@@ -68,5 +68,14 @@ describe("useWhatsAppLiveEvents", () => {
     });
 
     expect(result.current.events).toEqual([]);
+  });
+
+  it("only carries a valid timestamp from the server into the next request URL (Sonar S8476)", () => {
+    const current = "2026-08-02T00:00:00.000Z";
+    expect(nextEventCursor(current, "2026-08-02T00:05:00.000Z")).toBe("2026-08-02T00:05:00.000Z");
+    // received_at has microseconds; rounding to milliseconds would re-fetch the newest event every poll.
+    expect(nextEventCursor(current, "2026-08-02T00:05:00.123456+00:00")).toBe("2026-08-02T00:05:00.123456+00:00");
+    expect(nextEventCursor(current, "../../admin?x=1")).toBe(current);
+    expect(nextEventCursor(current, undefined)).toBe(current);
   });
 });

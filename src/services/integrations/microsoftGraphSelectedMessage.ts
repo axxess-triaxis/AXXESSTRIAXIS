@@ -1,4 +1,5 @@
 import type { SelectedEmailImport } from "./connectorContract";
+import { trimTrailingBlanksPerLine } from "../../utils/string";
 
 export type MicrosoftGraphEmailAddress = {
   name?: string;
@@ -28,8 +29,7 @@ export type MicrosoftGraphSelectedMessageOptions = {
 };
 
 function htmlToText(value: string) {
-  return decodeBasicHtmlEntities(renderHtmlText(value))
-    .replace(/[ \t]+\n/g, "\n")
+  return trimTrailingBlanksPerLine(decodeBasicHtmlEntities(renderHtmlText(value)))
     .replace(/\n{3,}/g, "\n\n")
     .replace(/[ \t]{2,}/g, " ")
     .trim();

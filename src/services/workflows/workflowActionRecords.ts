@@ -105,7 +105,7 @@ export type CreateProjectUpdateInput = {
 };
 
 export function fallbackRecordId(prefix: string, source?: string) {
-  return `${prefix}-${source?.replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 48) || Date.now()}`;
+  return `${prefix}-${source?.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 48) || Date.now()}`;
 }
 
 export function createFallbackApprovalRequest(

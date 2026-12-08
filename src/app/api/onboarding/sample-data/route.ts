@@ -8,6 +8,7 @@ import {
   tasksRepository,
   tenantScopeFromUser,
 } from "../../../../repositories/supabaseEnterpriseRepositories";
+import { supabaseDataApiUrl } from "../../../../lib/supabaseEndpoints";
 
 // Matches src/app/api/onboarding/seed-sample-data/route.ts's own contract: every record it creates
 // is tagged "sample-data" (projects, tasks, documents) or, for Meeting -- which has no tags column
@@ -26,7 +27,7 @@ function isSampleTitled(title: string) {
 }
 
 function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseDataApiUrl();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) return undefined;
   return { url, anonKey };

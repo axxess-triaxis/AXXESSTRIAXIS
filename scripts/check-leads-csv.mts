@@ -25,8 +25,8 @@ export type LeadCsvReport = LeadImportResult & {
   personalMailboxes: string[];
 };
 
-export function checkLeadCsv(text: string, context: ImportContext = { suppressed: new Set(), existing: new Set() }): LeadCsvReport {
-  const result = parseLeadImport(text, context);
+export function checkLeadCsv(text: string, context?: ImportContext): LeadCsvReport {
+  const result = parseLeadImport(text, context ?? { suppressed: new Set(), existing: new Set() });
   const byCountry: Record<string, number> = {};
   for (const lead of result.accepted) byCountry[lead.country] = (byCountry[lead.country] ?? 0) + 1;
   const personalMailboxes = result.accepted

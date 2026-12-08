@@ -23,7 +23,13 @@ export type PrivacyExecutionStep = {
   requiresApproval: boolean;
 };
 
-const piiPattern = /(?:[\w.%+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d -]{7,}\d)/gi;
+// An e-mail match may only start where an address-character run starts (the lookbehind), which is
+// where the old leftmost match started anyway: the whole address is still masked, and a long run with
+// no "@" is scanned once instead of once per character (Sonar S8786). A phone number that runs straight
+// into an address (no space between them) takes the address into the same match, so neither part is
+// left unmasked. That address part is capped at the RFC 5321 local-part limit of 64 characters, so each
+// phone match does a fixed amount of work and a long digit-and-letter run stays linear.
+const piiPattern = /(?:(?<![\w.%+-])[\w.%+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d -]{7,}\d(?:[\w.%+-]{0,64}@[\w.-]+\.[a-z]{2,})?)/gi;
 
 export function maskPii(input: string): string {
   return input.replace(piiPattern, "[redacted]");

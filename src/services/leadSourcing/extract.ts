@@ -1,8 +1,16 @@
 // Pure HTML extraction: on-domain emails, named leaders, and team/about links. No network here.
+import { splitOnTags, trimCharEnd, trimCharsEnd, trimEndWhile } from "../../utils/string.ts";
 import type { Person } from "./types.ts";
 
-const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+// A match may only start where an address-character run starts: same matches as the old pattern
+// (including a leading "%20", which the caller strips), but linear on crawled pages (Sonar S8786).
+const EMAIL = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const ASSET_SUFFIX = /\.(png|jpe?g|gif|webp|svg|css|js)$/i;
+// Punctuation trimmed off the end of a name ("Jane Doe, ") and of the text before a role word.
+const NAME_TAIL: ReadonlySet<string> = new Set([",", "|", ":", "–", "-"]);
+const ROLE_LEAD_PUNCTUATION: ReadonlySet<string> = new Set([",", "|", ":", "–", "(", "-"]);
+// Every character \s matches (all Unicode spaces), plus the punctuation, as /[\s,|:–(-]+$/ did.
+const isRoleLeadTail = (char: string) => /\s/.test(char) || ROLE_LEAD_PUNCTUATION.has(char);
 
 export const ROLE_WORDS = [
   "Co-Founder",
@@ -57,7 +65,7 @@ const NAME_TOKEN = /^[A-Z][a-z'’-]+$|^[A-Z]\.?$|^(al|el|bin|bint|de|van|von|da
 
 /** Strips a leading "Dr." and checks the rest looks like a 2 to 4 word personal name. */
 export function cleanPersonName(raw: string): { name: string; doctor: boolean } | null {
-  let s = raw.replace(/\s+/g, " ").trim().replace(/[,|:–-]+$/, "").trim();
+  let s = trimCharsEnd(raw.replace(/\s+/g, " ").trim(), NAME_TAIL).trim();
   const doctor = /^dr\.?\s/i.test(s);
   if (doctor) s = s.replace(/^dr\.?\s+/i, "");
   const tokens = s.split(" ").filter(Boolean);
@@ -83,9 +91,9 @@ const decodeEntities = (s: string) =>
 
 /** Decodes Cloudflare's email protection (`data-cfemail` hex, first byte is the XOR key). */
 export function decodeCfEmail(hex: string): string {
-  const key = parseInt(hex.slice(0, 2), 16);
+  const key = Number.parseInt(hex.slice(0, 2), 16);
   let out = "";
-  for (let i = 2; i + 1 < hex.length; i += 2) out += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key);
+  for (let i = 2; i + 1 < hex.length; i += 2) out += String.fromCharCode(Number.parseInt(hex.slice(i, i + 2), 16) ^ key);
   return out;
 }
 
@@ -113,20 +121,20 @@ export function extractEmails(html: string, domain: string): string[] {
   for (const m of html.matchAll(/data-cfemail="([0-9a-f]+)"/gi)) raw.push(decodeCfEmail(m[1]));
   for (const m of html.matchAll(/\/cdn-cgi\/l\/email-protection#([0-9a-f]+)/gi)) raw.push(decodeCfEmail(m[1]));
   for (const candidate of raw) {
-    const email = safeDecode(candidate.replace(/^%20/, "")).toLowerCase().replace(/^[^a-z0-9]+/, "").replace(/\.+$/, "");
+    const email = trimCharEnd(safeDecode(candidate.replace(/^%20/, "")).toLowerCase().replace(/^[^a-z0-9]+/, ""), ".");
     const match = /^[a-z0-9._%+-]+@([a-z0-9.-]+\.[a-z]{2,})$/.exec(email);
     if (!match || ASSET_SUFFIX.test(email)) continue;
     if (domainLabel(match[1]) !== label) continue;
     found.add(email);
   }
-  return [...found].sort();
+  // Plain code-unit order, the same order the default sort gave (Sonar S2871).
+  return [...found].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 /** Text segments between tags, scripts and styles removed, entities decoded, blanks dropped. */
 export function textBlocks(html: string): string[] {
   const body = html.replace(/<script[\s\S]*?<\/script[^>]*>|<style[\s\S]*?<\/style[^>]*>|<noscript[\s\S]*?<\/noscript[^>]*>|<!--[\s\S]*?-->/gi, " ");
-  return body
-    .split(/<[^>]+>/)
+  return splitOnTags(body)
     .map((s) => decodeEntities(s).replace(/\s+/g, " ").trim())
     .filter(Boolean);
 }
@@ -157,7 +165,7 @@ export function extractRolePeople(html: string, url: string): Person[] {
     const role = normaliseRole(block);
     if (!role) continue;
     const m = ROLE_RE.exec(block)!;
-    const before = block.slice(0, m.index).replace(/[\s,|:–(-]+$/, "");
+    const before = trimEndWhile(block.slice(0, m.index), isRoleLeadTail);
     const after = block.slice(m.index + m[0].length).replace(/^[\s,|:–)&-]+/, "");
     if (before) add(before, role);
     else if (after && cleanPersonName(after)) add(after, role);

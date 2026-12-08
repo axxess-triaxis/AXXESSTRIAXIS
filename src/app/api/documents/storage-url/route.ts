@@ -6,6 +6,7 @@ import {
   documentPathBelongsToOrganization,
   validateDocumentUpload,
 } from "../../../../services/storage/documentStorage";
+import { supabaseStorageUrl } from "../../../../lib/supabaseEndpoints";
 
 type StorageUrlRequest = {
   action?: "upload" | "download";
@@ -24,7 +25,7 @@ type SupabaseSignedUrlResponse = {
 };
 
 function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const url = supabaseStorageUrl();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) return undefined;
   return { url, anonKey };
