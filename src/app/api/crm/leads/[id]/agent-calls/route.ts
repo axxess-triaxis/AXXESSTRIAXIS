@@ -50,6 +50,15 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const briefDeadline = Date.now() + BRIEF_TIMEOUT_MS;
   let brief = await withinDeadline(loadLeadContext(organizationId, id)
     .then((loaded) => (loaded ? leadBrief(loaded.timeline) : undefined)), briefDeadline);
+  // The lead's history leaves this system with the call, so the caller must still be allowed to see the
+  // lead now, not only when the request began (a senior may have reassigned it meanwhile).
+  // This recheck shares the history read's deadline: if it is slow, fails or denies, the brief is
+  // dropped and the call goes ahead without it. Both run before the suppression read, so neither
+  // widens the gap between that read and dispatch.
+  if (brief) {
+    const stillVisible = await withinDeadline(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)), briefDeadline);
+    if (stillVisible !== true) brief = undefined;
+  }
   const now = new Date();
   const context = await loadCallContext(access.scope, [lead], now);
   const decision = decideCall({
@@ -72,14 +81,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const organizationName = isTriaxis ? null : await getOrganizationName(organizationId);
   if (!isTriaxis && !organizationName) {
     return NextResponse.json({ error: "Agent calls are not set up for this organization.", setup: ["organization_name_missing"] }, { status: 409 });
-  }
-  // The lead's history leaves this system with the call, so the caller must still be allowed to see the
-  // lead now, not only when the request began (a senior may have reassigned it meanwhile).
-  // This recheck shares the history read's deadline: if it is slow, fails or denies, the brief is
-  // dropped and the call goes ahead without it.
-  if (brief) {
-    const stillVisible = await withinDeadline(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)), briefDeadline);
-    if (stillVisible !== true) brief = undefined;
   }
   const job = await createAgentCallJob(access.scope, id);
   const started = await startAgentCall({
