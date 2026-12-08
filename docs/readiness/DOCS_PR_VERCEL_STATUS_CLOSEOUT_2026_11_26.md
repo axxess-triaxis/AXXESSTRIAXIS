@@ -148,10 +148,26 @@ Live runs with the new checker, 2026-12-06:
   - That route is now accepted for this repository's ID only. The ID was read from `gh api repos/axxess-triaxis/AXXESSTRIAXIS`, and the `Link` header format was observed on 2026-12-07.
   - A next link anywhere else throws, so a list can no longer end early in silence.
 - Tests: 32 of 32 passed with Vitest 5.1.0 from a scratch copy. One test uses GitHub's real header shape.
+  - Exact command: `npx vitest run scripts/docs-pr-vercel-skip.test.mjs`, run in a scratch folder holding copies of `scripts/docs-pr-vercel-skip.mjs`, `scripts/docs-pr-vercel-skip.test.mjs` and `vercel.json` (this checkout is sparse and has no `node_modules`).
 - Live runs, 2026-12-07:
   - #597: `"ok":true`.
   - #601: `"ok":false`, because of the Vercel account block.
   - #599: `"ok":false`, because it is not a docs-only PR.
+- Still not testable from here: a real PR with more than 100 files or more than 100 statuses.
+- This round is kept as history. Round 4 replaced its pagination: `safeApiUrl`, `nextLink` and the numeric-route allowance are gone.
+
+### Round 4 (head `44c6233`, 2026-12-07)
+
+- PR #599, branch `chore/docs-pr-vercel-status-skip`. Commit `44c6233` ("fix(scripts): page by number instead of following Link URLs") was pushed by the founder, not by this session. It changed only `scripts/docs-pr-vercel-skip.mjs` and `scripts/docs-pr-vercel-skip.test.mjs`. Local and remote branch heads matched at `44c6233` on 2026-12-08 before this note was written.
+- What the checker does now:
+  - The `Link` header URL is never followed. `hasNextPage` only reads whether a `rel="next"` part exists, splitting on `,` and `;` without a regex.
+  - `pageUrl(path, page)` builds every list request from the fixed base `https://api.github.com/repos/axxess-triaxis/AXXESSTRIAXIS`, a fixed path and a positive safe-integer page number; anything else throws.
+  - `checkedSha` lets the head SHA into a path only when it is exactly 40 lowercase hex characters.
+  - `getAll` stops after 40 pages (`MAX_PAGES`; 3000 files at 100 a page is 30 pages) and throws if more remain, so a bad header cannot loop or end a list early in silence. An empty page also ends the list.
+  - Unchanged from Round 3: the PR number must match `^\d{1,7}$`; the head is read again after the lists and the check refuses if it moved; it refuses at 3000 files or when the listed count differs from `changed_files`.
+- SonarCloud passed at `44c6233`.
+- **CodeRabbit (review 6215847793)** noted that the rule said to run the checker with a GitHub token but not from where. Run from the PR's own checkout, PR-controlled code (the script or `vercel.json`) would run with that token before the file filter could refuse the PR. `CLAUDE.md`, `docs/VERCEL_DEPLOYMENT.md`, `docs/readiness/GOVERNANCE_RULES.md` and `docs/readiness/TEST_GOVERNANCE.md` now say to run it from a checkout of current `main`, never the PR's own checkout. This narrows the founder-approved exception; it does not widen it.
+- Tests at `44c6233`, 2026-12-08: 33 of 33 passed, Vitest 5.1.0 on Node 24.18.0, same command and scratch setup as Round 3.
 - Still not testable from here: a real PR with more than 100 files or more than 100 statuses.
 
 ## Remains partial or unsupported

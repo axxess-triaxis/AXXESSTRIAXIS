@@ -33,7 +33,7 @@ The rules behind this table:
   PR. Vercel still posts the combined status `Vercel Deployments – AXXESS TRIaxis powered by Triaxis Ventures` as
   pending, and it never resolves; `docs/readiness/TEST_GOVERNANCE.md` treats that as a usual skip on
   these two branch patterns only. For `docs/**` PRs, `CLAUDE.md` (Merge When Ready, condition 2) also
-  requires `node scripts/docs-pr-vercel-skip.mjs <pr>` to print `"ok":true`
+  requires `node scripts/docs-pr-vercel-skip.mjs <pr>`, run from a checkout of current `main`, never the PR's own checkout, to print `"ok":true`
   (`docs/readiness/DOCS_PR_VERCEL_STATUS_CLOSEOUT_2026_11_26.md`).
 - Do not add an `ignoreCommand` to save deployments. Vercel's documentation says canceled builds
   still count as full deployments.

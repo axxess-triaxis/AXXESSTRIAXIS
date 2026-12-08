@@ -37,7 +37,7 @@ do not mean a check failed:
   combined status pending with no per-project status is a usual skip.
   - On `docs/**` PRs this is the named exception in `CLAUDE.md` (Merge When Ready, condition 2): every changed
     path (both sides of a rename) must end in `.md` or be a documentation file under `docs/`, and `node scripts/docs-pr-vercel-skip.mjs <pr>`
-    must print `"ok":true`; the merging session records that output.
+    (run from a checkout of current `main`, never the PR's own checkout) must print `"ok":true`; the merging session records that output.
   - On `dependabot/**` PRs, `CLAUDE.md` names no exception yet (added 2026-11-26 by #598 in this file only);
     this is an open founder decision, see `DOCS_PR_VERCEL_STATUS_CLOSEOUT_2026_11_26.md`.
 - Once Git is disconnected on `triaxis-product-investor-demo` and `axxesstriaxis`, PRs show only the landing
