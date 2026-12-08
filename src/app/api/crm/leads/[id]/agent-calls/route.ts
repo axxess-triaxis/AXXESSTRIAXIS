@@ -73,16 +73,16 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (!isTriaxis && !organizationName) {
     return NextResponse.json({ error: "Agent calls are not set up for this organization.", setup: ["organization_name_missing"] }, { status: 409 });
   }
+  const job = await createAgentCallJob(access.scope, id);
   // The lead's history leaves this system with the call, so the caller must still be allowed to see the
   // lead at dispatch, not only when the request began (a senior may have reassigned it meanwhile). The
-  // recheck sits just before the job is created and the call starts, so nothing else runs between it
+  // recheck sits after the job is created, directly before the call starts, so nothing else runs between it
   // and disclosure. It shares the history read's deadline: if that is spent, or the recheck is slow,
   // fails or denies, the brief is dropped and the call goes ahead without it.
   if (brief) {
     const stillVisible = await withinDeadline(loadVisibleLead(access, id).then((visible) => !(visible instanceof NextResponse)), briefDeadline);
     if (stillVisible !== true) brief = undefined;
   }
-  const job = await createAgentCallJob(access.scope, id);
   const started = await startAgentCall({
     jobId: job.id, leadId: id, organizationId, phoneE164: lead.phoneE164 ?? "",
     country: lead.country ?? "", title: lead.title, contactName: lead.contactName, company: lead.organizationName, context: brief,
