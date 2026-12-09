@@ -107,6 +107,25 @@ await check("Resend", ["RESEND_API_KEY"], async () => {
   if (response.status === 401 && body.name === "restricted_api_key") return "send-only key accepted";
   throw new Error(`HTTP ${response.status} ${body.name ?? ""} from api.resend.com`.trim());
 });
+// Amazon Bedrock: the lead-sourcing discovery model answers through bedrock-runtime Converse as the stack role
+// (workers/lead-sourcing/handler.ts, DISCOVERY_MODEL_ID default). At most 8 output tokens.
+await check("Amazon Bedrock (Converse)", ["AWS_REGION"], async () => {
+  const reply = JSON.parse(
+    execFileSync(
+      "aws",
+      [
+        "bedrock-runtime", "converse",
+        "--model-id", "openai.gpt-oss-20b-1:0",
+        "--messages", JSON.stringify([{ role: "user", content: [{ text: "Reply with the word ok." }] }]),
+        "--inference-config", JSON.stringify({ maxTokens: 8 }),
+        "--output", "json",
+      ],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    ),
+  );
+  if (!reply.output?.message) throw new Error("no message in the Converse response");
+  return `discovery model answered (${reply.usage?.totalTokens ?? "?"} tokens)`;
+});
 for (const { name, status, detail } of results) console.log(`${status.padEnd(7)} ${name}: ${detail}`);
 const failed = results.filter((result) => result.status === "fail");
 console.log(`\n${results.filter((r) => r.status === "pass").length} passed, ${failed.length} failed, ${results.filter((r) => r.status === "skipped").length} skipped`);
