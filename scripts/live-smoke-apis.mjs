@@ -110,8 +110,9 @@ await check("Resend", ["RESEND_API_KEY"], async () => {
 // Amazon Bedrock: the lead-sourcing discovery model answers through bedrock-runtime Converse as the stack role
 // (workers/lead-sourcing/handler.ts, DISCOVERY_MODEL_ID default). At most 8 output tokens.
 await check("Amazon Bedrock (Converse)", ["AWS_REGION"], async () => {
-  const reply = JSON.parse(
-    execFileSync(
+  let out;
+  try {
+    out = execFileSync(
       "aws",
       [
         "bedrock-runtime", "converse",
@@ -121,8 +122,13 @@ await check("Amazon Bedrock (Converse)", ["AWS_REGION"], async () => {
         "--output", "json",
       ],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-    ),
-  );
+    );
+  } catch (error) {
+    // The AWS CLI error line (an error code and message, no secrets) says why.
+    throw new Error(String(error.stderr ?? error.message).trim().split("
+").pop());
+  }
+  const reply = JSON.parse(out);
   if (!reply.output?.message) throw new Error("no message in the Converse response");
   return `discovery model answered (${reply.usage?.totalTokens ?? "?"} tokens)`;
 });
