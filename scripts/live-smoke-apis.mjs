@@ -125,8 +125,7 @@ await check("Amazon Bedrock (Converse)", ["AWS_REGION"], async () => {
     );
   } catch (error) {
     // The AWS CLI error line (an error code and message, no secrets) says why.
-    throw new Error(String(error.stderr ?? error.message).trim().split(/?
-/).pop());
+    throw new Error(String(error.stderr ?? error.message).trim().split(String.fromCharCode(10)).pop());
   }
   const reply = JSON.parse(out);
   if (!reply.output?.message) throw new Error("no message in the Converse response");
