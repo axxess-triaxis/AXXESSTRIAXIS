@@ -88,6 +88,25 @@ await check("AWS (STS)", ["AWS_REGION"], async () => {
   return "OIDC role assumed";
 });
 
+// OpenAI: the key reads the chat model the AI provider uses (src/services/ai/providers/openAiProvider.ts).
+await check("OpenAI", ["OPENAI_API_KEY"], async () => {
+  const model = await getJson("https://api.openai.com/v1/models/gpt-4o-mini", { headers: { authorization: `Bearer ${env.OPENAI_API_KEY}` } });
+  if (model.id !== "gpt-4o-mini") throw new Error("gpt-4o-mini not returned");
+  return "key reads gpt-4o-mini";
+});
+
+// Resend: the key the invitation and feedback emails use is accepted. Reading domains sends nothing; a
+// send-only key answers 401 restricted_api_key, which Resend returns only for a valid key.
+await check("Resend", ["RESEND_API_KEY"], async () => {
+  const response = await fetch("https://api.resend.com/domains", {
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}` },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (response.ok) return "full-access key accepted";
+  const body = await response.json().catch(() => ({}));
+  if (response.status === 401 && body.name === "restricted_api_key") return "send-only key accepted";
+  throw new Error(`HTTP ${response.status} ${body.name ?? ""} from api.resend.com`.trim());
+});
 for (const { name, status, detail } of results) console.log(`${status.padEnd(7)} ${name}: ${detail}`);
 const failed = results.filter((result) => result.status === "fail");
 console.log(`\n${results.filter((r) => r.status === "pass").length} passed, ${failed.length} failed, ${results.filter((r) => r.status === "skipped").length} skipped`);
