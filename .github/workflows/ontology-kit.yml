@@ -77,4 +77,4 @@ jobs:
             -C workers/ontology-kit/odk/axxess-triaxis-odk.yaml \
             -D "$RUNNER_TEMP/axxess-triaxis-odk" \
             -g
-          test -f "$RUNNER_TEMP/axxess-triaxis-odk/src/ontology/axess-odk.yaml"
+          test -f "$RUNNER_TEMP/axxess-triaxis-odk/src/ontology/axxess-odk.yaml"
