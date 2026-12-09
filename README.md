@@ -31,20 +31,20 @@ Each row gives the date of its evidence. Only the web row was checked live, on 2
 <!-- readme-activity:start (generated; edits here are overwritten) -->
 ## Recent changes
 
-<sub>Generated 2026-12-07 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
+<sub>Generated 2026-12-09 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | [Live smoke: add OpenAI and Resend checks](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/645) |
+| 2026-12-09 | [Add live smoke test for integrated external APIs](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/643) |
+| 2026-12-08 | [Import withSentryConfig from &#64;sentry/nextjs/config (Sentry 11)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/639) |
+| 2026-12-08 | [feat(crm): track meetings and trials on leads for the outreach funnel](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/503) |
+| 2026-12-08 | [feat(auth,e2e): sign out on this device only; staging knowledge docs and live AI stack test](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/519) |
+| 2026-12-08 | [feat: add Grafana Faro frontend observability behind env flags](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/621) |
+| 2026-12-08 | [feat(nlp-classifier): A1 data, baselines and CI gate for a multilingual sensitivity classifier](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/630) |
 | 2026-12-07 | [feat(auth): time each sign-in phase (Server-Timing and one log line)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/545) |
-| 2026-12-07 | [feat(readme): refresh the README every 2 days through a checked pull request](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/581) |
-| 2026-12-07 | [feat(ops-agent): durable LangGraph worker for overdue-work review (B2)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/631) |
-| 2026-12-07 | [fix: clear CodeQL alerts and SonarCloud issues in app and script code](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/618) |
-| 2026-12-06 | [fix(site): refresh GitHub stats to 3 Dec 2026 reads](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/619) |
-| 2026-12-06 | [fix(test): move Vitest worker cap to top-level maxWorkers (OPENNLP-E1)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/613) |
-| 2026-12-06 | [feat: local single-node Kafka 4.4.0 dev broker](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/614) |
-| 2026-12-06 | [fix(security): cross-spawn critical, minimatch, non-root Dockerfile, Android cleartext, uv.lock](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/617) |
 
-And 15 more in the same period.
+And 13 more in the same period.
 
 | Live check | Result |
 |---|---|
