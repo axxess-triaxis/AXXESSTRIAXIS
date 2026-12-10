@@ -38,6 +38,27 @@ jobs:
         with:
           role-to-assume: ${{ vars.STACK_AWS_ROLE_ARN }}
           aws-region: us-east-1
+      # Temporary (not for merge): list Vercel env var NAMES per project. No decrypt; values are never requested.
+      - name: Vercel env var names
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+        run: |
+          node --input-type=module -e '
+          const h = { Authorization: "Bearer " + process.env.VERCEL_TOKEN };
+          const api = async (path) => { const r = await fetch("https://api.vercel.com" + path, { headers: h }); if (!r.ok) throw new Error("HTTP " + r.status + " " + path.split("?")[0]); return r.json(); };
+          for (const team of [process.env.VERCEL_ORG_ID, null]) {
+            const q = team ? "teamId=" + team + "&" : "";
+            let projects = [];
+            try { ({ projects } = await api("/v9/projects?" + q + "limit=100")); } catch (e) { console.log("scope " + (team ? "team" : "personal") + ": " + e.message); continue; }
+            for (const p of projects) {
+              try {
+                const { envs = [] } = await api("/v10/projects/" + p.id + "/env?" + q + "decrypt=false");
+                console.log("PROJECT " + p.name + " (" + envs.length + ")");
+                for (const e of envs) console.log("  " + e.key + "  [" + (e.target || []).join("+") + "] " + e.type);
+              } catch (e) { console.log("PROJECT " + p.name + ": " + e.message); }
+            }
+          }'
       - name: Live API checks
         run: node scripts/live-smoke-apis.mjs
         env:
