@@ -9,6 +9,8 @@ import { execFileSync } from "node:child_process";
 import { createSign } from "node:crypto";
 
 const env = process.env;
+// The AWS CLI v2 install path on GitHub-hosted Ubuntu runners: a fixed path, not a PATH lookup.
+const AWS_CLI = "/usr/local/bin/aws";
 const results = [];
 
 async function check(name, needs, run) {
@@ -83,7 +85,7 @@ await check("Hugging Face Hub", [], async () => {
 
 // AWS: the stack OIDC role is assumed (AWS_REGION is set by configure-aws-credentials) and STS answers.
 await check("AWS (STS)", ["AWS_REGION"], async () => {
-  const identity = JSON.parse(execFileSync("aws", ["sts", "get-caller-identity", "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+  const identity = JSON.parse(execFileSync(AWS_CLI, ["sts", "get-caller-identity", "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
   if (!identity.Arn?.includes(":assumed-role/")) throw new Error("not running as an assumed role");
   return "OIDC role assumed";
 });
@@ -113,7 +115,7 @@ await check("Amazon Bedrock (Converse)", ["AWS_REGION"], async () => {
   let out;
   try {
     out = execFileSync(
-      "aws",
+      AWS_CLI,
       [
         "bedrock-runtime", "converse",
         "--model-id", "openai.gpt-oss-20b-1:0",
@@ -135,7 +137,7 @@ await check("Amazon Bedrock (Converse)", ["AWS_REGION"], async () => {
 // (infra/stack-e2e-github-role.yaml). Details print no resource names: Actions logs are public.
 function awsJson(region, args) {
   try {
-    return JSON.parse(execFileSync("aws", [...args, "--region", region, "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+    return JSON.parse(execFileSync(AWS_CLI, [...args, "--region", region, "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
   } catch (error) {
     // The AWS CLI error line (an error code and message, no secrets) says why.
     throw new Error(String(error.stderr ?? error.message).trim().split(String.fromCharCode(10)).pop());
