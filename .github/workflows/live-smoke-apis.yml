@@ -38,6 +38,27 @@ jobs:
         with:
           role-to-assume: ${{ vars.STACK_AWS_ROLE_ARN }}
           aws-region: us-east-1
+      # Temporary (not for merge): Vercel key inventory. Names, types, targets and dates only; values never requested.
+      - name: Vercel key inventory
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+        run: |
+          node --input-type=module -e '
+          const h = { Authorization: "Bearer " + process.env.VERCEL_TOKEN };
+          const q = "teamId=" + process.env.VERCEL_ORG_ID;
+          const api = async (path) => { const r = await fetch("https://api.vercel.com" + path + (path.includes("?") ? "&" : "?") + q, { headers: h }); if (!r.ok) throw new Error("HTTP " + r.status + " " + path.split("?")[0]); return r.json(); };
+          const day = (ms) => ms ? new Date(ms).toISOString().slice(0, 10) : "-";
+          try {
+            const cfgs = await api("/v1/integrations/configurations?view=account");
+            for (const c of (Array.isArray(cfgs) ? cfgs : cfgs.configurations ?? [])) console.log("INTEGRATION	" + (c.slug ?? c.integrationId) + "	" + day(c.createdAt) + "	" + (c.projects?.length ?? "all") + " projects");
+          } catch (e) { console.log("INTEGRATION	error	" + e.message); }
+          const { projects = [] } = await api("/v9/projects?limit=100");
+          for (const p of projects) {
+            const { envs = [] } = await api("/v10/projects/" + p.id + "/env?decrypt=false");
+            console.log("PROJECT	" + p.name + "	" + envs.length + "	" + (p.framework ?? "-"));
+            for (const e of envs) console.log("ENV	" + p.name + "	" + e.key + "	" + e.type + "	" + (e.target || []).join("+") + "	" + day(e.createdAt) + "	" + day(e.updatedAt) + "	" + (e.configurationId ? "integration" : "manual"));
+          }'
       - name: Live API checks
         run: node scripts/live-smoke-apis.mjs
         env:
