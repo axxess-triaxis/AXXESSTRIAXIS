@@ -57,6 +57,10 @@ Parameters:
   OmnidamusConversationsTableName:
     Type: String
     Default: omnidamus-staging-ConversationsTable-39E8RE62B3WH
+  # Live smoke (2026-12-10): read-only checks of the Twilio, SerpApi, AssemblyAI and WhatsApp keys Callismatic holds.
+  CallismaticSecretName:
+    Type: String
+    Default: callismatic/prod
 
 Conditions:
   MakeProvider: !Equals [!Ref CreateOidcProvider, "true"]
@@ -137,6 +141,10 @@ Resources:
                 Effect: Allow
                 Action: events:DescribeEventBus
                 Resource: !Sub arn:${AWS::Partition}:events:${StagingRegion}:${AWS::AccountId}:event-bus/${StillBusName}
+              - Sid: LiveSmokeReadCallismaticKeys
+                Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Sub arn:${AWS::Partition}:secretsmanager:${CallismaticRegion}:${AWS::AccountId}:secret:${CallismaticSecretName}-*
               # Account-level reads with no resource to scope to: SES sending status, linked WhatsApp accounts.
               - Sid: LiveSmokeAccountReads
                 Effect: Allow

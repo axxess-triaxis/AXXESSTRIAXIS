@@ -320,6 +320,43 @@ await check("Google Slides", GOOGLE_SA, async () => {
   return "public sample presentation readable";
 });
 
+// Callismatic's own keys, read at run time from its AWS secret (callismatic/prod) and masked in the log.
+// Read-only calls: no message sent, no transcription credit used.
+let callismaticKeys;
+function callismaticKey(name) {
+  if (!callismaticKeys) {
+    const { SecretString } = awsJson("us-east-1", ["secretsmanager", "get-secret-value", "--secret-id", "callismatic/prod", "--query", "{SecretString:SecretString}"]);
+    callismaticKeys = JSON.parse(SecretString);
+  }
+  const value = callismaticKeys[name];
+  if (typeof value !== "string" || !value) throw new Error(`${name} not in the Callismatic secret`);
+  // Mask only the values these checks use. ::add-mask:: covers one line and would print any further line of a
+  // multi-line value in clear, so multi-line values are refused unmasked and unprinted. Other fields are never touched.
+  if (value.includes(String.fromCharCode(10))) throw new Error(`${name} is multi-line; refusing to use it`);
+  console.log(`::add-mask::${value}`);
+  return value;
+}
+
+await check("Twilio", ["AWS_REGION"], async () => {
+  const sid = callismaticKey("TWILIO_ACCOUNT_SID");
+  const auth = Buffer.from(`${sid}:${callismaticKey("TWILIO_AUTH_TOKEN")}`).toString("base64");
+  const account = await getJson(`https://api.twilio.com/2010-04-01/Accounts/${sid}.json`, { headers: { Authorization: `Basic ${auth}` } });
+  return `account readable (status ${account.status})`;
+});
+
+await check("AssemblyAI", ["AWS_REGION"], async () => {
+  await getJson("https://api.assemblyai.com/v2/transcript?limit=1", { headers: { Authorization: callismaticKey("ASSEMBLYAI_API_KEY") } });
+  return "transcript list readable";
+});
+
+await check("WhatsApp Cloud API (Meta Graph)", ["AWS_REGION"], async () => {
+  const id = callismaticKey("WHATSAPP_PHONE_NUMBER_ID");
+  const phone = await getJson(`https://graph.facebook.com/v21.0/${encodeURIComponent(id)}?fields=code_verification_status`, {
+    headers: { Authorization: `Bearer ${callismaticKey("WHATSAPP_ACCESS_TOKEN")}` },
+  });
+  return `business phone number readable (verification ${phone.code_verification_status ?? "unknown"})`;
+});
+
 for (const { name, status, detail } of results) console.log(`${status.padEnd(7)} ${name}: ${detail}`);
 const failed = results.filter((result) => result.status === "fail");
 console.log(`\n${results.filter((r) => r.status === "pass").length} passed, ${failed.length} failed, ${results.filter((r) => r.status === "skipped").length} skipped`);
