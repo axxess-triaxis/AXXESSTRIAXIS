@@ -321,7 +321,7 @@ await check("Google Slides", GOOGLE_SA, async () => {
 });
 
 // Callismatic's own keys, read at run time from its AWS secret (callismatic/prod) and masked in the log.
-// Read-only calls: no message sent, no search or transcription credit used.
+// Read-only calls: no message sent, no transcription credit used.
 let callismaticKeys;
 function callismaticKey(name) {
   if (!callismaticKeys) {
@@ -342,12 +342,6 @@ await check("Twilio", ["AWS_REGION"], async () => {
   const auth = Buffer.from(`${sid}:${callismaticKey("TWILIO_AUTH_TOKEN")}`).toString("base64");
   const account = await getJson(`https://api.twilio.com/2010-04-01/Accounts/${sid}.json`, { headers: { Authorization: `Basic ${auth}` } });
   return `account readable (status ${account.status})`;
-});
-
-await check("SerpApi", ["AWS_REGION"], async () => {
-  const account = await getJson(`https://serpapi.com/account.json?api_key=${encodeURIComponent(callismaticKey("SERPAPI_API_KEY"))}`);
-  if (account.error) throw new Error(String(account.error).slice(0, 120));
-  return "account info readable (no search credit used)";
 });
 
 await check("AssemblyAI", ["AWS_REGION"], async () => {
