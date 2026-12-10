@@ -328,10 +328,13 @@ function callismaticKey(name) {
   if (!callismaticKeys) {
     const { SecretString } = awsJson("us-east-1", ["secretsmanager", "get-secret-value", "--secret-id", "callismatic/prod", "--query", "{SecretString:SecretString}"]);
     callismaticKeys = JSON.parse(SecretString);
-    for (const value of Object.values(callismaticKeys)) if (typeof value === "string" && value.length > 3) console.log(`::add-mask::${value}`);
   }
   const value = callismaticKeys[name];
-  if (!value) throw new Error(`${name} not in the Callismatic secret`);
+  if (typeof value !== "string" || !value) throw new Error(`${name} not in the Callismatic secret`);
+  // Mask only the values these checks use. ::add-mask:: covers one line and would print any further line of a
+  // multi-line value in clear, so multi-line values are refused unmasked and unprinted. Other fields are never touched.
+  if (value.includes(String.fromCharCode(10))) throw new Error(`${name} is multi-line; refusing to use it`);
+  console.log(`::add-mask::${value}`);
   return value;
 }
 
