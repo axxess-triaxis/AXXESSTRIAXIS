@@ -187,6 +187,87 @@ await check("AWS End User Messaging Social (WhatsApp)", ["AWS_REGION"], async ()
   return `${linkedAccounts.length} linked WhatsApp Business Account(s)`;
 });
 
+// Keys the apps keep in their Vercel projects (axxesstriaxis first, then the team's other projects), read at run
+// time with VERCEL_TOKEN. Only "encrypted" variables can be read back; a "sensitive" one is reported as skipped.
+// Every value is masked in the log before use.
+const VERCEL_PROJECT = "axxesstriaxis";
+let vercelProjects;
+async function vercelApi(path) {
+  const team = env.VERCEL_ORG_ID ? `${path.includes("?") ? "&" : "?"}teamId=${env.VERCEL_ORG_ID}` : "";
+  return getJson(`https://api.vercel.com${path}${team}`, { headers: { Authorization: `Bearer ${env.VERCEL_TOKEN}` } });
+}
+async function loadVercelProjects() {
+  const { projects = [] } = await vercelApi("/v9/projects?limit=100");
+  projects.sort((a, b) => (b.name === VERCEL_PROJECT) - (a.name === VERCEL_PROJECT));
+  return Promise.all(projects.map(async (p) => ({ id: p.id, envs: (await vercelApi(`/v10/projects/${p.id}/env?decrypt=false`)).envs ?? [] })));
+}
+async function vercelKey(name) {
+  if (env[name]) return env[name];
+  vercelProjects ??= await loadVercelProjects();
+  let sensitive = false;
+  for (const project of vercelProjects) {
+    const matches = project.envs.filter((e) => e.key === name);
+    for (const entry of [...matches.filter((e) => e.target?.includes("production")), ...matches]) {
+      if (entry.type === "sensitive") { sensitive = true; continue; }
+      const { value } = await vercelApi(`/v1/projects/${project.id}/env/${entry.id}`);
+      if (!value) continue;
+      console.log(`::add-mask::${value}`);
+      return value;
+    }
+  }
+  return sensitive ? { sensitive: name } : { missing: name };
+}
+async function checkVercel(name, names, run) {
+  if (!env.VERCEL_TOKEN) return results.push({ name, status: "skipped", detail: "missing VERCEL_TOKEN" });
+  let keys;
+  try {
+    keys = await Promise.all(names.map(vercelKey));
+  } catch (error) {
+    return results.push({ name, status: "fail", detail: `Vercel read: ${String(error?.message ?? error).slice(0, 150)}` });
+  }
+  const gaps = keys.filter((k) => typeof k !== "string");
+  if (gaps.length) {
+    const why = gaps.map((k) => (k.sensitive ? `${k.sensitive} is sensitive on Vercel` : `missing ${k.missing}`)).join(", ");
+    return results.push({ name, status: "skipped", detail: why });
+  }
+  await check(name, [], () => run(...keys));
+}
+// An OAuth token endpoint given a made-up code: a rejected code with an accepted client proves the client secret.
+async function oauthClientAccepted(url, body, init = {}) {
+  const response = await fetch(url, { method: "POST", body: new URLSearchParams(body), signal: AbortSignal.timeout(20_000), ...init });
+  const text = await response.text();
+  return { status: response.status, text };
+}
+
+await checkVercel("OpenRouter", ["OPENROUTER_API_KEY"], async (key) => {
+  const { data } = await getJson("https://openrouter.ai/api/v1/key", { headers: { Authorization: `Bearer ${key}` } });
+  if (!data) throw new Error("no key info");
+  return "key info readable";
+});
+
+await checkVercel("Zoom OAuth", ["ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET"], async (id, secret) => {
+  const { status, text } = await oauthClientAccepted(
+    "https://zoom.us/oauth/token",
+    { grant_type: "authorization_code", code: "live-smoke-invalid-code", redirect_uri: "https://example.com" },
+    { headers: { Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}` } },
+  );
+  if (/invalid_client/.test(text)) throw new Error(`client rejected (HTTP ${status})`);
+  if (!/invalid_request|invalid_grant|authorization code/i.test(text)) throw new Error(`unexpected HTTP ${status}`);
+  return "client accepted, made-up code rejected";
+});
+
+await checkVercel("Microsoft identity platform", ["MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET"], async (id, secret) => {
+  const { status, text } = await oauthClientAccepted("https://login.microsoftonline.com/common/oauth2/v2.0/token", {
+    client_id: id, client_secret: secret, grant_type: "authorization_code", code: "live-smoke-invalid-code",
+    redirect_uri: "https://example.com", scope: "https://graph.microsoft.com/User.Read",
+  });
+  const codes = text.match(/AADSTS\d+/g) ?? [];
+  // 7000215 / 7000222: bad or expired secret; 700016: unknown app.
+  if (codes.some((c) => ["AADSTS7000215", "AADSTS7000222", "AADSTS700016"].includes(c))) throw new Error(`client rejected (${codes.join(", ")})`);
+  if (!codes.length) throw new Error(`unexpected HTTP ${status}`);
+  return `client accepted, made-up code rejected (${codes[0]})`;
+});
+
 for (const { name, status, detail } of results) console.log(`${status.padEnd(7)} ${name}: ${detail}`);
 const failed = results.filter((result) => result.status === "fail");
 console.log(`\n${results.filter((r) => r.status === "pass").length} passed, ${failed.length} failed, ${results.filter((r) => r.status === "skipped").length} skipped`);
