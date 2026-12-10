@@ -50,6 +50,13 @@ Parameters:
   BedrockRegion:
     Type: String
     Default: us-east-1
+  # Live smoke read-only checks (2026-12-10): one staging resource per AWS service the products call.
+  StackResultsSecretName:
+    Type: String
+    Default: axxess-staging-stack-results
+  OmnidamusConversationsTableName:
+    Type: String
+    Default: omnidamus-staging-ConversationsTable-39E8RE62B3WH
 
 Conditions:
   MakeProvider: !Equals [!Ref CreateOidcProvider, "true"]
@@ -113,6 +120,28 @@ Resources:
                 Effect: Allow
                 Action: bedrock:InvokeModel
                 Resource: !Sub arn:${AWS::Partition}:bedrock:${BedrockRegion}::foundation-model/${BedrockModelId}
+              # Live smoke: read-only, one staging resource each.
+              - Sid: LiveSmokeDescribeStagingSecret
+                Effect: Allow
+                Action: secretsmanager:DescribeSecret
+                Resource: !Sub arn:${AWS::Partition}:secretsmanager:${StagingRegion}:${AWS::AccountId}:secret:${StackResultsSecretName}-*
+              - Sid: LiveSmokeDescribeStagingTable
+                Effect: Allow
+                Action: dynamodb:DescribeTable
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${StagingRegion}:${AWS::AccountId}:table/${OmnidamusConversationsTableName}
+              - Sid: LiveSmokeReadAdapterFailureQueue
+                Effect: Allow
+                Action: [sqs:GetQueueUrl, sqs:GetQueueAttributes]
+                Resource: !Sub arn:${AWS::Partition}:sqs:${StagingRegion}:${AWS::AccountId}:${AdapterFailureQueueName}
+              - Sid: LiveSmokeDescribeStillBus
+                Effect: Allow
+                Action: events:DescribeEventBus
+                Resource: !Sub arn:${AWS::Partition}:events:${StagingRegion}:${AWS::AccountId}:event-bus/${StillBusName}
+              # Account-level reads with no resource to scope to: SES sending status, linked WhatsApp accounts.
+              - Sid: LiveSmokeAccountReads
+                Effect: Allow
+                Action: [ses:GetAccount, social-messaging:ListLinkedWhatsAppBusinessAccounts]
+                Resource: "*"
 
 Outputs:
   RoleArn:
