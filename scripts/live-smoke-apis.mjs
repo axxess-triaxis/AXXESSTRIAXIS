@@ -187,25 +187,35 @@ await check("AWS End User Messaging Social (WhatsApp)", ["AWS_REGION"], async ()
   return `${linkedAccounts.length} linked WhatsApp Business Account(s)`;
 });
 
-// Keys the app keeps in its Vercel project (axxesstriaxis), read at run time with VERCEL_TOKEN. Only "encrypted"
-// variables can be read back; a "sensitive" one is reported as skipped. Every value is masked in the log first.
+// Keys the apps keep in their Vercel projects (axxesstriaxis first, then the team's other projects), read at run
+// time with VERCEL_TOKEN. Only "encrypted" variables can be read back; a "sensitive" one is reported as skipped.
+// Every value is masked in the log before use.
 const VERCEL_PROJECT = "axxesstriaxis";
-let vercelEnvs;
+let vercelProjects;
 async function vercelApi(path) {
   const team = env.VERCEL_ORG_ID ? `${path.includes("?") ? "&" : "?"}teamId=${env.VERCEL_ORG_ID}` : "";
   return getJson(`https://api.vercel.com${path}${team}`, { headers: { Authorization: `Bearer ${env.VERCEL_TOKEN}` } });
 }
+async function loadVercelProjects() {
+  const { projects = [] } = await vercelApi("/v9/projects?limit=100");
+  projects.sort((a, b) => (b.name === VERCEL_PROJECT) - (a.name === VERCEL_PROJECT));
+  return Promise.all(projects.map(async (p) => ({ id: p.id, envs: (await vercelApi(`/v10/projects/${p.id}/env?decrypt=false`)).envs ?? [] })));
+}
 async function vercelKey(name) {
   if (env[name]) return env[name];
-  vercelEnvs ??= await vercelApi(`/v10/projects/${VERCEL_PROJECT}/env?decrypt=false`).then((r) => r.envs ?? []);
-  const matches = vercelEnvs.filter((e) => e.key === name);
-  const entry = matches.find((e) => e.target?.includes("production")) ?? matches[0];
-  if (!entry) return { missing: name };
-  if (entry.type === "sensitive") return { sensitive: name };
-  const { value } = await vercelApi(`/v1/projects/${VERCEL_PROJECT}/env/${entry.id}`);
-  if (!value) return { missing: name };
-  console.log(`::add-mask::${value}`);
-  return value;
+  vercelProjects ??= await loadVercelProjects();
+  let sensitive = false;
+  for (const project of vercelProjects) {
+    const matches = project.envs.filter((e) => e.key === name);
+    for (const entry of [...matches.filter((e) => e.target?.includes("production")), ...matches]) {
+      if (entry.type === "sensitive") { sensitive = true; continue; }
+      const { value } = await vercelApi(`/v1/projects/${project.id}/env/${entry.id}`);
+      if (!value) continue;
+      console.log(`::add-mask::${value}`);
+      return value;
+    }
+  }
+  return sensitive ? { sensitive: name } : { missing: name };
 }
 async function checkVercel(name, names, run) {
   if (!env.VERCEL_TOKEN) return results.push({ name, status: "skipped", detail: "missing VERCEL_TOKEN" });
