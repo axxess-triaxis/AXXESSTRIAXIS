@@ -268,6 +268,58 @@ await checkVercel("Microsoft identity platform", ["MICROSOFT_CLIENT_ID", "MICROS
   return `client accepted, made-up code rejected (${codes[0]})`;
 });
 
+// Google Workspace APIs, read-only, as CI's service account (no customer OAuth tokens). Sheets, Docs and Slides read
+// Google's public quickstart samples, since a service account owns no documents. Gmail needs a mailbox: not checked.
+async function googleToken(scope) {
+  const account = JSON.parse(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON);
+  const now = Math.floor(Date.now() / 1000);
+  const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const unsigned = `${part({ alg: "RS256", typ: "JWT" })}.${part({ iss: account.client_email, scope, aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 600 })}`;
+  const signature = createSign("RSA-SHA256").update(unsigned).sign(account.private_key, "base64url");
+  const token = await getJson("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${unsigned}.${signature}` }),
+  });
+  return token.access_token;
+}
+// Google errors name the reason (API disabled, permission) and never echo the token.
+async function googleGet(url, scope) {
+  const response = await fetch(url, { headers: { Authorization: `Bearer ${await googleToken(scope)}` }, signal: AbortSignal.timeout(20_000) });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).host}: ${String(body.error?.message ?? "no message").slice(0, 140)}`);
+  return body;
+}
+const GOOGLE_SA = ["GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"];
+
+await check("Google Drive", GOOGLE_SA, async () => {
+  const { files = [] } = await googleGet("https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files(id)", "https://www.googleapis.com/auth/drive.metadata.readonly");
+  return `file list readable (${files.length} visible)`;
+});
+
+await check("Google Calendar", GOOGLE_SA, async () => {
+  const { items = [] } = await googleGet("https://www.googleapis.com/calendar/v3/users/me/calendarList?maxResults=1", "https://www.googleapis.com/auth/calendar.readonly");
+  return `calendar list readable (${items.length} visible)`;
+});
+
+await check("Google Sheets", GOOGLE_SA, async () => {
+  const sheet = await googleGet("https://sheets.googleapis.com/v4/spreadsheets/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms?fields=properties.title", "https://www.googleapis.com/auth/spreadsheets.readonly");
+  if (!sheet.properties?.title) throw new Error("no title");
+  return "public sample spreadsheet readable";
+});
+
+await check("Google Docs", GOOGLE_SA, async () => {
+  const doc = await googleGet("https://docs.googleapis.com/v1/documents/195j9eDD3ccgjQRttHhJPymLJUCOUjs-jmwTrekvdjFE?fields=title", "https://www.googleapis.com/auth/documents.readonly");
+  if (!doc.title) throw new Error("no title");
+  return "public sample document readable";
+});
+
+await check("Google Slides", GOOGLE_SA, async () => {
+  const deck = await googleGet("https://slides.googleapis.com/v1/presentations/1EAYk18WDjIG-zp_0vLm3CsfQh_i8eXc67Jo2O9C6Vuc?fields=title", "https://www.googleapis.com/auth/presentations.readonly");
+  if (!deck.title) throw new Error("no title");
+  return "public sample presentation readable";
+});
+
 for (const { name, status, detail } of results) console.log(`${status.padEnd(7)} ${name}: ${detail}`);
 const failed = results.filter((result) => result.status === "fail");
 console.log(`\n${results.filter((r) => r.status === "pass").length} passed, ${failed.length} failed, ${results.filter((r) => r.status === "skipped").length} skipped`);
