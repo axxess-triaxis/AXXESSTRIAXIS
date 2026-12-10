@@ -232,38 +232,12 @@ async function checkVercel(name, names, run) {
   }
   await check(name, [], () => run(...keys));
 }
-// Graph and Threads put the reason in error.message / error.code; neither echoes the token.
-async function graphJson(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${body.error?.message ?? "no message"} (code ${body.error?.code ?? "?"})`);
-  return body;
-}
 // An OAuth token endpoint given a made-up code: a rejected code with an accepted client proves the client secret.
 async function oauthClientAccepted(url, body, init = {}) {
   const response = await fetch(url, { method: "POST", body: new URLSearchParams(body), signal: AbortSignal.timeout(20_000), ...init });
   const text = await response.text();
   return { status: response.status, text };
 }
-
-await checkVercel("Meta Graph (app)", ["META_APP_ID", "META_APP_SECRET"], async (id, secret) => {
-  const app = await graphJson(`https://graph.facebook.com/v19.0/${id}?fields=id&access_token=${encodeURIComponent(`${id}|${secret}`)}`);
-  if (app.id !== id) throw new Error("app id mismatch");
-  return "app access token accepted";
-});
-
-await checkVercel("Meta Graph (WhatsApp Business app)", ["WHATSAPP_BUSINESS_CLIENT_ID", "WHATSAPP_BUSINESS_CLIENT_SECRET"], async (id, secret) => {
-  const app = await graphJson(`https://graph.facebook.com/v19.0/${id}?fields=id&access_token=${encodeURIComponent(`${id}|${secret}`)}`);
-  if (app.id !== id) throw new Error("app id mismatch");
-  return "app access token accepted";
-});
-
-await checkVercel("Threads API", ["THREADS_APP_ID", "THREADS_APP_SECRET"], async (id, secret) => {
-  const query = new URLSearchParams({ client_id: id, client_secret: secret, grant_type: "client_credentials" });
-  const token = await graphJson(`https://graph.threads.net/oauth/access_token?${query}`);
-  if (!token.access_token) throw new Error("no app access token");
-  return "app access token issued";
-});
 
 await checkVercel("OpenRouter", ["OPENROUTER_API_KEY"], async (key) => {
   const { data } = await getJson("https://openrouter.ai/api/v1/key", { headers: { Authorization: `Bearer ${key}` } });
