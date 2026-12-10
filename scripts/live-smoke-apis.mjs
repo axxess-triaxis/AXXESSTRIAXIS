@@ -9,6 +9,8 @@ import { execFileSync } from "node:child_process";
 import { createSign } from "node:crypto";
 
 const env = process.env;
+// The AWS CLI v2 install path on GitHub-hosted Ubuntu runners: a fixed path, not a PATH lookup.
+const AWS_CLI = "/usr/local/bin/aws";
 const results = [];
 
 async function check(name, needs, run) {
@@ -83,7 +85,7 @@ await check("Hugging Face Hub", [], async () => {
 
 // AWS: the stack OIDC role is assumed (AWS_REGION is set by configure-aws-credentials) and STS answers.
 await check("AWS (STS)", ["AWS_REGION"], async () => {
-  const identity = JSON.parse(execFileSync("aws", ["sts", "get-caller-identity", "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+  const identity = JSON.parse(execFileSync(AWS_CLI, ["sts", "get-caller-identity", "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
   if (!identity.Arn?.includes(":assumed-role/")) throw new Error("not running as an assumed role");
   return "OIDC role assumed";
 });
@@ -107,6 +109,84 @@ await check("Resend", ["RESEND_API_KEY"], async () => {
   if (response.status === 401 && body.name === "restricted_api_key") return "send-only key accepted";
   throw new Error(`HTTP ${response.status} ${body.name ?? ""} from api.resend.com`.trim());
 });
+// Amazon Bedrock: the lead-sourcing discovery model answers through bedrock-runtime Converse as the stack role
+// (workers/lead-sourcing/handler.ts, DISCOVERY_MODEL_ID default). At most 8 output tokens.
+await check("Amazon Bedrock (Converse)", ["AWS_REGION"], async () => {
+  let out;
+  try {
+    out = execFileSync(
+      AWS_CLI,
+      [
+        "bedrock-runtime", "converse",
+        "--model-id", "openai.gpt-oss-20b-1:0",
+        "--messages", JSON.stringify([{ role: "user", content: [{ text: "Reply with the word ok." }] }]),
+        "--inference-config", JSON.stringify({ maxTokens: 8 }),
+        "--output", "json",
+      ],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    );
+  } catch (error) {
+    // The AWS CLI error line (an error code and message, no secrets) says why.
+    throw new Error(String(error.stderr ?? error.message).trim().split(String.fromCharCode(10)).pop());
+  }
+  const reply = JSON.parse(out);
+  if (!reply.output?.message) throw new Error("no message in the Converse response");
+  return `discovery model answered (${reply.usage?.totalTokens ?? "?"} tokens)`;
+});
+// Other AWS services the products call, each read-only on one staging resource the stack e2e role is scoped to
+// (infra/stack-e2e-github-role.yaml). Details print no resource names: Actions logs are public.
+function awsJson(region, args) {
+  try {
+    return JSON.parse(execFileSync(AWS_CLI, [...args, "--region", region, "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+  } catch (error) {
+    // The AWS CLI error line (an error code and message, no secrets) says why.
+    throw new Error(String(error.stderr ?? error.message).trim().split(String.fromCharCode(10)).pop());
+  }
+}
+const STAGING = "ap-southeast-2";
+
+await check("AWS Lambda", ["AWS_REGION"], async () => {
+  const url = awsJson("us-east-1", ["lambda", "get-function-url-config", "--function-name", "callismatic-staging-AppFunction-PtzRmGhxmEE2"]);
+  if (!url.FunctionUrl) throw new Error("no function URL");
+  return `callismatic staging function URL readable (auth ${url.AuthType})`;
+});
+
+await check("AWS Secrets Manager", ["AWS_REGION"], async () => {
+  // DescribeSecret returns metadata only; the value is never read.
+  const secret = awsJson(STAGING, ["secretsmanager", "describe-secret", "--secret-id", "axxess-staging-stack-results"]);
+  if (!secret.ARN) throw new Error("no secret metadata");
+  return "staging secret metadata readable";
+});
+
+await check("Amazon DynamoDB", ["AWS_REGION"], async () => {
+  const { Table } = awsJson(STAGING, ["dynamodb", "describe-table", "--table-name", "omnidamus-staging-ConversationsTable-39E8RE62B3WH"]);
+  if (Table?.TableStatus !== "ACTIVE") throw new Error(`table status ${Table?.TableStatus}`);
+  return "omnidamus staging table ACTIVE";
+});
+
+await check("Amazon SQS", ["AWS_REGION"], async () => {
+  const { QueueUrl } = awsJson(STAGING, ["sqs", "get-queue-url", "--queue-name", "still-staging-AdapterFailureQueue-uyEH1xLwIzsH"]);
+  const { Attributes } = awsJson(STAGING, ["sqs", "get-queue-attributes", "--queue-url", QueueUrl, "--attribute-names", "ApproximateNumberOfMessages"]);
+  return `still staging failure queue readable (${Attributes.ApproximateNumberOfMessages} waiting)`;
+});
+
+await check("Amazon EventBridge", ["AWS_REGION"], async () => {
+  const bus = awsJson(STAGING, ["events", "describe-event-bus", "--name", "still-staging"]);
+  if (!bus.Arn) throw new Error("no event bus");
+  return "still staging event bus readable";
+});
+
+await check("Amazon SES", ["AWS_REGION"], async () => {
+  const account = awsJson(STAGING, ["sesv2", "get-account"]);
+  return `account readable (sending ${account.SendingEnabled ? "enabled" : "disabled"})`;
+});
+
+await check("AWS End User Messaging Social (WhatsApp)", ["AWS_REGION"], async () => {
+  const { linkedAccounts = [] } = awsJson(STAGING, ["socialmessaging", "list-linked-whatsapp-business-accounts"]);
+  if (!linkedAccounts.length) throw new Error("no linked WhatsApp Business Account");
+  return `${linkedAccounts.length} linked WhatsApp Business Account(s)`;
+});
+
 for (const { name, status, detail } of results) console.log(`${status.padEnd(7)} ${name}: ${detail}`);
 const failed = results.filter((result) => result.status === "fail");
 console.log(`\n${results.filter((r) => r.status === "pass").length} passed, ${failed.length} failed, ${results.filter((r) => r.status === "skipped").length} skipped`);
