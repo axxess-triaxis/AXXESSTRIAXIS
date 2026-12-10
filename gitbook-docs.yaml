@@ -1,0 +1,35 @@
+# GitBook Site Git Sync: maps this repository's documentation folders onto the
+# "Triaxis Ventures Docs" site. Schema: https://api.gitbook.com/gitbook-docs.yaml
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Triaxis Ventures Docs
+  structure:
+    - type: space
+      key: space-docs
+      title: Documentation
+      path: docs
+      default: true
+      content:
+        directory: ./docs
+        language: en
+    - type: space
+      key: space-plans
+      title: Plans
+      path: plans
+      content:
+        directory: ./plans
+        language: en
+    - type: space
+      key: space-guidelines
+      title: Guidelines
+      path: guidelines
+      content:
+        directory: ./guidelines
+        language: en
+    - type: space
+      key: space-nlp-classifier
+      title: NLP classifier worker
+      path: nlp-classifier
+      content:
+        directory: ./workers/nlp-classifier
+        language: en
