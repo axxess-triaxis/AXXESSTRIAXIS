@@ -320,7 +320,6 @@ await check("Google Slides", GOOGLE_SA, async () => {
   return "public sample presentation readable";
 });
 
-for (const { name, status, detail } of results) console.log(`${status.padEnd(7)} ${name}: ${detail}`);
 // Callismatic's own keys, read at run time from its AWS secret (callismatic/prod) and masked in the log.
 // Read-only calls: no message sent, no search or transcription credit used.
 let callismaticKeys;
@@ -364,6 +363,7 @@ await check("WhatsApp Cloud API (Meta Graph)", ["AWS_REGION"], async () => {
   return `business phone number readable (verification ${phone.code_verification_status ?? "unknown"})`;
 });
 
+for (const { name, status, detail } of results) console.log(`${status.padEnd(7)} ${name}: ${detail}`);
 const failed = results.filter((result) => result.status === "fail");
 console.log(`\n${results.filter((r) => r.status === "pass").length} passed, ${failed.length} failed, ${results.filter((r) => r.status === "skipped").length} skipped`);
 if (failed.length) process.exit(1);
