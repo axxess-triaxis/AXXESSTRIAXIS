@@ -45,6 +45,10 @@ jobs:
       - name: Repo bloat guard
         run: node scripts/repo-bloat-guard.mjs
 
+      # The vendored AXXESS Suite kit (src/lib/suite-kit/, plan step 20) is unedited and at the pinned tag.
+      - name: Suite kit check
+        run: node scripts/sync-suite-kit.mjs --check
+
       - name: Install
         run: pnpm install --frozen-lockfile
 
