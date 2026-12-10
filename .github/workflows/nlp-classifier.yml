@@ -85,6 +85,10 @@ jobs:
   v2:
     name: v2 - train A and B, select on validation, score frozen v2 test, gate
     needs: checks
+    # Manual only (Actions > NLP Classifier > Run workflow). v2 was scored once in run 47834044849 and
+    # its test split is now burned, so re-scoring it on every push measures nothing new and costs about an
+    # hour of runner time. The checks job still runs on every PR and push.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     # Procedure fixed in workers/nlp-classifier/FINETUNE_V2.md before this ran. The v1 jobs were removed:
