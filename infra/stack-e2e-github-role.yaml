@@ -42,6 +42,14 @@ Parameters:
   CallismaticRegion:
     Type: String
     Default: us-east-1
+  # Live smoke (scripts/live-smoke-apis.mjs, 2026-12-10): one Converse call to the lead-sourcing
+  # discovery model, capped at 8 output tokens.
+  BedrockModelId:
+    Type: String
+    Default: openai.gpt-oss-20b-1:0
+  BedrockRegion:
+    Type: String
+    Default: us-east-1
 
 Conditions:
   MakeProvider: !Equals [!Ref CreateOidcProvider, "true"]
@@ -101,6 +109,10 @@ Resources:
                 Effect: Allow
                 Action: lambda:GetFunctionUrlConfig
                 Resource: !Sub arn:${AWS::Partition}:lambda:${CallismaticRegion}:${AWS::AccountId}:function:${CallismaticFunctionName}
+              - Sid: InvokeDiscoveryModelForLiveSmoke
+                Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub arn:${AWS::Partition}:bedrock:${BedrockRegion}::foundation-model/${BedrockModelId}
 
 Outputs:
   RoleArn:
