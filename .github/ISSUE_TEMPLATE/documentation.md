@@ -3,7 +3,8 @@ name: Documentation
 about: Request a documentation improvement
 title: "[Docs]: "
 labels: documentation
-assignees: ""
+assignees: ''
+
 ---
 
 ## Documentation Area
