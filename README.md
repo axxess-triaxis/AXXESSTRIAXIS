@@ -31,20 +31,20 @@ Each row gives the date of its evidence. Only the web row was checked live, on 2
 <!-- readme-activity:start (generated; edits here are overwritten) -->
 ## Recent changes
 
-<sub>Generated 2026-12-09 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
+<sub>Generated 2026-12-11 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | [Live smoke: Twilio, AssemblyAI and WhatsApp Cloud API](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/654) |
+| 2026-12-10 | [Live smoke: Google Workspace APIs via the CI service account](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/653) |
+| 2026-12-10 | [Live smoke: APIs keyed from the Vercel project](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/651) |
+| 2026-12-10 | [Add gitbook-docs.yaml for GitBook Site Git Sync](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/649) |
+| 2026-12-10 | [Live smoke: Bedrock and six more AWS services](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/646) |
 | 2026-12-09 | [Live smoke: add OpenAI and Resend checks](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/645) |
 | 2026-12-09 | [Add live smoke test for integrated external APIs](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/643) |
 | 2026-12-08 | [Import withSentryConfig from &#64;sentry/nextjs/config (Sentry 11)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/639) |
-| 2026-12-08 | [feat(crm): track meetings and trials on leads for the outreach funnel](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/503) |
-| 2026-12-08 | [feat(auth,e2e): sign out on this device only; staging knowledge docs and live AI stack test](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/519) |
-| 2026-12-08 | [feat: add Grafana Faro frontend observability behind env flags](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/621) |
-| 2026-12-08 | [feat(nlp-classifier): A1 data, baselines and CI gate for a multilingual sensitivity classifier](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/630) |
-| 2026-12-07 | [feat(auth): time each sign-in phase (Server-Timing and one log line)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/545) |
 
-And 13 more in the same period.
+And 14 more in the same period.
 
 | Live check | Result |
 |---|---|
