@@ -1,0 +1,80 @@
+name: Ontology Kit
+
+on:
+  pull_request:
+    paths:
+      - "workers/ontology-kit/**"
+      - "package.json"
+      - ".github/workflows/ontology-kit.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "workers/ontology-kit/**"
+      - "package.json"
+      - ".github/workflows/ontology-kit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linkml:
+    name: LinkML schema and focused tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: workers/ontology-kit
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        run: pipx install "uv==0.13.5"
+
+      - name: Install
+        run: uv sync --frozen --extra dev
+
+      - name: Ruff
+        run: uv run ruff check . && uv run ruff format --check .
+
+      - name: Mypy
+        run: uv run mypy src tests
+
+      - name: Validate and test
+        run: |
+          uv run ontology-kit validate
+          uv run ontology-kit export
+          uv run pytest -v
+
+  odk:
+    name: Exact ODK fork project seeding
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout AXXESSTRIAXIS
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Checkout exact ODK fork
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: axxess-triaxis/ontology-development-kit
+          ref: master
+          path: .odk-fork
+          submodules: recursive
+
+      - name: Install uv
+        run: pipx install "uv==0.13.5"
+
+      - name: Seed ontology project with the fork's ODK Core
+        run: |
+          uv --project .odk-fork/core run odk seed \
+            -C workers/ontology-kit/odk/axxess-triaxis-odk.yaml \
+            -D "$RUNNER_TEMP/axxess-triaxis-odk" \
+            -g
+          test -f "$RUNNER_TEMP/axxess-triaxis-odk/src/ontology/axxess-odk.yaml"

@@ -1,0 +1,81 @@
+id: https://schema.triaxisventures.com/axxess-triaxis
+name: axxess_triaxis
+title: AXXESS TRIaxis LinkML ontology
+description: Minimal governed data model for AXXESS tasks, documents, meetings and organizations.
+prefixes:
+  axxess: https://schema.triaxisventures.com/axxess-triaxis/
+  linkml: https://w3id.org/linkml/
+default_prefix: axxess
+imports:
+  - linkml:types
+
+classes:
+  Organization:
+    description: Tenant organization.
+    slots:
+      - id
+      - name
+
+  AxxessEntity:
+    abstract: true
+    slots:
+      - id
+      - organization_id
+      - title
+      - status
+      - created_at
+      - updated_at
+
+  Task:
+    is_a: AxxessEntity
+    slots:
+      - assignee_id
+      - due_at
+
+  Document:
+    is_a: AxxessEntity
+    slots:
+      - category
+      - classification
+      - visibility
+
+  Meeting:
+    is_a: AxxessEntity
+    slots:
+      - starts_at
+      - ends_at
+
+slots:
+  id:
+    identifier: true
+    range: uriorcurie
+  name:
+    required: true
+    range: string
+  organization_id:
+    required: true
+    range: uriorcurie
+  title:
+    required: true
+    range: string
+  status:
+    required: true
+    range: string
+  assignee_id:
+    range: uriorcurie
+  due_at:
+    range: datetime
+  starts_at:
+    range: datetime
+  ends_at:
+    range: datetime
+  category:
+    range: string
+  classification:
+    range: string
+  visibility:
+    range: string
+  created_at:
+    range: datetime
+  updated_at:
+    range: datetime
