@@ -3,6 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const source = readFileSync(join(process.cwd(), "src/features/dashboard/DashboardSection.tsx"), "utf8");
+// The projects state and its loading effects moved, unchanged, into useDashboardProjects.ts
+// (gap 7, 2026-12-16); the Sprint 4 guarantees below are checked where that code now lives.
+const projectsSource = readFileSync(join(process.cwd(), "src/features/dashboard/useDashboardProjects.ts"), "utf8");
 
 describe("DashboardSection (Sprint 4 -- demo/live project data separation, F-018 root cause)", () => {
   it("never uses the demo project fallback as the unconditional initial state", () => {
@@ -13,16 +16,16 @@ describe("DashboardSection (Sprint 4 -- demo/live project data separation, F-018
     // loaded.first_project`, permanently marked the "first_project" onboarding step done for a
     // brand-new live tenant that had never created a project -- this was F-018's root cause, not a
     // bug in the onboarding widget itself.
-    expect(source).not.toContain("useState<DashboardProject[]>(() => getDashboardFallbackProjects())");
+    expect(projectsSource).not.toContain("useState<DashboardProject[]>(() => getDashboardFallbackProjects())");
     // A-106 fix (2026-08-09): the initial-state seed uses isDemoModeSsrSafe(), not isDemoModeEnabled(),
     // since this useState initializer runs during SSR and during the client's hydration-time first
     // render -- isDemoModeEnabled() reads localStorage, which is unsafe there. See
     // docs/readiness/A105_A106_A107_ROOT_CAUSE_ANALYSIS_2026_08_09.md.
-    expect(source).toContain("useState<DashboardProject[]>(() => (isDemoModeSsrSafe() ? getDashboardFallbackProjects() : []))");
+    expect(projectsSource).toContain("useState<DashboardProject[]>(() => (isDemoModeSsrSafe() ? getDashboardFallbackProjects() : []))");
   });
 
   it("never falls back to demo projects on a live fetch failure", () => {
-    expect(source).toContain("setProjects(isDemoModeEnabled() ? getDashboardFallbackProjects() : []);");
+    expect(projectsSource).toContain("setProjects(isDemoModeEnabled() ? getDashboardFallbackProjects() : []);");
   });
 });
 
