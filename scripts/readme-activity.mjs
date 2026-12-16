@@ -98,10 +98,27 @@ export function onlyBlockChanged(before, after) {
   return a !== null && a === outside(after);
 }
 
+const GITHUB_API = "https://api.github.com";
+
+/**
+ * The URL for a GitHub REST path. Paths are built from --repo, --owner and API data, and plain
+ * concatenation would let a path like "@evil.example/x" send the request (and the token) to another host,
+ * so only an absolute path that stays on api.github.com is accepted.
+ */
+export function githubApiUrl(path) {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
+    throw new Error("Refusing GitHub API path: it must start with a single /");
+  }
+  const url = new URL(path, GITHUB_API);
+  if (url.origin !== GITHUB_API) throw new Error("Refusing GitHub API path: it leaves api.github.com");
+  return url;
+}
+
 async function api(path, { allow = [] } = {}) {
+  const url = githubApiUrl(path);
   const headers = { accept: "application/vnd.github+json", "user-agent": "readme-activity", "x-github-api-version": "2022-11-28" };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const response = await fetch(`https://api.github.com${path}`, { headers, signal: AbortSignal.timeout(30_000) });
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
   if (allow.includes(response.status)) return [];
   if (!response.ok) throw new Error(`GitHub ${response.status} for ${path}`);
   return response.json();

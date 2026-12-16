@@ -14,12 +14,14 @@ model = [
   "onnx>=1.17,<2",
   "onnxruntime>=1.20,<2",
   "tokenizers>=0.21,<1",
-  "huggingface-hub>=0.27,<1",
+  # <2 (was <1) since 2026-12-16: transformers 5 needs huggingface-hub>=1.5. Only hf_hub_download is used.
+  "huggingface-hub>=0.27,<2",
 ]
 # Fine-tuning (FINETUNE.md), CI only. CPU wheels from the PyTorch index.
 finetune = [
   "torch>=2.5",
-  "transformers>=4.50",
+  # >=5.10 since 2026-12-16 (Dependabot alerts on 4.57.6, highest listed fix 5.10.0).
+  "transformers>=5.10",
   "onnxscript>=0.2",
 ]
 
