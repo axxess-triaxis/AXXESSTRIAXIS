@@ -2,7 +2,7 @@
 // do not grow for a staging-only test.
 import { execFileSync } from "node:child_process";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
-import { assertStagingBundle } from "./guard";
+import { checkStagingSite, nextScriptPaths } from "./siteCheck";
 
 export function regionOf(arn: string): string {
   return arn.split(":")[3];
@@ -52,7 +52,8 @@ export const bypassHeaders: Record<string, string> = process.env.VERCEL_AUTOMATI
 
 /** Refuses to go on unless the site's own code points at the staging database. */
 export async function assertStagingSite(request: APIRequestContext): Promise<void> {
-  const html = await (await request.get("/auth", { headers: bypassHeaders })).text();
-  const paths = [...new Set(html.match(/\/_next\/static\/[^"\\]+\.js/g) ?? [])];
-  assertStagingBundle(await Promise.all(paths.map(async (path) => (await request.get(path, { headers: bypassHeaders })).text())));
+  const response = await request.get("/auth", { headers: bypassHeaders });
+  const html = await response.text();
+  const scripts = await Promise.all(nextScriptPaths(html).map(async (path) => (await request.get(path, { headers: bypassHeaders })).text()));
+  checkStagingSite({ status: response.status(), url: response.url(), html, scripts });
 }
