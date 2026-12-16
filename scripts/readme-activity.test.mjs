@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { END, START, applyBlock, clean, isBot, isShown, onlyBlockChanged, repoBlock } from "./readme-activity.mjs";
+import { END, START, applyBlock, clean, githubApiUrl, isBot, isShown, onlyBlockChanged, repoBlock } from "./readme-activity.mjs";
 
 const item = { title: "feat: x", url: "https://github.com/o/r/pull/1", date: "2026-11-24" };
 const block = (over = {}) => repoBlock({ date: "2026-11-25", days: 14, items: [item], hidden: 0, ...over });
@@ -50,4 +50,20 @@ describe("README activity block", () => {
     const real = readFileSync(join(process.cwd(), "README.md"), "utf8");
     expect(onlyBlockChanged(real, applyBlock(real, block()))).toBe(true);
   });
+});
+
+// SonarCloud jssecurity:S8476 (request forgery): the path is built from --repo, --owner and API data.
+// `https://api.github.com${path}` with a path such as "@evil.example/x" sends the request (and the
+// token) to evil.example, so only an absolute path on api.github.com is accepted.
+describe("githubApiUrl", () => {
+  it("builds a URL on api.github.com for an absolute path", () => {
+    expect(githubApiUrl("/repos/o/r/commits?per_page=100").href).toBe("https://api.github.com/repos/o/r/commits?per_page=100");
+  });
+
+  it.each(["@evil.example/x", ".evil.example/x", "//evil.example/x", "https://evil.example/x", "repos/o/r", ""])(
+    "refuses %j",
+    (path) => {
+      expect(() => githubApiUrl(path)).toThrow(/Refusing GitHub API path/);
+    },
+  );
 });

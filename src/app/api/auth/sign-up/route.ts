@@ -3,6 +3,13 @@ import { callSupabaseAuth, isSupabaseAuthApiConfigured } from "../../../../auth/
 import { SupabaseAuthError } from "../../../../auth/supabaseAuthError";
 import { getPostHogClient } from "../../../../lib/posthog-server";
 
+/** The new user's id from a Supabase signup response: top-level with email confirmation on, under `user` with it off. */
+function supabaseUserId(response: Record<string, unknown> | undefined): string | null {
+  const user = response?.user;
+  const id = user && typeof user === "object" ? (user as Record<string, unknown>).id : response?.id;
+  return typeof id === "string" && id.length > 0 ? id : null;
+}
+
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as { email?: string; password?: string; displayName?: string } | null;
   const email = body?.email?.trim().toLowerCase();
@@ -17,16 +24,19 @@ export async function POST(request: Request) {
   }
 
   try {
-    await callSupabaseAuth("signup", {
+    const signup = await callSupabaseAuth("signup", {
       email,
       password,
       data: { display_name: body?.displayName },
     });
 
-    const posthog = getPostHogClient();
-    if (posthog) {
+    // The distinct id is the Supabase user id, never the email address: no personal data goes to
+    // PostHog (gap 6, 2026-12-16). With no id there is no server event; the client sends its own.
+    const userId = supabaseUserId(signup);
+    const posthog = userId ? getPostHogClient() : null;
+    if (posthog && userId) {
       posthog.capture({
-        distinctId: email,
+        distinctId: userId,
         event: "sign_up_completed",
         properties: { auth_method: "email_password" },
       });

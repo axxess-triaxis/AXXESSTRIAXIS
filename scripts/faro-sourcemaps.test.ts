@@ -135,15 +135,27 @@ describe("uploadFaroSourcemaps", () => {
     await expect(uploadFaroSourcemaps({ env: ready, run: async () => {}, fs })).rejects.toThrow(/archive/);
   });
 
-  it("fails the build when a new archive cannot be removed", async () => {
+  // A run that leaves a new archive behind which cannot be removed.
+  function undeletableArchiveFs() {
     let calls = 0;
-    const fs = {
+    return {
       readdir: async () => (++calls === 1 ? [] : ["1764115200000.tar.gz"]),
       rm: async () => {
         throw Object.assign(new Error("EPERM"), { code: "EPERM" });
       },
     };
-    await expect(uploadFaroSourcemaps({ env: ready, run: async () => {}, fs })).rejects.toThrow(/archive/);
+  }
+
+  it("fails the build when a new archive cannot be removed", async () => {
+    await expect(uploadFaroSourcemaps({ env: ready, run: async () => {}, fs: undeletableArchiveFs() })).rejects.toThrow(/archive/);
+  });
+
+  // Characterisation for the S1143 refactor (throw moved out of `finally`): a failed upload whose archive
+  // cannot be removed still fails the build, rather than returning "failed".
+  it("fails the build when the upload fails and its archive cannot be removed", async () => {
+    const run = vi.fn().mockRejectedValue(new Error("Command failed: timed out"));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(uploadFaroSourcemaps({ env: ready, run, fs: undeletableArchiveFs() })).rejects.toThrow(/archive/);
   });
 
   it("fails the build when a removed archive is still listed afterwards", async () => {
