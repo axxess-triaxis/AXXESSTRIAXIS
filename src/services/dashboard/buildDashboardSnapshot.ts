@@ -103,9 +103,9 @@ function financialTileValue(count: number, demoMode: boolean) {
   return demoMode ? String(count) : `${count} (manual tracking)`;
 }
 
-export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTile[] {
+// Tier 1: tasks, meetings, HITL reviews, approvals and projects.
+function workTiles(input: DashboardSnapshotInput): ScoredTile[] {
   const tiles: ScoredTile[] = [];
-
   // --- Tier 1: performance / HITL / customer-facing work ---
 
   // A-96-style demo fallback (2026-08-13): these two counts come from a live query against the
@@ -190,7 +190,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
     route: "/projects",
     rationale: projectHealthResult.rationale,
   }));
+  return tiles;
+}
 
+// Tier 1: whether any live social alert provider is configured.
+function socialStatusTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // Demo fallback (2026-08-13): the sibling social tiles below (official-account-alerts,
   // social-provider-health) already have a demoMode branch; this one was missed, so it kept
   // showing "Not connected" on the investor demo even though real-tenant behavior is correct.
@@ -208,7 +213,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
     route: "/integrations",
     rationale: socialGatedResult.rationale,
   }));
+  return tiles;
+}
 
+// Tier 1: Gmail and Microsoft mail needing a reply.
+function mailTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // Executive Dashboard Redesign Sprint ED-R2: real, built on gmail_selected_message_imports /
   // microsoft_selected_message_imports -- see mailDashboardSignals.ts for why no new migration
   // was needed. "Not connected" only when neither Gmail nor Microsoft is OAuth-connected for this
@@ -235,7 +245,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
   } else {
     tiles.push(notConnectedTile("mail-inbox", 1, "Mails needing reply", "Loading mail signal...", "/integrations"));
   }
+  return tiles;
+}
 
+// Tier 1: internal meetings today and upcoming.
+function calendarTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // Executive Dashboard Redesign Sprint ED-R3: real, built on the existing Meeting domain entity
   // (internal AXXESS Meetings & Decisions) -- no external Google/Microsoft Calendar event-fetch
   // service exists in this codebase, so internal meetings are the first real calendar source, per
@@ -273,7 +288,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
     tiles.push(notConnectedTile("calendar-today", 1, "Calendar today", "Loading calendar signal...", "/meetings"));
     tiles.push(notConnectedTile("upcoming-meetings", 1, "Upcoming meetings", "Loading calendar signal...", "/meetings"));
   }
+  return tiles;
+}
 
+// Tier 1: Zoom and Google Meet (OAuth status only).
+function externalMeetingTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // Executive Dashboard Redesign Sprint ED-R3: Zoom and Google Meet are registered OAuth
   // connectors (connectorContract.ts), but no service code in this codebase calls either API to
   // fetch events -- see externalMeetingsDashboardSignals.ts. Precise language distinguishes "OAuth
@@ -308,7 +328,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
     tiles.push(notConnectedTile("zoom-upcoming-meetings", 1, "Upcoming Zoom meetings", "Loading provider status...", "/integrations"));
     tiles.push(notConnectedTile("gmeet-upcoming-meetings", 1, "Upcoming Google Meet meetings", "Loading provider status...", "/integrations"));
   }
+  return tiles;
+}
 
+// Tier 1: social alert events, official-account alerts and provider health.
+function socialAlertTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // Executive Dashboard Redesign Sprint ED-R2: real, built on social_alert_events -- see
   // socialDashboardSignals.ts. The table and RLS are real; nothing in this codebase writes to it
   // yet, so a genuinely live query honestly reads zero for every tenant today (dataState "empty",
@@ -368,7 +393,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
   } else {
     tiles.push(notConnectedTile("social-provider-health", 1, "Social provider health", "Loading provider status..."));
   }
+  return tiles;
+}
 
+// Tier 1: CRM leads.
+function crmTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // Executive Dashboard Redesign Sprint ED-R2: real, built on the new crm_leads table -- see
   // crmRepository.ts / crmDashboardSignals.ts.
   if (input.crmLeads) {
@@ -420,7 +450,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
     tiles.push(notConnectedTile("crm-follow-ups-due", 1, "CRM follow-ups due", crmDetail, "/crm"));
     tiles.push(notConnectedTile("crm-stalled-leads", 1, "Stalled opportunities", crmDetail, "/crm"));
   }
+  return tiles;
+}
 
+// Tier 1: Threads.
+function threadsTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // Executive Dashboard Redesign Sprint ED-R4: real, built on published_content_items /
   // community_engagement_items (MC-2), populated by "Sync now" or the daily cron (MC-4). Founder's
   // explicit ask: a "Threads" live tile at Tier 1. "Not connected" only when the tenant hasn't
@@ -463,7 +498,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
     tiles.push(notConnectedTile("threads-activity", 1, "Threads activity", "Loading Threads signal...", "/integrations"));
     tiles.push(notConnectedTile("threads-reply-backlog", 1, "Threads replies awaiting response", "Loading Threads signal...", "/integrations"));
   }
+  return tiles;
+}
 
+// Tier 2: documents, workflow timeline, integrations and AI spend.
+function operationsTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // --- Tier 2: AI operating infrastructure + business intelligence ---
 
   const documentHealthResult = documentIndexingHealthPolicy(input.liveMetrics.ragReadyDocuments);
@@ -529,7 +569,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
   } else {
     tiles.push(notConnectedTile("ai-token-usage-spend", 2, "AI token usage / spend", "The spend-tracking backend exists (aiSpendGuard.ts), but no client-facing summary endpoint surfaces it to this dashboard yet."));
   }
+  return tiles;
+}
 
+// Tier 2: Meta Business.
+function metaBusinessTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // Executive Dashboard Redesign Sprint ED-R4: real, built on published_content_items /
   // campaigns_promotions (MC-2), populated by "Sync now" or the daily cron (MC-4). Tier 2 (not
   // Tier 1) since this is an operational content/campaign signal, not an attention-worthy item by
@@ -571,7 +616,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
     tiles.push(notConnectedTile("meta-business-content-activity", 2, "Meta Business Suite content activity", "Loading Meta Business Suite signal...", "/integrations"));
     tiles.push(notConnectedTile("meta-business-campaign-health", 2, "Meta Ads campaign health", "Loading Meta Business Suite signal...", "/integrations"));
   }
+  return tiles;
+}
 
+// Tier 3: audit log.
+function auditTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // --- Tier 3: compliance, audit, governance, policy ---
 
   // A-96 (2026-08-04): demo shows a real-looking count instead of "--" while the real audit query
@@ -593,7 +643,12 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
     route: "/admin/audit-logs",
     rationale: auditGapResult.rationale,
   }));
+  return tiles;
+}
 
+// Tier 3: financial watch items.
+function financialTiles(input: DashboardSnapshotInput): ScoredTile[] {
+  const tiles: ScoredTile[] = [];
   // Executive Dashboard Redesign Sprint ED-R3: real, built on the new financial_watch_items
   // table -- a MANUAL watchlist, not a bank feed. No banking/payment provider integration exists
   // in this codebase; every value/detail below says "manual tracking" explicitly, never implying
@@ -664,6 +719,27 @@ export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTil
     tiles.push(notConnectedTile("accounts-below-threshold", 3, "Accounts below threshold", financialDetail, "/analytics"));
     tiles.push(notConnectedTile("accounts-actionables", 3, "Accounts actionables", financialDetail, "/analytics"));
   }
-
   return tiles;
+}
+
+// One builder per data source (gap 7, 2026-12-16: split from a single ~560-line function,
+// behaviour unchanged; buildDashboardSnapshot.characterisation.test.ts pins the output).
+// The order here is the tile order.
+const tileBuilders: Array<(input: DashboardSnapshotInput) => ScoredTile[]> = [
+  workTiles,
+  socialStatusTiles,
+  mailTiles,
+  calendarTiles,
+  externalMeetingTiles,
+  socialAlertTiles,
+  crmTiles,
+  threadsTiles,
+  operationsTiles,
+  metaBusinessTiles,
+  auditTiles,
+  financialTiles,
+];
+
+export function buildDashboardSnapshot(input: DashboardSnapshotInput): ScoredTile[] {
+  return tileBuilders.flatMap((build) => build(input));
 }
