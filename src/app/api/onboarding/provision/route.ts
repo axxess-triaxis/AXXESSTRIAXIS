@@ -53,6 +53,14 @@ export async function POST(request: Request) {
           user_role: result.user.role,
         },
       });
+      // Activation step "created a workspace" (src/services/analytics/activation.ts): ids only.
+      if (result.workspaceId) {
+        posthog.capture({
+          distinctId: result.user.id,
+          event: "workspace_created",
+          properties: { organization_id: result.organization.id, workspace_id: result.workspaceId },
+        });
+      }
       await posthog.flush();
     }
 
