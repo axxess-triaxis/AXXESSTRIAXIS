@@ -58,7 +58,8 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     coverage: {
       provider: "v8",
-      reporter: ["text", "text-summary", "json-summary", "html"],
+      // lcov: the format SonarCloud imports (sonar.javascript.lcov.reportPaths) once analysis runs in CI.
+      reporter: ["text", "text-summary", "json-summary", "html", "lcov"],
       reportsDirectory: "./coverage",
       include: ["src/**/*.{ts,tsx}"],
       exclude: [

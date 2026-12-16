@@ -115,22 +115,31 @@ export async function uploadFaroSourcemaps({
     console.warn(`[faro] Skipping source map upload: cannot read ${outputDir}: ${error?.message ?? error}`);
     return "failed";
   }
+  // The upload never fails the build, but an archive left in the output folder would be deployed, so
+  // the build fails when its removal cannot be verified, whatever the upload did. This used to be a
+  // throw inside `finally` (SonarCloud javascript:S1143); the result is the same, written out.
+  let result;
   try {
     const cli = createRequire(import.meta.url).resolve("@grafana/faro-cli/cli");
     await run(cli, plan.args);
     console.log("[faro] Source maps uploaded.");
-    return "uploaded";
+    result = "uploaded";
   } catch (error) {
-    const message = redactSecret(error?.message ?? error, env.FARO_SOURCEMAP_API_KEY);
-    console.warn(`[faro] Source map upload failed; the build continues: ${message}`);
-    return "failed";
-  } finally {
+    let message;
     try {
-      await removeNewArchives(fs, outputDir, archivesBefore);
-    } catch (error) {
-      throw new Error(
-        `[faro] Could not verify the source map archive was removed from ${outputDir}; failing the build so it is not deployed: ${error?.message ?? error}`,
-      );
+      message = redactSecret(error?.message ?? error, env.FARO_SOURCEMAP_API_KEY);
+    } catch {
+      message = "(error message unavailable)";
     }
+    console.warn(`[faro] Source map upload failed; the build continues: ${message}`);
+    result = "failed";
   }
+  try {
+    await removeNewArchives(fs, outputDir, archivesBefore);
+  } catch (error) {
+    throw new Error(
+      `[faro] Could not verify the source map archive was removed from ${outputDir}; failing the build so it is not deployed: ${error?.message ?? error}`,
+    );
+  }
+  return result;
 }
