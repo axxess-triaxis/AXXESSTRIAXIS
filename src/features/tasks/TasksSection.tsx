@@ -17,6 +17,7 @@ import { RiskBadge } from "../../components/ui/RiskBadge";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import type { Program, Project, Reminder, Task, User } from "../../domain";
 import { applicationServices } from "../../providers/serviceProvider";
+import { taskStatusEvents } from "../../services/analytics/activation";
 import { tenantScopeFromUser } from "../../repositories/supabaseEnterpriseRepositories";
 import { useAnalytics } from "../../services/analytics";
 import { demoAuditTimeline } from "../../lib/demo/demoActivity";
@@ -255,17 +256,21 @@ export const TasksSection = () => {
     const nextStatus: Task["status"] = task.status === "completed" ? "pending" : "completed";
     try {
       const saved = await applicationServices.tasksRepository.update(scope, task.id, { status: nextStatus });
-      analytics.trackEvent("task_status_changed", {
-        task_id: saved.id,
-        previous_status: task.status,
-        next_status: saved.status,
-      }, {
-        organization_id: saved.organizationId,
-        user_id: scope.userId,
-        user_role: scope.role,
-        module_name: "tasks",
-        route: "/tasks",
-      });
+      // task_completed (activation step "completed a first task") joins task_status_changed when a task
+      // becomes completed; src/services/analytics/activation.ts.
+      for (const eventName of taskStatusEvents(task.status, saved.status)) {
+        analytics.trackEvent(eventName, {
+          task_id: saved.id,
+          previous_status: task.status,
+          next_status: saved.status,
+        }, {
+          organization_id: saved.organizationId,
+          user_id: scope.userId,
+          user_role: scope.role,
+          module_name: "tasks",
+          route: "/tasks",
+        });
+      }
       setTasks((current) => current.map((row) => row.id === saved.id ? saved : row));
       setSelectedTask(saved);
       setToast({ tone: "success", message: "Task status updated." });
