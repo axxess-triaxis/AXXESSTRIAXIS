@@ -1,0 +1,50 @@
+{
+  "variant": "multi-task fine-tuned e5 (FINETUNE_V2.md, candidate B)",
+  "dataset": "data/v2",
+  "model_id": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "recipe": {
+    "seed": 0,
+    "batch": 32,
+    "max_epochs": 4,
+    "lr_encoder": 3e-05,
+    "lr_head": 0.001,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.1,
+    "frozen": "word embeddings",
+    "category_loss_weight": 0.5
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.275289132503704,
+      "val_gated_macro_f1": 0.9134840200873345,
+      "seconds": 769.8
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.02737291314960679,
+      "val_gated_macro_f1": 0.913462544131273,
+      "seconds": 768.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.00811376029049002,
+      "val_gated_macro_f1": 0.9148903682347189,
+      "seconds": 766.2
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.005535268949599759,
+      "val_gated_macro_f1": 0.9182814784666293,
+      "seconds": 773.6
+    }
+  ],
+  "selected_epoch": 4,
+  "selected_val_gated_macro_f1": 0.9182814784666293,
+  "exporter": "torch.onnx.export (TorchScript)",
+  "torch": "2.15.0+cpu",
+  "int8_sha256": "a1b40a876218cf252a58117e3dab4d804be2320700646c978dc3be9a6990b55e",
+  "int8_bytes": 118069053,
+  "quantisation": "onnxruntime quantize_dynamic, weight_type=QInt8"
+}

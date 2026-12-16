@@ -43,8 +43,8 @@ export async function POST(request: Request) {
     if (posthog) {
       posthog.identify({
         distinctId: session.user.id,
+        // No email address: PostHog gets the user id, role and organization only (gap 6, 2026-12-16).
         properties: {
-          email: session.user.email ?? email,
           user_role: session.user.role,
           organization_id: session.user.organizationId,
         },
