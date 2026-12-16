@@ -6,7 +6,7 @@ against `main` at `55715298` on 2026-12-15/16 in this cloud session; where the m
 report, the measurement wins and the difference is stated.
 
 **Hold, applies to every PR in this plan:** nothing is merged and auto-merge is not turned on, even when a PR meets
-"Merge When Ready". The founder approves each merge.
+"Merge When Ready". The founder approves each merge. (2026-12-16: the founder approved the merges in order; see the closeout's "Merge record".)
 
 ## Acceptance criteria (whole plan)
 
