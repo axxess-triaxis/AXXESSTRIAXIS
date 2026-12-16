@@ -40,6 +40,8 @@ export type AnalyticsEventName =
   | "mfa_enrolled"
   | "organization_created"
   | "workspace_created"
+  | "integration_connected"
+  | "task_completed"
   | "invitation_sent"
   | "document_uploaded"
   | "rag_query_submitted"
