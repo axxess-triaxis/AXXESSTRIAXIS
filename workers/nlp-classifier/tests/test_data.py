@@ -33,7 +33,8 @@ def test_split_is_stratified_by_sensitivity() -> None:
 
 
 def test_generation_is_deterministic() -> None:
-    assert build_examples() == build_examples()
+    first, second = build_examples(), build_examples()
+    assert first == second
 
 
 def test_no_unfilled_slots() -> None:
