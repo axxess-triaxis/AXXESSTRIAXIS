@@ -70,3 +70,9 @@ number, existing closeout doc) -- not backfilled in bulk from memory or estimate
 | Issue ID | Title | Origin plan | Research artifact | Implementation commit(s) | PR | Test evidence | Deploy evidence | Closeout artifact | Final status |
 |---|---|---|---|---|---|---|---|---|---|
 | RAGBENCH | pgvector filtered search at scale; private MongoDB comparison | `RAG_VECTOR_BENCHMARK_PLAN_2026_11_25.md` | plan, licence reading | `1171d3a0`, `c5bca5ab` | #585 | 21 unit tests; CI run 45867443226 | none: nothing deployed changes | `RAG_VECTOR_BENCHMARK_CLOSEOUT_2026_11_25.md` | Partial: pgvector measured, MongoDB not run, RAG gate failing (RAGBENCH-1) |
+
+## Gap closure from the 2026-12-15 analytics report (2026-12-16)
+
+| Issue ID | Title | Origin plan | Research artifact | Implementation commit(s) | PR | Test evidence | Deploy evidence | Closeout artifact | Final status |
+|---|---|---|---|---|---|---|---|---|---|
+| GAPS-2026-12-16 | Dependencies, red workflows, SonarCloud, coverage, gates, analytics, hotspots, stack overlap, decisions | `GAP_CLOSURE_PLAN_2026_12_16.md` | same (re-verification table); `SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md` | PR heads listed in the closeout | #661 to #675 | Full `CLAUDE.md` suite per PR; baseline 437 + 1 files, 3055 + 2 tests; per-PR counts in the closeout | none: merge hold, Vercel blocked | `GAP_CLOSURE_CLOSEOUT_2026_12_16.md`, `GAP_CLOSURE_RECOMMENDATIONS_2026_12_16.md` | Code complete, not merged by instruction |
