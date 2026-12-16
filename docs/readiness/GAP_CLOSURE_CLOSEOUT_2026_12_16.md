@@ -73,7 +73,7 @@ Origin plan: `docs/readiness/GAP_CLOSURE_PLAN_2026_12_16.md`
 Research artifact: same file (re-verification table); `docs/readiness/SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md` (#665)
 Implementation commit(s): PR heads on 2026-12-16: #661 `e364cc9d`, #662 `30f6b6d5`, #663 `f211f117`,
 #664 `6eb4b125`, #665 `e971c545`, #666 `49a69415`, #667 `e6696321`, #668 `4bc9b3b0`, #669 `c0ee1d59`,
-#670 `84917e64`, #671 `f2dfde82`, #672 `479d6f7f`, #673 `d9bc6859`, #674 `266c202b`, #675 `61cfc743`
+#670 `84917e64`, #671 `f2dfde82`, #672 `479d6f7f`, #673 `d9bc6859`, #674 `266c202b`, #675 `10b88bb8`
 PR: #661 to #675, plus this docs PR
 Branch: `gaps/*` per PR; this PR `docs/gaps-closeout-2026-12-16`
 Files changed: see each PR; this PR adds `GAP_CLOSURE_PLAN_2026_12_16.md`, `GAP_CLOSURE_RECOMMENDATIONS_2026_12_16.md`,
@@ -97,7 +97,7 @@ Verification result (raw summary lines):
 CI on the PRs (2026-12-16, check runs on each head):
 - Green except as listed here.
 - `v2 - train A and B, select on validation, score frozen v2 test, gate` fails on #664 and #666. Pre-existing: `main`'s own push run 48021366132 fails the same six targets (for example "en: restricted recall 0.9167 < 0.95"), and #666 reproduced `main`'s numbers exactly. This is the experiment's accuracy result, not a build break. #640, another session's PR, records these v2 results.
-- SonarCloud PR gate on #665 (new duplicated lines 14.7% > 3%) and #667 (S8707, a path taken from a command-line argument): both fixed in follow-up commits `e971c545` and `e6696321`. The gate re-runs on those heads.
+- SonarCloud PR gate on #665 (new duplicated lines 14.7% > 3%), #667 (S8707, a path taken from a command-line argument) and #675 (new duplicated lines 4.9% > 3%, a copied test mock block): fixed in follow-up commits `e971c545`, `e6696321` and `10b88bb8`. #665 and #667 then passed the gate; #675's re-run was pending when this was written.
 
 Deploy evidence: none. Nothing was merged or deployed (merge hold; Vercel blocked since 2026-11-30).
 
@@ -128,8 +128,8 @@ Errors hit this session:
   Resolution: reverted every time, never committed.
 - Error: the NLP v2 gate fails on #664 and #666.
   Resolution: shown pre-existing on `main` (run 48021366132). Recorded, owner founder (decide the gate).
-- Error: SonarCloud gate on #665 and #667.
-  Resolution: fixed (commits above), full suite re-run PASS on both heads.
+- Error: SonarCloud gate on #665, #667 and #675.
+  Resolution: fixed (commits above); full suite re-run PASS on all three heads.
 
 Decision outcomes:
 - Decision: keep PostHog, remove Mixpanel (recommendation).
@@ -143,7 +143,7 @@ Approval load:
 - Approvals asked this session: 2, the plan approval and the cloud-environment hosts card. Neither could have been avoided: plan-first is mandatory, and network settings are a founder step.
 - Auto-fix was not turned on for these PRs. The merge hold made an automatic follow-up loop less useful, and turning it on is listed below for the founder.
 
-Final status: Code complete (all PRs open, CI green except the pre-existing v2 gate and the two re-running SonarCloud gates; not merged, by instruction)
+Final status: Code complete (all PRs open; CI green except the pre-existing v2 gate and #675's re-running SonarCloud gate; not merged, by instruction)
 Remaining risk:
 - Stacked PRs: #663 contains #662, and #675 contains #670. Merging out of order would pull in the parent's change unreviewed.
 - #666 conflicts with #640 if merged first.
