@@ -5,6 +5,7 @@ import { isLiteAllowedConnectorProvider } from "../../../../../features/lite/lit
 import { auditLogsRepository, tenantScopeFromUser } from "../../../../../repositories/supabaseEnterpriseRepositories";
 import { isSupabaseAdminConfigured, supabaseAdminRest } from "../../../../../repositories/supabaseAdmin";
 import { getConnectorContract, type ConnectorProviderId } from "../../../../../services/integrations/connectorContract";
+import { getPostHogClient } from "../../../../../lib/posthog-server";
 import { buildIntegrationConnectionUpsert, exchangeOAuthCode, getOAuthProviderConfiguration, hashOAuthState, verifyOAuthState } from "../../../../../services/integrations/oauthProvider";
 
 const supportedProviderIds: ConnectorProviderId[] = ["gmail", "microsoft", "slack", "calendly", "airtable", "hubspot", "notion", "google_calendar", "zoom", "teams", "google_drive", "linear", "github", "google_sheets", "whatsapp_business", "google_docs", "google_slides", "x_twitter", "threads", "meta_business"];
@@ -146,5 +147,17 @@ export async function GET(request: Request) {
   // isSupabaseAdminConfigured() is false and the whole write block above never ran -- the OAuth
   // exchange itself succeeded, but nothing was persisted. Report the true outcome instead.
   const finalStatus = adminConfigured ? "connected" : "not_configured";
+
+  // Activation step "connected an integration" (src/services/analytics/activation.ts), sent only when the
+  // connection was saved. Provider and ids only: no scopes, token reference or OAuth subject.
+  const posthog = adminConfigured ? getPostHogClient() : null;
+  if (posthog) {
+    posthog.capture({
+      distinctId: session.user.id,
+      event: "integration_connected",
+      properties: { organization_id: session.user.organizationId, provider_id: provider },
+    });
+    await posthog.flush().catch(() => undefined);
+  }
   return NextResponse.redirect(new URL(`${integrationsPagePath}?provider=${provider}&status=${finalStatus}`, url.origin));
 }

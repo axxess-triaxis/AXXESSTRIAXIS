@@ -56,7 +56,7 @@ async function main() {
   const tools = Array.isArray(list.json?.result?.tools) ? list.json.result.tools : [];
   const listOk = list.httpStatus === 200 && tools.length > 0;
   steps.push({ step: "tools/list", ok: listOk, toolCount: tools.length });
-  console.log(`[${listOk ? "PASS" : "FAIL"}] tools/list -> ${tools.length} tool(s) available to this connection`);
+  console.log(`[${listOk ? "PASS" : "FAIL"}] tools/list -> ${safeLogText(String(tools.length), 12)} tool(s) available to this connection`);
 
   if (!listOk) {
     console.log("\nNo tools available -- stopping before tools/call (this connection may have zero capabilities enabled).");

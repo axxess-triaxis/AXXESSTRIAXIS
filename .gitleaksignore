@@ -25,3 +25,5 @@ ebb679107fa541bd337d0b30a57eea2726d88f69:docs/readiness/LANGSMITH_TRACING_CLOSEO
 # NLP classifier reports: "tokenizer_sha256" is the SHA-256 of the model's tokenizer file, not a secret.
 3d57ee1c9a672bce2852e2ca55457518ef550a3c:workers/nlp-classifier/reports/baseline_rerun/results.json:generic-api-key:11
 979d1207f6553cab2aa0fff05105dab66e1feb70:workers/nlp-classifier/reports/results.json:generic-api-key:11
+b00adda078c3114449209d65008ceb5ea92ca1c3:workers/nlp-classifier/reports/v2/A/results.json:generic-api-key:11
+154eb13071bdd8f155aef2a197157049028fd20f:workers/nlp-classifier/reports/v2/ci_job.log:generic-api-key:264

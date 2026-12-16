@@ -1,0 +1,225 @@
+[
+  [
+    "empty body, create",
+    {
+      "ok": false,
+      "errors": [
+        "name is required (1 to 80 characters).",
+        "segment is required (for example brokerage or clinic).",
+        "countries must be one or more of IN, AE."
+      ]
+    }
+  ],
+  [
+    "array body, create",
+    {
+      "ok": false,
+      "errors": [
+        "name is required (1 to 80 characters).",
+        "segment is required (for example brokerage or clinic).",
+        "countries must be one or more of IN, AE."
+      ]
+    }
+  ],
+  [
+    "minimal valid create",
+    {
+      "ok": true,
+      "value": {
+        "name": "Leads",
+        "segment": "clinic",
+        "countries": [
+          "IN"
+        ],
+        "cities": [],
+        "perRun": 25,
+        "cadence": "weekly",
+        "dayOfWeek": null,
+        "dayOfMonth": null,
+        "hourLocal": 9,
+        "timezone": "Asia/Kolkata",
+        "enabled": true
+      }
+    }
+  ],
+  [
+    "full valid create",
+    {
+      "ok": true,
+      "value": {
+        "name": "A b",
+        "segment": "brokerage",
+        "countries": [
+          "AE",
+          "IN"
+        ],
+        "cities": [
+          "Dubai",
+          "Pune"
+        ],
+        "perRun": 5,
+        "cadence": "monthly",
+        "dayOfWeek": null,
+        "dayOfMonth": 28,
+        "hourLocal": 0,
+        "timezone": "Asia/Dubai",
+        "enabled": false
+      }
+    }
+  ],
+  [
+    "every field wrong, create",
+    {
+      "ok": false,
+      "errors": [
+        "name is required (1 to 80 characters).",
+        "segment is required (for example brokerage or clinic).",
+        "countries must be one or more of IN, AE.",
+        "cities must be a list of at most 10 names.",
+        "perRun must be a whole number from 5 to 50.",
+        "cadence must be daily, weekly or monthly.",
+        "dayOfWeek must be 0 (Sunday) to 6 (Saturday).",
+        "dayOfMonth must be 1 to 28.",
+        "hourLocal must be 0 to 23.",
+        "timezone must be an IANA time zone such as Asia/Kolkata or Asia/Dubai.",
+        "enabled must be true or false."
+      ]
+    }
+  ],
+  [
+    "countries not array",
+    {
+      "ok": false,
+      "errors": [
+        "countries must be one or more of IN, AE."
+      ]
+    }
+  ],
+  [
+    "eleven cities",
+    {
+      "ok": false,
+      "errors": [
+        "cities must be a list of at most 10 names."
+      ]
+    }
+  ],
+  [
+    "cities null",
+    {
+      "ok": false,
+      "errors": [
+        "cities must be a list of at most 10 names."
+      ]
+    }
+  ],
+  [
+    "long strings are cut",
+    {
+      "ok": true,
+      "value": {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "segment": "ssssssssssssssssssssssssssssssssssssssss",
+        "countries": [
+          "IN"
+        ],
+        "cities": [],
+        "perRun": 25,
+        "cadence": "weekly",
+        "dayOfWeek": null,
+        "dayOfMonth": null,
+        "hourLocal": 9,
+        "timezone": "UTC",
+        "enabled": true
+      }
+    }
+  ],
+  [
+    "perRun bounds",
+    {
+      "ok": true,
+      "value": {
+        "name": "x",
+        "segment": "y",
+        "countries": [
+          "IN"
+        ],
+        "cities": [],
+        "perRun": 50,
+        "cadence": "weekly",
+        "dayOfWeek": 6,
+        "dayOfMonth": null,
+        "hourLocal": 23,
+        "timezone": "Asia/Kolkata",
+        "enabled": true
+      }
+    }
+  ],
+  [
+    "perRun too low",
+    {
+      "ok": false,
+      "errors": [
+        "perRun must be a whole number from 5 to 50."
+      ]
+    }
+  ],
+  [
+    "empty partial",
+    {
+      "ok": true,
+      "value": {}
+    }
+  ],
+  [
+    "partial with undefined values",
+    {
+      "ok": false,
+      "errors": [
+        "perRun must be a whole number from 5 to 50.",
+        "cadence must be daily, weekly or monthly.",
+        "hourLocal must be 0 to 23.",
+        "timezone must be an IANA time zone such as Asia/Kolkata or Asia/Dubai."
+      ]
+    }
+  ],
+  [
+    "partial name and days",
+    {
+      "ok": true,
+      "value": {
+        "name": "New",
+        "dayOfWeek": 0,
+        "dayOfMonth": null
+      }
+    }
+  ],
+  [
+    "partial bad days",
+    {
+      "ok": false,
+      "errors": [
+        "dayOfWeek must be 0 (Sunday) to 6 (Saturday).",
+        "dayOfMonth must be 1 to 28."
+      ]
+    }
+  ],
+  [
+    "partial countries and cities",
+    {
+      "ok": false,
+      "errors": [
+        "countries must be one or more of IN, AE."
+      ]
+    }
+  ],
+  [
+    "partial timezone",
+    {
+      "ok": true,
+      "value": {
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ]
+]
