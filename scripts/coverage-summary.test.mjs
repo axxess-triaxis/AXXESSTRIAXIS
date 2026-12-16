@@ -23,3 +23,18 @@ describe("coverageMarkdown", () => {
     expect(() => coverageMarkdown({})).toThrow(/no "total"/);
   });
 });
+
+describe("coverage-summary CLI", () => {
+  it("reads only the fixed summary file under the working directory, ignoring any path argument", async () => {
+    const { execFileSync } = await import("node:child_process");
+    const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
+    const { join, resolve } = await import("node:path");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(join(tmpdir(), "coverage-summary-"));
+    mkdirSync(join(dir, "coverage"));
+    writeFileSync(join(dir, "coverage", "coverage-summary.json"), JSON.stringify({ total: { lines: { pct: 50, covered: 1, total: 2 } } }));
+    const script = resolve(process.cwd(), "scripts/coverage-summary.mjs");
+    const output = execFileSync(process.execPath, [script, "/etc/passwd"], { cwd: dir, env: { ...process.env, GITHUB_SHA: "" } }).toString();
+    expect(output).toContain("| Lines | 50.00% | 1 / 2 |");
+  });
+});
