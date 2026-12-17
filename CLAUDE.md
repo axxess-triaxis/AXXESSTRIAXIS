@@ -46,6 +46,23 @@ umbrella rule for every Triaxis repository; each repository's `CLAUDE.md` points
 5. **Record it.** The decision ledger row or closeout names the marketplace item used (or the search that found
    none), so the evidence chain shows where each tool came from.
 
+### Product Analytics: PostHog Only -- Standing Rule
+
+Adopted 2026-12-17 on the founder's instruction: "Update CLAUDE.md to keep PostHog and remove Mixpanel". This
+settles the recommendation in `docs/readiness/GAP_CLOSURE_RECOMMENDATIONS_2026_12_16.md` and
+`docs/ANALYTICS_ACTIVATION.md`; recorded as ANALYTICS-POSTHOG-ONLY in `docs/readiness/DECISION_OUTCOME_LEDGER.md`.
+
+1. **PostHog is the one product analytics tool.** New events, funnels and retention questions go to PostHog, through
+   the existing analytics service in `src/services/analytics/`. The activation events are defined in
+   `src/services/analytics/activation.ts` and documented in `docs/ANALYTICS_ACTIVATION.md`.
+2. **Mixpanel is being removed.** Add no new Mixpanel event, call or dependency. On 2026-12-17 it is still wired in
+   (`mixpanel-browser`, `MixpanelAnalyticsProvider.ts`, `MultiAnalyticsProvider.ts`,
+   `src/services/integrations/mixpanelQueryHealth.ts`, its config and env entries, and a mention on the privacy page);
+   taking it out is its own PR, which also updates the privacy page and the env examples. Until that PR merges, the
+   existing Mixpanel code is left working, not half removed.
+3. **Privacy rules stay as they are.** Respect the existing consent handling, send no personal data (no email or name
+   as an id or a property), and do not turn session recording on without the founder's yes.
+
 ### Standing Agent Governance Rules -- Quick Reference
 
 Added 2026-08-20 per Paxel's recommendation to make these rules unmissable rather than requiring a scroll
@@ -74,6 +91,9 @@ Ready**: a fully ready PR is merged without waiting for a request.
 Added 2026-12-08: when a task needs an MCP server, connector or skill, use **the marketplaces first** (MCPmarket or
 the Claude plugin marketplace) and build one only when neither has a fit -- see "MCP and Skills from the
 Marketplaces" above. This is the umbrella rule for every Triaxis repository.
+
+Added 2026-12-17: **PostHog is the one product analytics tool**; Mixpanel is being removed and gets no new code -- see
+"Product Analytics: PostHog Only" above.
 
 Added 2026-12-06: **Cloud-Only Code and Fixed Cloud Pipeline** -- no code on a local machine; every change goes cloud
 session -> PR -> CI gates -> merge -> hosted deploy -> live check, with no local push or local deploy.
