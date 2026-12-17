@@ -178,7 +178,7 @@ Errors hit this session:
   Resolution: fixed (commits above); full suite re-run PASS on all three heads.
 
 Decision outcomes:
-- Decision: keep PostHog, remove Mixpanel (recommendation).
+- Decision: keep PostHog, remove Mixpanel (recommendation; adopted by the founder 2026-12-17 as a `CLAUDE.md` standing rule, ledger ANALYTICS-POSTHOG-ONLY; code removal is its own PR).
   Outcome: Pending, review by 2026-12-30.
 - Decision: Deploy Production option B (recommendation).
   Outcome: Pending, review by 2026-12-30.
