@@ -31,26 +31,26 @@ Each row gives the date of its evidence. Only the web row was checked live, on 2
 <!-- readme-activity:start (generated; edits here are overwritten) -->
 ## Recent changes
 
-<sub>Generated 2026-12-09 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
+<sub>Generated 2026-12-17 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
 
 | Date | Change |
 |---|---|
-| 2026-12-09 | [Live smoke: add OpenAI and Resend checks](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/645) |
-| 2026-12-09 | [Add live smoke test for integrated external APIs](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/643) |
-| 2026-12-08 | [Import withSentryConfig from &#64;sentry/nextjs/config (Sentry 11)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/639) |
-| 2026-12-08 | [feat(crm): track meetings and trials on leads for the outreach funnel](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/503) |
-| 2026-12-08 | [feat(auth,e2e): sign out on this device only; staging knowledge docs and live AI stack test](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/519) |
-| 2026-12-08 | [feat: add Grafana Faro frontend observability behind env flags](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/621) |
-| 2026-12-08 | [feat(nlp-classifier): A1 data, baselines and CI gate for a multilingual sensitivity classifier](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/630) |
-| 2026-12-07 | [feat(auth): time each sign-in phase (Server-Timing and one log line)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/545) |
+| 2026-12-17 | [fix(deps): vite 8.3.7 for critical GHSA-p4f5-76q4-ffq7 (main gate red)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/680) |
+| 2026-12-16 | [refactor(dashboard): extract DashboardSection data loading and briefing export](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/674) |
+| 2026-12-16 | [refactor(dashboard): split buildDashboardSnapshot by data source, golden tests first](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/673) |
+| 2026-12-16 | [refactor(lead-sourcing): per-field schedule parser, golden tests first](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/672) |
+| 2026-12-16 | [refactor(tasks): Notes tests, then split Reminders and Notes panels out of TasksSection](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/675) |
+| 2026-12-16 | [fix(analytics): no emails to PostHog, five activation events](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/670) |
+| 2026-12-16 | [fix(nlp-classifier): transformers 5.24.1, huggingface-hub 1.33.0](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/664) |
+| 2026-12-16 | [fix(deps): patch build-tooling advisories within their majors](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/663) |
 
-And 13 more in the same period.
+And 24 more in the same period.
 
 | Live check | Result |
 |---|---|
 | https://landing.triaxisventures.com | HTTP 402 |
-| https://investor.triaxisventures.com | HTTP 402 |
-| https://lite.triaxisventures.com | HTTP 402 |
+| https://investor.triaxisventures.com | no response |
+| https://lite.triaxisventures.com | no response |
 <!-- readme-activity:end -->
 
 ## Lead sourcing
