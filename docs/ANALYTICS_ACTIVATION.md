@@ -85,16 +85,21 @@ Measured in code on 2026-12-16; the console side is for the founder to check.
 Console checks (founder): the PostHog project's API key matches `NEXT_PUBLIC_POSTHOG_KEY` on each deploy target;
 `NEXT_PUBLIC_ANALYTICS_PROVIDER=auto` is set on each Vercel project; a build has shipped since the key was set.
 
-## PostHog or Mixpanel
+## PostHog only
 
-Both are installed and `auto` sends every named event to both. Recommendation: **keep PostHog, remove Mixpanel**.
+PostHog is the one product analytics tool: the founder adopted the recommendation on 2026-12-17 as a `CLAUDE.md`
+standing rule ("Product Analytics: PostHog Only"; ledger ANALYTICS-POSTHOG-ONLY), and Mixpanel was removed the same day:
+the `mixpanel-browser` package, its provider, the provider that fanned events out to both tools, the Mixpanel query
+health check and admin tile, its env entries in `.env.example` and `render.yaml`, its CSP hosts, and its mention on the
+privacy page. `NEXT_PUBLIC_ANALYTICS_PROVIDER` now accepts `auto` or `posthog`; any other value, `mixpanel` included,
+turns named events off. `src/services/analytics/posthogOnly.test.ts` pins this.
 
-- PostHog is already wired more deeply: SDK init in `instrumentation-client.ts`, server events through `posthog-node`,
+Why PostHog:
+- It was already wired more deeply: SDK init in `instrumentation-client.ts`, server events through `posthog-node`,
   the `/ingest` proxy, the CSP, the event taxonomy in `src/services/observability/posthogTaxonomy.ts`, query health
   checks (`src/services/integrations/postHogQueryHealth.ts`), and retention or SQL queries for the activation funnel.
-- Mixpanel is client-only here (`MixpanelAnalyticsProvider.ts`), and its only other uses are a query-health check and
-  the admin analytics screens.
+- Mixpanel was client-only here, plus a query-health check and an admin tile.
 - One tool halves the places personal data could leak and the consent surface.
 
-Removing Mixpanel touches `src/services/analytics/*`, the product-analytics and pilot-conversion screens,
-`render.yaml`, the CSP and `package.json`: a separate change, after the founder decides.
+Founder steps outside the repository: delete `NEXT_PUBLIC_MIXPANEL_TOKEN` and the `MIXPANEL_*` secrets from Render (and
+any other host), and decide whether to keep or close the Mixpanel project; its existing data is untouched.

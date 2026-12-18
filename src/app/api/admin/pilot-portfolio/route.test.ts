@@ -33,11 +33,10 @@ describe("pilot portfolio admin API", () => {
     expect(routeSource).toContain("auditLogsRepository.record");
   });
 
-  it("wires all 4 honest integration-health checks into the response", () => {
+  it("wires the honest integration-health checks into the response", () => {
     expect(routeSource).toContain("fetchSentryProjectHealth");
     expect(routeSource).toContain("fetchProductHuntLaunchHealth");
     expect(routeSource).toContain("fetchPostHogQueryHealth");
-    expect(routeSource).toContain("fetchMixpanelQueryHealth");
     expect(routeSource).toContain("fetchAsanaPortfolioHealth");
   });
 
