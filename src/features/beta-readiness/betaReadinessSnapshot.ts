@@ -90,7 +90,7 @@ export const readinessKanbans: ReadinessKanban[] = [
       { title: "Live and fully tested", description: "Zoom, OpenRouter, Google OAuth sign-in.", status: "Live" },
       { title: "Live for allowlisted account", description: "Gmail, Google Sheets -- Google OAuth app still in Testing status (100-user cap).", status: "Partial" },
       { title: "Wired, real calls confirmed", description: "OpenAI -- spend guard + budget ledger real, a live 429 was observed.", status: "Wired" },
-      { title: "Wired, not fully cleared", description: "HubSpot, Mixpanel, PostHog, SMTP (Resend) -- credentials set, live-test evidence pending.", status: "Wired" },
+      { title: "Wired, not fully cleared", description: "HubSpot, PostHog, SMTP (Resend) -- credentials set, live-test evidence pending.", status: "Wired" },
       { title: "Reaches provider UI, blocked by config gap", description: "Microsoft Outlook/Teams, WhatsApp Business -- exact fixes identified, not yet applied.", status: "Blocked" },
       { title: "Code-ready, gated off", description: "Twilio / phone-OTP -- zero Twilio env vars in production, feature flag off.", status: "Gated" },
       { title: "Catalogued only", description: "Jira, Trello, Asana, Salesforce, Zoho CRM, DocuSign, Razorpay and others -- no OAuth contract or credentials.", status: "Not started" },

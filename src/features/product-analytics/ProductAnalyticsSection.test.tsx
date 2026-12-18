@@ -190,7 +190,7 @@ describe("ProductAnalyticsSection Most Used Modules / Activation Funnel (real da
 
 // Sprint 1 pilot portfolio (2026-08-15): the old A-96 devToolDashboards fixture (hardcoded GitHub/
 // Linear/Vercel/Asana/Jira stats, self-documented as never a live integration) is replaced by real
-// Sentry/PostHog/Mixpanel/Asana tiles sourced from the same /api/admin/pilot-portfolio route
+// Sentry/PostHog/Asana tiles sourced from the same /api/admin/pilot-portfolio route
 // PilotConversionSection.tsx uses. That route restricts its `integrations` field to the platform
 // operator's own Super Admin -- a regular tenant admin (every case this jsdom test env can exercise
 // without mocking fetch) gets a 403/failed fetch and correctly keeps the honest "not wired yet"
@@ -208,11 +208,11 @@ describe("ProductAnalyticsSection Engineering & Delivery Tooling (real integrati
     await waitFor(() => {
       expect(screen.getByText("Engineering & Delivery Tooling")).toBeInTheDocument();
     });
-    expect(screen.getByText(/Sentry, PostHog, Mixpanel, and Asana dashboards require live API integrations/)).toBeInTheDocument();
+    expect(screen.getByText(/Sentry, PostHog and Asana dashboards require live API integrations/)).toBeInTheDocument();
     expect(screen.queryByText("142")).not.toBeInTheDocument(); // old fixture's fabricated GitHub commit count
   });
 
-  it("renders real Sentry/PostHog/Mixpanel/Asana tiles for the platform operator, with an honest Not-connected state where a provider lacks credentials", async () => {
+  it("renders real Sentry/PostHog/Asana tiles for the platform operator, with an honest Not-connected state where a provider lacks credentials", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
       if (String(input).includes("/api/admin/pilot-portfolio")) {
         return {
@@ -222,7 +222,6 @@ describe("ProductAnalyticsSection Engineering & Delivery Tooling (real integrati
             integrations: {
               sentry: { status: "ok", provider: "sentry", issuesLast24h: 3, unresolvedIssues: 1 },
               postHogQuery: { status: "not-configured", provider: "none" },
-              mixpanelQuery: { status: "not-configured", provider: "none" },
               asana: { status: "not-configured", provider: "none" },
               productHunt: { status: "ok", provider: "product-hunt", post: "AXXESS TRIaxis", votes: 42, comments: 7, reviewsRating: 4.5, featuredOn: "2026-10-01" },
             },
@@ -238,9 +237,9 @@ describe("ProductAnalyticsSection Engineering & Delivery Tooling (real integrati
       expect(screen.getByText("Sentry")).toBeInTheDocument();
     });
     expect(screen.getAllByText("Live").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Not connected").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText("Not connected").length).toBeGreaterThanOrEqual(2); // PostHog and Asana; the Mixpanel tile was removed
     expect(screen.getByText("PostHog (query)")).toBeInTheDocument();
-    expect(screen.getByText("Mixpanel (query)")).toBeInTheDocument();
+    expect(screen.queryByText("Mixpanel (query)")).not.toBeInTheDocument();
     expect(screen.getByText("Asana")).toBeInTheDocument();
     expect(screen.getByText("Product Hunt launch")).toBeInTheDocument();
     expect(screen.getByText(/votes: 42, comments: 7/)).toBeInTheDocument();

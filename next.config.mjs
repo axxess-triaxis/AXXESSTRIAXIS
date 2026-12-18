@@ -21,7 +21,7 @@ const contentSecurityPolicy = [
   // runs fine but every captureException/transaction POST is silently blocked by the browser.
   // https://faro-collector-prod-ap-south-1.grafana.net: the Grafana Faro collector
   // (src/lib/observability/faro.ts, on only when NEXT_PUBLIC_FARO_URL is set). Same failure mode.
-  "connect-src 'self' https://*.supabase.co https://api.mixpanel.com https://*.mixpanel.com https://us.i.posthog.com https://us-assets.i.posthog.com https://app.posthog.com https://*.posthog.com https://graph.facebook.com https://www.facebook.com https://*.ingest.us.sentry.io https://faro-collector-prod-ap-south-1.grafana.net",
+  "connect-src 'self' https://*.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com https://app.posthog.com https://*.posthog.com https://graph.facebook.com https://www.facebook.com https://*.ingest.us.sentry.io https://faro-collector-prod-ap-south-1.grafana.net",
   // Facebook Login/social plugins render inside Meta-hosted iframes -- with no frame-src directive
   // this falls back to default-src 'self' and silently blocks them, same failure mode as above.
   "frame-src https://www.facebook.com https://staticxx.facebook.com",

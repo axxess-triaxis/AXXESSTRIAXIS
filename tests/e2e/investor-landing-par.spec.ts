@@ -37,7 +37,7 @@ test.describe("Investor demo parity", () => {
   // product analytics.
   test.beforeEach(async ({ page }) => {
     // Match the host only: dev server chunk URLs can contain these words, and blocking those stops hydration.
-    await page.route(/^https?:\/\/[^/]*(posthog|mixpanel)\.com\//, (route) => route.abort());
+    await page.route(/^https?:\/\/[^/]*posthog\.com\//, (route) => route.abort());
   });
 
   for (const route of demoRoutes) {

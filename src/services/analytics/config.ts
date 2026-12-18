@@ -1,6 +1,4 @@
 import { MockAnalyticsProvider } from "./MockAnalyticsProvider";
-import { MixpanelAnalyticsProvider } from "./MixpanelAnalyticsProvider";
-import { MultiAnalyticsProvider } from "./MultiAnalyticsProvider";
 import { PostHogAnalyticsProvider } from "./PostHogAnalyticsProvider";
 import { normalizeAnalyticsProvider } from "./providers";
 import type { AnalyticsProvider, AnalyticsRuntime } from "./types";
@@ -20,10 +18,7 @@ export function isAnalyticsEnabled() {
   return (
     process.env.NEXT_PUBLIC_ANALYTICS_DISABLED !== "true" &&
     normalizeAnalyticsProvider(process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER) !== "noop" &&
-    (
-      Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY) ||
-      Boolean(process.env.NEXT_PUBLIC_MIXPANEL_TOKEN)
-    )
+    Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY)
   );
 }
 
@@ -32,31 +27,14 @@ export function createAnalyticsProvider(): AnalyticsProvider {
   if (!isAnalyticsEnabled()) return new MockAnalyticsProvider();
   const requestedProvider = normalizeAnalyticsProvider(process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER);
 
-  // "posthog"/"mixpanel" force a single named provider (useful for isolating one during
-  // debugging). "auto" (and any other configured value) runs every provider with a token
-  // present simultaneously -- for every visit to beta or demo, both Mixpanel and PostHog receive
-  // the same event stream rather than one being chosen over the other, since neither should be
-  // silently dropped just because the other happens to be configured too.
-  if (requestedProvider === "posthog") {
+  // PostHog is the one product analytics tool (CLAUDE.md "Product Analytics: PostHog Only",
+  // 2026-12-17). "posthog" and "auto" both build it when its key is set; Mixpanel was removed.
+  if (requestedProvider === "posthog" || requestedProvider === "auto") {
     return process.env.NEXT_PUBLIC_POSTHOG_KEY
       ? new PostHogAnalyticsProvider(process.env.NEXT_PUBLIC_POSTHOG_KEY, process.env.NEXT_PUBLIC_POSTHOG_HOST)
       : new MockAnalyticsProvider();
   }
-  if (requestedProvider === "mixpanel") {
-    return process.env.NEXT_PUBLIC_MIXPANEL_TOKEN
-      ? new MixpanelAnalyticsProvider(process.env.NEXT_PUBLIC_MIXPANEL_TOKEN)
-      : new MockAnalyticsProvider();
-  }
-
-  const activeProviders: AnalyticsProvider[] = [];
-  if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
-    activeProviders.push(new PostHogAnalyticsProvider(process.env.NEXT_PUBLIC_POSTHOG_KEY, process.env.NEXT_PUBLIC_POSTHOG_HOST));
-  }
-  if (process.env.NEXT_PUBLIC_MIXPANEL_TOKEN) {
-    activeProviders.push(new MixpanelAnalyticsProvider(process.env.NEXT_PUBLIC_MIXPANEL_TOKEN));
-  }
-  if (activeProviders.length === 0) return new MockAnalyticsProvider();
-  return activeProviders.length === 1 ? activeProviders[0] : new MultiAnalyticsProvider(activeProviders);
+  return new MockAnalyticsProvider();
 }
 
 export function analyticsRuntime(provider: AnalyticsProvider): AnalyticsRuntime {
