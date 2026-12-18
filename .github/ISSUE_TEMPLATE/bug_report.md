@@ -3,7 +3,8 @@ name: Bug Report
 about: Report a reproducible problem in AXXESS
 title: "[Bug]: "
 labels: bug
-assignees: ""
+assignees: ''
+
 ---
 
 ## Summary
