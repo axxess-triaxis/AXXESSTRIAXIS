@@ -1,0 +1,21 @@
+id: axxess
+title: AXXESS TRIaxis Ontology
+description: ODK configuration for generated AXXESS LinkML schema products
+github_org: axxess-triaxis
+repo: AXXESSTRIAXIS
+git_main_branch: main
+edit_format: owl
+export_formats:
+  - owl
+  - obo
+  - ttl
+release_artefacts:
+  - full
+  - base
+reasoner: ELK
+ci:
+  - github_actions
+workflows:
+  - docs
+  - qc
+  - diff
