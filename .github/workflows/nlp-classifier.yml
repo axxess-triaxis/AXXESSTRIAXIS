@@ -76,8 +76,10 @@ jobs:
 
       - name: Run the TypeScript rules on the parity inputs
         working-directory: .
+        # --ignore-scripts: tsx is fetched on demand, so none of its packages' install scripts may run
+        # (SonarCloud githubactions:S6505). tsx and its esbuild binary work without them.
         run: |
-          npx --yes tsx@4.20.6 workers/nlp-classifier/parity/dump_ts_rules.ts \
+          npx --yes --ignore-scripts tsx@4.20.6 workers/nlp-classifier/parity/dump_ts_rules.ts \
             workers/nlp-classifier/parity/inputs.jsonl \
             workers/nlp-classifier/parity/ts_rules_live.jsonl
 
