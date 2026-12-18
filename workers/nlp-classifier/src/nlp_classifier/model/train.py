@@ -21,13 +21,14 @@ from nlp_classifier.labels import GATED_LANGUAGES, SENSITIVITY_LEVELS, TASK_CATE
 from nlp_classifier.metrics import macro_f1
 from nlp_classifier.model.encoder import Encoder
 from nlp_classifier.model.head import save_head, softmax_probs
-from nlp_classifier.model.paths import CACHE_DIR, add_dir_args
+from nlp_classifier.model.paths import CACHE_DIR, add_dir_args, worker_path
 
 C_GRID = (0.1, 1.0, 10.0)
 VAL_MIN_RECALL = 0.97
 
 
 def embed_split(encoder: Encoder, name: str, rows: list[Example], cache_dir: Path = CACHE_DIR) -> np.ndarray:
+    cache_dir = worker_path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
     cache = cache_dir / f"{name}.npy"
     ids_file = cache_dir / f"{name}.ids.json"

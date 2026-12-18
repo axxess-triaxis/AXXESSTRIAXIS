@@ -5,8 +5,9 @@ python -m nlp_classifier.gate reports/results.json targets.json
 
 import json
 import sys
-from pathlib import Path
 from typing import Any
+
+from nlp_classifier.model.paths import worker_path
 
 
 def evaluate_gate(results: dict[str, Any], targets: dict[str, Any]) -> list[str]:
@@ -39,8 +40,8 @@ def evaluate_gate(results: dict[str, Any], targets: dict[str, Any]) -> list[str]
 
 def main(argv: list[str] | None = None) -> int:
     args = argv if argv is not None else sys.argv[1:]
-    results = json.loads(Path(args[0]).read_text(encoding="utf-8"))
-    targets = json.loads(Path(args[1]).read_text(encoding="utf-8"))
+    results = json.loads(worker_path(args[0]).read_text(encoding="utf-8"))
+    targets = json.loads(worker_path(args[1]).read_text(encoding="utf-8"))
     failures = evaluate_gate(results, targets)
     for failure in failures:
         print(f"GATE FAIL: {failure}")
