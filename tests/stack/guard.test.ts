@@ -36,6 +36,13 @@ describe("assertStaging", () => {
   ])("refuses %s", (_name, override) => {
     expect(() => assertStaging({ ...staging, ...override })).toThrow(/Refusing to run outside staging/);
   });
+
+  it.each<[string, Partial<StackConfig>, string]>([
+    ["the production bus", { busArn: "arn:aws:events:ap-southeast-2:227214487086:event-bus/still" }, "STACK_BUS_ARN"],
+    ["a production host", { axxessUrl: "https://suite.triaxisventures.com/api" }, "STACK_AXXESS_URL"],
+  ])("names %s from the suite's production registry", (_name, override, envName) => {
+    expect(() => assertStaging({ ...staging, ...override })).toThrow(`${envName} is a production identifier in the suite registry`);
+  });
 });
 
 describe("loadStackConfig", () => {
