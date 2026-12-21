@@ -13,7 +13,6 @@ import os
 import platform
 import time
 from collections import Counter, defaultdict
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -37,7 +36,7 @@ from nlp_classifier.metrics import (
 )
 from nlp_classifier.model.encoder import Encoder
 from nlp_classifier.model.head import softmax_probs
-from nlp_classifier.model.paths import add_dir_args
+from nlp_classifier.model.paths import add_dir_args, worker_path
 from nlp_classifier.model.train import embed_split
 from nlp_classifier.rules import classify
 
@@ -200,12 +199,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     add_dir_args(parser, reports=True)
     args = parser.parse_args(argv)
-    head_dir: Path = args.head_dir
-    reports: Path = args.reports_dir
+    head_dir = worker_path(args.head_dir)
+    reports = worker_path(args.reports_dir)
     from nlp_classifier.gate import evaluate_gate
 
-    data: Path = args.data_dir
-    targets = json.loads(Path(args.targets).read_text(encoding="utf-8"))
+    data = worker_path(args.data_dir)
+    targets = json.loads(worker_path(args.targets).read_text(encoding="utf-8"))
     meta = json.loads((head_dir / "head.json").read_text(encoding="utf-8"))
     rows = check_frozen(data)
 
@@ -213,7 +212,8 @@ def main(argv: list[str] | None = None) -> int:
     rules_sens = [o["sensitivity"] for o in rules_out]
     rules_cat = [o["category"] for o in rules_out]
 
-    encoder = Encoder(args.encoder_dir / "model_int8.onnx", args.encoder_dir / "tokenizer.json")
+    encoder_dir = worker_path(args.encoder_dir)
+    encoder = Encoder(encoder_dir / "model_int8.onnx", encoder_dir / "tokenizer.json")
     head = ort.InferenceSession(str(head_dir / "sensitivity_head.onnx"), providers=["CPUExecutionProvider"])
     cat_head = ort.InferenceSession(str(head_dir / "category_head.onnx"), providers=["CPUExecutionProvider"])
     x = embed_split(encoder, "test", rows, args.cache_dir)
@@ -267,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:
     results: dict[str, Any] = {
         "targets_version": targets["version"],
         "frozen_test_sha256": (data / "test_frozen.sha256").read_text(encoding="utf-8").split()[0],
-        "encoder": json.loads((args.encoder_dir / "manifest.json").read_text(encoding="utf-8")),
+        "encoder": json.loads((encoder_dir / "manifest.json").read_text(encoding="utf-8")),
         "C": meta["C"],
         "temperature": meta["temperature"],
         "threshold": meta["restricted_threshold"],

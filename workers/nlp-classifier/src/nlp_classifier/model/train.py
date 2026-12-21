@@ -76,10 +76,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     add_dir_args(parser)
     args = parser.parse_args(argv)
-    head_dir: Path = args.head_dir
+    head_dir = worker_path(args.head_dir)
     head_dir.mkdir(parents=True, exist_ok=True)
-    data: Path = args.data_dir
-    targets = json.loads(Path(args.targets).read_text(encoding="utf-8"))
+    data = worker_path(args.data_dir)
+    targets = json.loads(worker_path(args.targets).read_text(encoding="utf-8"))
     train = read_jsonl(data / "generated/train.jsonl")
     val = read_jsonl(data / "generated/val.jsonl")
     frozen_families = {
@@ -88,7 +88,8 @@ def main(argv: list[str] | None = None) -> int:
     if frozen_families & {r.family for r in [*train, *val]}:
         raise RuntimeError("a frozen test family leaked into train or validation")
 
-    encoder = Encoder(args.encoder_dir / "model_int8.onnx", args.encoder_dir / "tokenizer.json")
+    encoder_dir = worker_path(args.encoder_dir)
+    encoder = Encoder(encoder_dir / "model_int8.onnx", encoder_dir / "tokenizer.json")
     x_train = embed_split(encoder, "train", train, args.cache_dir)
     x_val = embed_split(encoder, "val", val, args.cache_dir)
     y_train = np.array([SENSITIVITY_LEVELS.index(r.sensitivity) for r in train])
