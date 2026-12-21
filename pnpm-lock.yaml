@@ -384,46 +384,46 @@ importers:
     dependencies:
       '@capacitor/android':
         specifier: 8.6.2
-        version: 8.6.2(@capacitor/core@8.5.1)
+        version: 8.6.2(@capacitor/core@8.6.2)
       '@capacitor/app':
         specifier: 8.1.2
-        version: 8.1.2(@capacitor/core@8.5.1)
+        version: 8.1.2(@capacitor/core@8.6.2)
       '@capacitor/browser':
         specifier: 8.0.5
-        version: 8.0.5(@capacitor/core@8.5.1)
+        version: 8.0.5(@capacitor/core@8.6.2)
       '@capacitor/core':
-        specifier: 8.5.1
-        version: 8.5.1
+        specifier: 8.6.2
+        version: 8.6.2
       '@capacitor/device':
         specifier: 8.0.3
-        version: 8.0.3(@capacitor/core@8.5.1)
+        version: 8.0.3(@capacitor/core@8.6.2)
       '@capacitor/filesystem':
         specifier: 8.1.5
-        version: 8.1.5(@capacitor/core@8.5.1)
+        version: 8.1.5(@capacitor/core@8.6.2)
       '@capacitor/haptics':
         specifier: 8.0.2
-        version: 8.0.2(@capacitor/core@8.5.1)
+        version: 8.0.2(@capacitor/core@8.6.2)
       '@capacitor/ios':
         specifier: 8.6.0
-        version: 8.6.0(@capacitor/core@8.5.1)
+        version: 8.6.0(@capacitor/core@8.6.2)
       '@capacitor/keyboard':
         specifier: 8.0.6
-        version: 8.0.6(@capacitor/core@8.5.1)
+        version: 8.0.6(@capacitor/core@8.6.2)
       '@capacitor/network':
         specifier: 7.0.4
-        version: 7.0.4(@capacitor/core@8.5.1)
+        version: 7.0.4(@capacitor/core@8.6.2)
       '@capacitor/preferences':
         specifier: 8.0.1
-        version: 8.0.1(@capacitor/core@8.5.1)
+        version: 8.0.1(@capacitor/core@8.6.2)
       '@capacitor/share':
         specifier: 8.0.3
-        version: 8.0.3(@capacitor/core@8.5.1)
+        version: 8.0.3(@capacitor/core@8.6.2)
       '@capacitor/splash-screen':
         specifier: 8.0.2
-        version: 8.0.2(@capacitor/core@8.5.1)
+        version: 8.0.2(@capacitor/core@8.6.2)
       '@capacitor/status-bar':
         specifier: 8.0.4
-        version: 8.0.4(@capacitor/core@8.5.1)
+        version: 8.0.4(@capacitor/core@8.6.2)
     devDependencies:
       '@capacitor/assets':
         specifier: 4.0.0
@@ -436,46 +436,46 @@ importers:
     dependencies:
       '@capacitor/android':
         specifier: 8.6.2
-        version: 8.6.2(@capacitor/core@8.5.1)
+        version: 8.6.2(@capacitor/core@8.6.2)
       '@capacitor/app':
         specifier: 8.1.2
-        version: 8.1.2(@capacitor/core@8.5.1)
+        version: 8.1.2(@capacitor/core@8.6.2)
       '@capacitor/browser':
         specifier: 8.0.5
-        version: 8.0.5(@capacitor/core@8.5.1)
+        version: 8.0.5(@capacitor/core@8.6.2)
       '@capacitor/core':
-        specifier: 8.5.1
-        version: 8.5.1
+        specifier: 8.6.2
+        version: 8.6.2
       '@capacitor/device':
         specifier: 8.0.3
-        version: 8.0.3(@capacitor/core@8.5.1)
+        version: 8.0.3(@capacitor/core@8.6.2)
       '@capacitor/filesystem':
         specifier: 8.1.5
-        version: 8.1.5(@capacitor/core@8.5.1)
+        version: 8.1.5(@capacitor/core@8.6.2)
       '@capacitor/haptics':
         specifier: 8.0.2
-        version: 8.0.2(@capacitor/core@8.5.1)
+        version: 8.0.2(@capacitor/core@8.6.2)
       '@capacitor/ios':
         specifier: 8.6.0
-        version: 8.6.0(@capacitor/core@8.5.1)
+        version: 8.6.0(@capacitor/core@8.6.2)
       '@capacitor/keyboard':
         specifier: 8.0.6
-        version: 8.0.6(@capacitor/core@8.5.1)
+        version: 8.0.6(@capacitor/core@8.6.2)
       '@capacitor/network':
         specifier: 7.0.4
-        version: 7.0.4(@capacitor/core@8.5.1)
+        version: 7.0.4(@capacitor/core@8.6.2)
       '@capacitor/preferences':
         specifier: 8.0.1
-        version: 8.0.1(@capacitor/core@8.5.1)
+        version: 8.0.1(@capacitor/core@8.6.2)
       '@capacitor/share':
         specifier: 8.0.3
-        version: 8.0.3(@capacitor/core@8.5.1)
+        version: 8.0.3(@capacitor/core@8.6.2)
       '@capacitor/splash-screen':
         specifier: 8.0.2
-        version: 8.0.2(@capacitor/core@8.5.1)
+        version: 8.0.2(@capacitor/core@8.6.2)
       '@capacitor/status-bar':
         specifier: 8.0.4
-        version: 8.0.4(@capacitor/core@8.5.1)
+        version: 8.0.4(@capacitor/core@8.6.2)
     devDependencies:
       '@capacitor/cli':
         specifier: 8.5.1
@@ -1088,8 +1088,8 @@ packages:
     engines: {node: '>=22.0.0'}
     hasBin: true
 
-  '@capacitor/core@8.5.1':
-    resolution: {integrity: sha512-IOQ7ynG1qgrJ/RLuCO3WgyRGmkmmG/cdStRR4ftU2dWEN1FdtLrnI/XpZmZuUsOEHEnzBRJY/PmRH8eTLiXfhA==}
+  '@capacitor/core@8.6.2':
+    resolution: {integrity: sha512-UEb9crRuqEAe2Iu2eGOEuQ8rLQxpwg7ZZIpl17UJoytEpnV1e4oXXW0K7yYS2NsCOGmJjyLeKjNlgG7tkAoX8g==}
 
   '@capacitor/device@8.0.3':
     resolution: {integrity: sha512-rliPCCZwxtjU6200jJNDAsQhioyozV3fGgiP+NgRqtDOI7i+Jdz+DYNwEup+3MGZZ4NEmkuFaBeWLM3T01vJRg==}
@@ -10222,13 +10222,13 @@ snapshots:
 
   '@bytecodealliance/preview2-shim@0.17.6': {}
 
-  '@capacitor/android@8.6.2(@capacitor/core@8.5.1)':
+  '@capacitor/android@8.6.2(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
-  '@capacitor/app@8.1.2(@capacitor/core@8.5.1)':
+  '@capacitor/app@8.1.2(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
   '@capacitor/assets@4.0.0(@types/node@26.1.1)':
     dependencies:
@@ -10249,9 +10249,9 @@ snapshots:
       - encoding
       - supports-color
 
-  '@capacitor/browser@8.0.5(@capacitor/core@8.5.1)':
+  '@capacitor/browser@8.0.5(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
   '@capacitor/cli@8.5.1':
     dependencies:
@@ -10276,50 +10276,50 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@capacitor/core@8.5.1':
+  '@capacitor/core@8.6.2':
     dependencies:
       tslib: 2.8.1
 
-  '@capacitor/device@8.0.3(@capacitor/core@8.5.1)':
+  '@capacitor/device@8.0.3(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
-  '@capacitor/filesystem@8.1.5(@capacitor/core@8.5.1)':
+  '@capacitor/filesystem@8.1.5(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
       '@capacitor/synapse': 1.0.4
 
-  '@capacitor/haptics@8.0.2(@capacitor/core@8.5.1)':
+  '@capacitor/haptics@8.0.2(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
-  '@capacitor/ios@8.6.0(@capacitor/core@8.5.1)':
+  '@capacitor/ios@8.6.0(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
-  '@capacitor/keyboard@8.0.6(@capacitor/core@8.5.1)':
+  '@capacitor/keyboard@8.0.6(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
-  '@capacitor/network@7.0.4(@capacitor/core@8.5.1)':
+  '@capacitor/network@7.0.4(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
-  '@capacitor/preferences@8.0.1(@capacitor/core@8.5.1)':
+  '@capacitor/preferences@8.0.1(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
-  '@capacitor/share@8.0.3(@capacitor/core@8.5.1)':
+  '@capacitor/share@8.0.3(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
-  '@capacitor/splash-screen@8.0.2(@capacitor/core@8.5.1)':
+  '@capacitor/splash-screen@8.0.2(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
-  '@capacitor/status-bar@8.0.4(@capacitor/core@8.5.1)':
+  '@capacitor/status-bar@8.0.4(@capacitor/core@8.6.2)':
     dependencies:
-      '@capacitor/core': 8.5.1
+      '@capacitor/core': 8.6.2
 
   '@capacitor/synapse@1.0.4': {}
 
