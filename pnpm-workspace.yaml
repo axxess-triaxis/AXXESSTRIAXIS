@@ -284,3 +284,9 @@ overrides:
   # after a `{ comment }` token, fixed upstream in 1.11.0. Transitive via react-native ->
   # react-devtools-core (Expo mobile tooling only, not part of the deployed web app).
   shell-quote@>=1.8.4 <1.11.0: '>=1.11.0'
+  # Dependabot security update for plist (2026-12-21): versions below 5.0.1 are vulnerable and no
+  # patched 3.x exists, so Dependabot could not update it. Transitive via @capacitor/cli,
+  # native-run and @trapezedev/project (mobile build tooling only, not the deployed web app).
+  # plist 5 is ESM-only; those packages require() it, which Node 22 (CI's version) supports.
+  # 5.1.3 is the newest 5.x older than minimumReleaseAge's 7 days.
+  plist@<5.0.1: '5.1.3'
