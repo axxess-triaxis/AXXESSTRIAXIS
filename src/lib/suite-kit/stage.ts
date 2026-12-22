@@ -1,4 +1,4 @@
-// Vendored from axxess-triaxis/axxess-suite ts/src/stage.ts at v0.6.1 (54cb5603c83a2dddd5008fc0a33cb093fad5f61f).
+// Vendored from axxess-triaxis/axxess-suite ts/src/stage.ts at v0.6.3 (2cf93914a46683af31ba19d2cf5e633f59adee63).
 // Upstream sha256: e82c7e4e2f93bb5df103eccce55952c80dcf9542678642e683c94ed965e0fc05
 // Do not edit: change the kit, then run `node scripts/sync-suite-kit.mjs`.
 // The suite's one stage switch and the production-identifier guard, mirroring
