@@ -1,16 +1,23 @@
 import type { AiProviderAdapter, AiProviderConfig, AiProviderCompletion, AiPromptRequest, AiToolCall } from "../types";
+import {
+  GROQ_BASE_URL,
+  GROQ_DEFAULT_FALLBACK_MODEL_ID,
+  GROQ_DEFAULT_MAX_TOKENS,
+  GROQ_DEFAULT_MODEL_ID,
+} from "../../../lib/suite-kit/models.ts";
 
 // Free models (founder decision 2026-10-05): Groq's free tier, no card. Model ids confirmed
 // against Groq's live /openai/v1/models listing on 2026-10-05, not assumed. gpt-oss-120b first,
 // gpt-oss-20b as a free fallback -- Groq rate-limits each model separately, so a 429 on one
 // model is usually not a 429 on the other.
-const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-export const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
-export const GROQ_DEFAULT_FALLBACK_MODEL = "openai/gpt-oss-20b";
+// The endpoint, both model ids and max_tokens come from the AXXESS Suite kit (src/lib/suite-kit/,
+// plan step 20), so AXXESS, Callismatic and PORT4LLEO share one set of Groq defaults.
 // The free tier allows 8,000 tokens per minute per model (Groq's x-ratelimit-limit-tokens
 // header, 2026-10-05). A large max_tokens reservation leaves no room for a second call in the
-// same minute, so the default stays well under it.
-const GROQ_DEFAULT_MAX_TOKENS = 2000;
+// same minute, so the kit's default (2000) stays well under it.
+const GROQ_ENDPOINT = `${GROQ_BASE_URL}/chat/completions`;
+export const GROQ_DEFAULT_MODEL = GROQ_DEFAULT_MODEL_ID;
+export const GROQ_DEFAULT_FALLBACK_MODEL = GROQ_DEFAULT_FALLBACK_MODEL_ID;
 
 type GroqToolCall = {
   id?: string;

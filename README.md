@@ -21,7 +21,7 @@ Each row gives the date of its evidence. Only the web row was checked live, on 2
 
 | | Status | As of | Evidence |
 |---|---|---|---|
-| Web | Live. Both links above return HTTP 200. Every merge to `main` deploys the live app | 2026-11-25 | Live `curl`; [`deploy-production.yml`](.github/workflows/deploy-production.yml) |
+| Web | Deploys paused. Vercel has blocked the account since 2026-11-30, so merges to `main` do not deploy; the move to new hosting is not finished | 2026-12-22 | [Last refused deploy](https://github.com/axxess-triaxis/AXXESSTRIAXIS/actions/runs/51065026230); [`deploy-production.yml`](.github/workflows/deploy-production.yml) |
 | Android | Version 5 (0.9.0) on Google Play: Production track, full rollout, 172 countries and regions | 2026-08-30 | [Android production closeout](docs/readiness/ANDROID_BETA_0_9_PRODUCTION_RELEASE_CLOSEOUT_2026_08_30.md) |
 | Pilots | 2 pilot organisations, both onboarded 2026-07-29 | 2026-08-11 | [Claims register](docs/audit/14_CLAIMS_REGISTER.md), row 6 |
 | Letters of intent | 5 received, in 3 documents | 2026-08-13 | [LOI and pilot log](docs/LOIS_BETA_PILOT_INTEREST_REFERRAL_AND_STRATEGIC_PARTNERSHIPS_LOG.md) |
@@ -89,7 +89,7 @@ AWS Lambda, deployed with AWS SAM ([`workers/lead-sourcing/template.yaml`](worke
 
 ## Run it locally
 
-Needs Node 22+ and pnpm 11+.
+Needs Node 22.18+ (or 23.6+) and pnpm 11+.
 
 ```bash
 pnpm install --frozen-lockfile
