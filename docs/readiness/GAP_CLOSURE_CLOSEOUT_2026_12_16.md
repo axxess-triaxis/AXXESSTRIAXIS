@@ -94,6 +94,60 @@ Notes:
 - #661's fix is confirmed only when the next scheduled `README activity` run merges its bot PR (#660 is open).
   It was not triggered by hand, because that run merges a PR on its own.
 
+## Follow-up record (2026-12-16 to 2026-12-22)
+
+Later requests in the same session, each merged only on the founder's yes for that PR, with a merge commit at the
+checked head. All PRs below were opened and merged from the founder's GitHub account, so "merged by" cannot tell
+sessions apart; the "Session" column says which ones this session built.
+
+| PR | What | Head merged | Merge commit | Merged (UTC) | Session | Checks and `main` CI |
+|---|---|---|---|---|---|---|
+| #677 | `CLAUDE.md`: the six required checks; PR #615 merged | `e8bc6d90` | `e5dca7c2` | 12-16 14:49 | this | all checks passed; `main` green except Deploy Production |
+| #678 | Remove MUI and Emotion (4 packages, 41 lockfile packages) | `a69872cb` | `5534d107` | 12-17 06:57 | this | full suite: 3,151 passed, 2 skipped; `main` then red on Security Gates (below) |
+| #680 | Vite 8.3.5 to 8.3.7 (critical GHSA-p4f5-76q4-ffq7) | `6e59257f` | `6b625220` | 12-17 07:16 | this | critical audit clean; `main` green again except Deploy Production |
+| #681 | Remove `@vercel/analytics` and `@vercel/speed-insights`; the `vercel` CLI stays | `1de922fa` | `5043ad59` | 12-17 07:35 | this | full suite 3,151 passed; Playwright 9 passed, 60 skipped (same as `main`) |
+| #682 | Correct this closeout's note on `chore/coverage-reporting-and-doc-fix` | `021dbed0` | `73c70629` | 12-17 08:44 | this | docs only; `main` green except Deploy Production |
+| #683 | `CLAUDE.md` rule "Product Analytics: PostHog Only" | `5b638210` | `81c8b039` | 12-17 17:17 | this | docs only; `main` green except Deploy Production |
+| #685 | Remove Mixpanel code (package, providers, query-health tile, env, CSP, privacy page) | `13bef1e8` | `8e6f34f5` | 12-18 00:29 | this | see below |
+| #686 | SonarCloud NLP findings and Supabase drift | `39098a29` | `e281bed2` | 12-21 20:15 | another | not checked by this session |
+| #702 | Review fixes for #603 and #626 | `c9600c96` | `1a57c702` | 12-21 21:34 | another | not checked by this session |
+| #703 | `@capacitor/core` aligned with the native packages | `8793c9f8` | `3ade1296` | 12-21 20:41 | another | not checked by this session |
+| #704 | NLP CLI path sanitising for SonarCloud | `1ac9da11` | `29741ea9` | 12-21 20:25 | another | not checked by this session |
+| #705 | `plist` override to 5.1.3 | `cbda0e36` | `4cbba0c6` | 12-21 21:15 | another | not checked by this session |
+| #706 | Record the decision to keep the Mixpanel project | `fa8d4c3f` | `a0657d82` | 12-22 11:29 | this | docs only; `main` green except Deploy Production |
+| #707 | NLP worker: `transformers` 5.27.1, `huggingface-hub` 2.7.0 | `cb574484` | `5c1f4452` | 12-22 13:01 | this | see below |
+
+Not merged in this range: #679 (Dependabot's Vite bump, closed on the founder's instruction, replaced by #680:
+its install failed the 7-day release-age rule); #687 (README activity bot PR, closed by the bot); #688 to #701
+(Dependabot and README bot PRs, open, not reviewed by this session).
+
+Notes:
+
+- **#678 and #680.** Right after #678 merged, Security Gates failed on `main` with a new critical Vite advisory
+  (affects 8.3.0 to 8.3.6). `main` already had Vite 8.3.5 before #678 and #678's head had passed the same gate, so
+  reverting #678 would not have fixed it; #680 did. For #680 alone the merge script was told to ignore that one
+  known Security Gates failure on `main`.
+- **#685, gate bypass.** SonarCloud's quality gate failed on "Duplication on New Code" (3.8%, limit 3%). The three
+  counted lines are one-word deletions of "Mixpanel" inside blocks SonarCloud already counted as duplicated on
+  `main` (`src/app/privacy/page.tsx`, `src/features/beta-readiness/betaReadinessSnapshot.ts`,
+  `src/app/api/admin/pilot-portfolio/route.test.ts`). The five Production Gate Bypass items were stated before the
+  merge, the founder said yes, and the record is a comment on #685. Post-merge check: `main` green except Deploy
+  Production, and `git grep -i mixpanel` outside `docs/` returns only comments, the `CLAUDE.md` rule and negative
+  tests. Branch suite: 3,148 passed, 2 skipped (3 fewer than `main`: 11 Mixpanel tests removed, 3 rewritten, 5 new;
+  the 5 new tests failed on the old code); Playwright 9 passed, 60 skipped.
+- **#707.** Dependabot's security runs for `transformers` failed three times on 2026-12-22 because the worker's
+  `exclude-newer` (2026-11-30) hid the fix (5.25.0, published 2026-12-01). The cutoff moved to 2026-12-15 (still 7
+  days old). Worker checks: ruff, mypy clean; pytest 53 passed, 1 skipped (TS parity, needs CI output). The manual
+  `v2` run 51049903148 passed fetch, fine-tune, export and scoring, and its gate missed the same 4 targets as run
+  47834044849 (2026-12-07), so the upgrade runs end to end; the test split was already burned, so those scores
+  are not new evidence. Not done: the `huggingface-hub` 2.x release notes (a major version) could not be read,
+  because this session has no access to that repository. `main` on `ccf904a6` (which includes #707): all
+  workflows green except Deploy Production; Dependabot's next NLP worker run passed.
+- **Merge script.** Its allow-list now also skips Dependabot's own `uv in /workers/nlp-classifier for ...` runs,
+  as it already did for `npm_and_yarn` runs; `CLAUDE.md` Merge When Ready now excludes "Dependabot Updates" jobs.
+- No deploy, hosted migration, secret, DNS, console, repository-setting or branch-rule change was made. Branch
+  deletion is still refused by this session's GitHub proxy.
+
 ## Recommended merge order
 
 Each needs the founder's yes. Merge one at a time, re-checking that each PR's checks are green on a head that
@@ -213,14 +267,16 @@ Reopened by: none
 4. **Analytics console:**
    - confirm `NEXT_PUBLIC_POSTHOG_KEY` and set `NEXT_PUBLIC_ANALYTICS_PROVIDER=auto` on the production target
    - delete PostHog persons created with an email distinct id
-   - decide on Mixpanel removal and an analytics opt-in (Q4)
+   - Mixpanel: removed (#685); project kept, data untouched (#706). Delete `NEXT_PUBLIC_MIXPANEL_TOKEN`,
+     `EXPO_PUBLIC_MIXPANEL_TOKEN` and the `MIXPANEL_*` secrets on hosts (ledger review 2026-12-31)
+   - decide on an analytics opt-in (Q4)
 5. **Deploy:** choose a Deploy Production option (Q6; B recommended), then the Render production services, deploy-hook secrets and DNS moves for `landing`, `investor`, `lite`, `beta`, `go`, `staging`.
-6. **`CLAUDE.md`:** correct "no required status checks" and "PR #615 not merged" (Q1).
+6. **`CLAUDE.md`:** done (#677).
 7. **Repository clean-up:**
    - delete the branch `chore/coverage-reporting-and-doc-fix` (nothing on it is missing from `main`; last commit `4979b128` if it ever needs restoring). This session's GitHub proxy refuses branch deletion, so it is a founder step in GitHub's Branches page
-   - remove MUI and Emotion (Q2)
-   - remove the `vercel` CLI and Vercel packages with the deploy move
+   - MUI and Emotion: removed (#678)
+   - Vercel packages: `@vercel/analytics` and `@vercel/speed-insights` removed (#681); the `vercel` CLI kept on the founder's instruction
    - pick one AI review bot (Q3)
 8. **Mobile and test findings:** Gradle dependency locks, the Android backup flag, and the e2e password fallback (review doc).
-9. **NLP:** decide the v2 accuracy gate. Since #640 it runs only on `workflow_dispatch`, so `main` is green; run it by hand if a re-score under `transformers` 5 is wanted.
+9. **NLP:** decide the v2 accuracy gate. Since #640 it runs only on `workflow_dispatch`, so `main` is green; run by hand on #707's branch under `transformers` 5.27.1 (run 51049903148): same 4 targets missed as on 2026-12-07.
 10. **Auto-fix:** turn it on for these PRs if wanted (`CLAUDE.md` Approval Load item 1).
