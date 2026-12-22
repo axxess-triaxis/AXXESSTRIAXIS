@@ -1,6 +1,16 @@
 // Sentry 11 moved the build-time wrapper out of the package root into the "config" entry point.
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { uploadFaroSourcemaps } from "./scripts/faro-sourcemaps.mjs";
+// The AXXESS Suite kit's guard (plan step 20), vendored as TypeScript: Node 22.18+ strips its types.
+import { findPublicSecrets } from "./src/lib/suite-kit/envGuard.ts";
+
+// NEXT_PUBLIC_* values are inlined into the browser bundle. Refuse to build when one holds a
+// secret-shaped value (a Supabase secret or service_role key, a GitHub token, a private key).
+// Values are never printed, only which variable is wrong and why.
+const publicSecretLeaks = findPublicSecrets(process.env);
+if (publicSecretLeaks.length > 0) {
+  throw new Error(`Refusing to build: public env vars contain secrets:\n- ${publicSecretLeaks.join("\n- ")}`);
+}
 
 const contentSecurityPolicy = [
   "default-src 'self'",
