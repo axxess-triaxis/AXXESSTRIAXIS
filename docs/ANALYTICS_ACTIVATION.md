@@ -102,4 +102,5 @@ Why PostHog:
 - One tool halves the places personal data could leak and the consent surface.
 
 Founder steps outside the repository: delete `NEXT_PUBLIC_MIXPANEL_TOKEN` and the `MIXPANEL_*` secrets from Render (and
-any other host), and decide whether to keep or close the Mixpanel project; its existing data is untouched.
+any other host). The founder decided on 2026-12-22 to keep the Mixpanel project (founder-stated in the session): it is
+not closed, its existing data stays, and no code sends to it.
