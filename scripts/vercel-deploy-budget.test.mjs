@@ -9,6 +9,7 @@
 //    branch that got a Vercel preview from 2026-11-19 to 2026-11-26 (GitHub deployments API).
 // 2. deploy-production.yml no longer builds landing (Git integration does), keeps investor and
 //    lite, and has an app job that stays off until vars.VERCEL_APP_DEPLOY_VIA_CLI is 'true'.
+//    Since 2026-12-22 it runs only when started by hand, because Vercel has the account blocked.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -98,7 +99,12 @@ describe("deploy-production.yml builds each production site once", () => {
     expect(byId["deploy-app"]).toContain("VERCEL_PROJECT_ID: prj_zTMRnOsfmUUxnzJkEUDUxNvoEOFt");
   });
 
-  it("still deploys investor and then lite on every merge to main", () => {
+  it("runs only when started by hand while Vercel has the account blocked (2026-12-22)", () => {
+    const triggers = workflow.match(/\non:\n((?:  .*\n)+)/)?.[1];
+    expect(triggers).toBe("  workflow_dispatch:\n");
+  });
+
+  it("deploys investor and then lite when started", () => {
     expect(byId["deploy-investor-demo"]).not.toContain("needs:");
     expect(byId["deploy-investor-demo"]).not.toContain("if:");
     expect(byId["deploy-lite"]).toContain("needs: deploy-investor-demo");
