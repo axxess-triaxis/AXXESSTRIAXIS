@@ -2,22 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // A-103 (2026-08-09): a real, dedicated Reminder type/view inside Tasks & Workflow.
-const state = {
-  user: { id: "user-1", organizationId: "org-1", role: "Employee" as const },
-};
-
-vi.mock("../../auth/AuthProvider", () => ({
-  useAuth: () => ({ session: { user: state.user, status: "authenticated" } }),
-}));
-
-vi.mock("../../repositories/supabaseEnterpriseRepositories", () => ({
-  tenantScopeFromUser: (user: { id: string; organizationId: string; role: string }) => ({ userId: user.id, organizationId: user.organizationId, role: user.role }),
-}));
-
-vi.mock("../../services/analytics", () => ({
-  useAnalytics: () => ({ trackEvent: vi.fn() }),
-  trackEvent: vi.fn(),
-}));
+vi.mock("../../auth/AuthProvider", async () => (await import("./tasksSectionTestMocks")).authProviderModule());
+vi.mock("../../repositories/supabaseEnterpriseRepositories", async () => (await import("./tasksSectionTestMocks")).tenantScopeModule());
+vi.mock("../../services/analytics", async () => (await import("./tasksSectionTestMocks")).analyticsModule());
 
 const createReminder = vi.fn(async (_scope: unknown, input: Record<string, unknown>) => ({
   id: "reminder-new",
@@ -31,17 +18,8 @@ const createReminder = vi.fn(async (_scope: unknown, input: Record<string, unkno
   ...input,
 }));
 
-vi.mock("../../providers/serviceProvider", () => ({
-  applicationServices: {
-    tasksRepository: { list: async () => [] },
-    remindersRepository: {
-      list: async () => [],
-      create: (...args: [unknown, Record<string, unknown>]) => createReminder(...args),
-    },
-    projectsRepository: { list: async () => [] },
-    programsRepository: { list: async () => [] },
-    usersRepository: { listByOrganization: async () => [] },
-  },
+vi.mock("../../providers/serviceProvider", async () => (await import("./tasksSectionTestMocks")).serviceProviderModule({
+  create: (...args: [unknown, Record<string, unknown>]) => createReminder(...args),
 }));
 
 import { TasksSection } from "./TasksSection";

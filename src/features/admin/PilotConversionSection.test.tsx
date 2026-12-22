@@ -163,7 +163,6 @@ describe("PilotConversionSection Pilot Portfolio (cross-tenant Kanban)", () => {
         integrations: {
           sentry: { status: "not-configured", provider: "none" },
           postHogQuery: { status: "not-configured", provider: "none" },
-          mixpanelQuery: { status: "not-configured", provider: "none" },
           asana: { status: "not-configured", provider: "none" },
         },
       }),

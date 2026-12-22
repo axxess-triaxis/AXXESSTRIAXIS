@@ -43,7 +43,7 @@ pnpm run supabase:verify
 
 GitHub Actions runs `supabase:verify` only when a pull request changes `supabase/**` or the migration verifier. Auth, RBAC and tenant changes run it in the cloud session whatever paths they touch, and the PR records the result.
 
-The convenience command below runs the same checks in sequence:
+The convenience command below runs typecheck, lint, test and build in sequence. It does not run `pnpm --dir apps/mobile run typecheck` or `pnpm run supabase:verify`; run those two as well:
 
 ```bash
 pnpm run ci

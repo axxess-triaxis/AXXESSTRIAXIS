@@ -89,69 +89,75 @@ export function nextRunAt(timing: ScheduleTiming, now: Date): Date {
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, max) : "");
 const intIn = (v: unknown, min: number, max: number) => (typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : null);
 
+type Body = Record<string, unknown>;
+/** One field's result: write `value`, report `error`, or leave the field out (`skip`). */
+type FieldResult = { value: unknown } | { error: string };
+type FieldOutcome = FieldResult | "skip";
+type FieldParser = (body: Body, partial: boolean) => FieldOutcome;
+
+const has = (body: Body, key: string) => key in body;
+/** A field that is parsed on create, and on update only when the body carries it. */
+const ifPresent = (key: string, parse: (body: Body, partial: boolean) => FieldResult): FieldParser =>
+  (body, partial) => (!partial || has(body, key) ? parse(body, partial) : "skip");
+const required = (v: string, error: string): FieldResult => (v ? { value: v } : { error });
+const orError = <T>(v: T | null, error: string): FieldResult => (v === null ? { error } : { value: v });
+/** dayOfWeek and dayOfMonth: null clears them, a missing key means null on create and no change on update. */
+const nullableDay = (key: "dayOfWeek" | "dayOfMonth", min: number, max: number, error: string): FieldParser =>
+  (body, partial) => {
+    if (!has(body, key)) return partial ? "skip" : { value: null };
+    const v = body[key] === null ? null : intIn(body[key], min, max);
+    return v === null && body[key] !== null ? { error } : { value: v };
+  };
+
+// Order matters: it is the order of the errors and of the keys in the written value.
+const scheduleFields: Array<[keyof ScheduleInput, FieldParser]> = [
+  ["name", ifPresent("name", (b) => required(clean(b.name, 80), "name is required (1 to 80 characters)."))],
+  ["segment", ifPresent("segment", (b) => required(clean(b.segment, 40).toLowerCase(), "segment is required (for example brokerage or clinic)."))],
+  ["countries", ifPresent("countries", (b) => {
+    const countries = Array.isArray(b.countries) ? [...new Set(b.countries.map((c) => clean(c, 2).toUpperCase()))] : [];
+    return countries.length === 0 || countries.some((c) => !(SOURCING_COUNTRIES as readonly string[]).includes(c))
+      ? { error: `countries must be one or more of ${SOURCING_COUNTRIES.join(", ")}.` }
+      : { value: countries };
+  })],
+  ["cities", ifPresent("cities", (b) => {
+    const cities = Array.isArray(b.cities) ? [...new Set(b.cities.map((c) => clean(c, 60)).filter(Boolean))] : b.cities === undefined ? [] : null;
+    return !cities || cities.length > 10 ? { error: "cities must be a list of at most 10 names." } : { value: cities };
+  })],
+  ["perRun", ifPresent("perRun", (b, partial) => orError(
+    b.perRun === undefined && !partial ? 25 : intIn(b.perRun, PER_RUN_MIN, PER_RUN_MAX),
+    `perRun must be a whole number from ${PER_RUN_MIN} to ${PER_RUN_MAX}.`,
+  ))],
+  ["cadence", ifPresent("cadence", (b, partial) => {
+    const cadence = b.cadence === undefined && !partial ? "weekly" : b.cadence;
+    return CADENCES.includes(cadence as Cadence) ? { value: cadence } : { error: "cadence must be daily, weekly or monthly." };
+  })],
+  ["dayOfWeek", nullableDay("dayOfWeek", 0, 6, "dayOfWeek must be 0 (Sunday) to 6 (Saturday).")],
+  ["dayOfMonth", nullableDay("dayOfMonth", 1, 28, "dayOfMonth must be 1 to 28.")],
+  ["hourLocal", ifPresent("hourLocal", (b, partial) => orError(
+    b.hourLocal === undefined && !partial ? 9 : intIn(b.hourLocal, 0, 23),
+    "hourLocal must be 0 to 23.",
+  ))],
+  ["timezone", ifPresent("timezone", (b, partial) => {
+    const tz = b.timezone === undefined && !partial ? "Asia/Kolkata" : clean(b.timezone, 64);
+    return isValidTimezone(tz) ? { value: tz } : { error: "timezone must be an IANA time zone such as Asia/Kolkata or Asia/Dubai." };
+  })],
+  ["enabled", ifPresent("enabled", (b) => (b.enabled !== undefined && typeof b.enabled !== "boolean"
+    ? { error: "enabled must be true or false." }
+    : { value: b.enabled === undefined ? true : b.enabled }))],
+];
+
 /** Validates a create (all fields) or update (`partial`) body. Returns the fields to write or the errors. */
 export function parseScheduleInput(raw: unknown, partial = false): { ok: true; value: Partial<ScheduleInput> } | { ok: false; errors: string[] } {
-  const body = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const body: Body = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Body) : {};
   const errors: string[] = [];
-  const value: Partial<ScheduleInput> = {};
-  const has = (k: string) => k in body;
-
-  if (!partial || has("name")) {
-    const name = clean(body.name, 80);
-    if (!name) errors.push("name is required (1 to 80 characters).");
-    else value.name = name;
+  const value: Record<string, unknown> = {};
+  for (const [key, parse] of scheduleFields) {
+    const outcome = parse(body, partial);
+    if (outcome === "skip") continue;
+    if ("error" in outcome) errors.push(outcome.error);
+    else value[key] = outcome.value;
   }
-  if (!partial || has("segment")) {
-    const segment = clean(body.segment, 40).toLowerCase();
-    if (!segment) errors.push("segment is required (for example brokerage or clinic).");
-    else value.segment = segment;
-  }
-  if (!partial || has("countries")) {
-    const countries = Array.isArray(body.countries) ? [...new Set(body.countries.map((c) => clean(c, 2).toUpperCase()))] : [];
-    if (countries.length === 0 || countries.some((c) => !(SOURCING_COUNTRIES as readonly string[]).includes(c))) {
-      errors.push(`countries must be one or more of ${SOURCING_COUNTRIES.join(", ")}.`);
-    } else value.countries = countries;
-  }
-  if (!partial || has("cities")) {
-    const cities = Array.isArray(body.cities) ? [...new Set(body.cities.map((c) => clean(c, 60)).filter(Boolean))] : body.cities === undefined ? [] : null;
-    if (!cities || cities.length > 10) errors.push("cities must be a list of at most 10 names.");
-    else value.cities = cities;
-  }
-  if (!partial || has("perRun")) {
-    const perRun = body.perRun === undefined && !partial ? 25 : intIn(body.perRun, PER_RUN_MIN, PER_RUN_MAX);
-    if (perRun === null) errors.push(`perRun must be a whole number from ${PER_RUN_MIN} to ${PER_RUN_MAX}.`);
-    else value.perRun = perRun;
-  }
-  if (!partial || has("cadence")) {
-    const cadence = body.cadence === undefined && !partial ? "weekly" : body.cadence;
-    if (!CADENCES.includes(cadence as Cadence)) errors.push("cadence must be daily, weekly or monthly.");
-    else value.cadence = cadence as Cadence;
-  }
-  if (has("dayOfWeek")) {
-    const v = body.dayOfWeek === null ? null : intIn(body.dayOfWeek, 0, 6);
-    if (v === null && body.dayOfWeek !== null) errors.push("dayOfWeek must be 0 (Sunday) to 6 (Saturday).");
-    else value.dayOfWeek = v;
-  } else if (!partial) value.dayOfWeek = null;
-  if (has("dayOfMonth")) {
-    const v = body.dayOfMonth === null ? null : intIn(body.dayOfMonth, 1, 28);
-    if (v === null && body.dayOfMonth !== null) errors.push("dayOfMonth must be 1 to 28.");
-    else value.dayOfMonth = v;
-  } else if (!partial) value.dayOfMonth = null;
-  if (!partial || has("hourLocal")) {
-    const hour = body.hourLocal === undefined && !partial ? 9 : intIn(body.hourLocal, 0, 23);
-    if (hour === null) errors.push("hourLocal must be 0 to 23.");
-    else value.hourLocal = hour;
-  }
-  if (!partial || has("timezone")) {
-    const tz = body.timezone === undefined && !partial ? "Asia/Kolkata" : clean(body.timezone, 64);
-    if (!isValidTimezone(tz)) errors.push("timezone must be an IANA time zone such as Asia/Kolkata or Asia/Dubai.");
-    else value.timezone = tz;
-  }
-  if (!partial || has("enabled")) {
-    if (body.enabled !== undefined && typeof body.enabled !== "boolean") errors.push("enabled must be true or false.");
-    else value.enabled = body.enabled === undefined ? true : (body.enabled as boolean);
-  }
-  return errors.length ? { ok: false, errors } : { ok: true, value };
+  return errors.length ? { ok: false, errors } : { ok: true, value: value as Partial<ScheduleInput> };
 }
 
 // ---- Monthly caps ------------------------------------------------------------------------------

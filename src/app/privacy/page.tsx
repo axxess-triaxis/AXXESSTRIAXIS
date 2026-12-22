@@ -47,7 +47,7 @@ const sections = [
     title: "5. Cookies, analytics, and tracking",
     body: [
       "We use cookies, local storage, session storage, and similar technologies for authentication, security, demo mode, product preferences, waitlist widgets, analytics, and performance measurement.",
-      "Our sites and apps may use services such as Vercel, PostHog, Mixpanel, LaunchList, and similar tooling to understand traffic, product usage, errors, and conversion. Session replay or autocapture features, where enabled, should be configured to reduce collection of sensitive text and form inputs.",
+      "Our sites and apps may use services such as Vercel, PostHog, LaunchList, and similar tooling to understand traffic, product usage, errors, and conversion. Session replay or autocapture features, where enabled, should be configured to reduce collection of sensitive text and form inputs.",
       "You can control cookies through your browser settings. Some authentication, security, or workspace features may not work correctly if required cookies are blocked.",
     ],
   },
