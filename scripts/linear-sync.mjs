@@ -156,7 +156,7 @@ async function main() {
   }
 
   const team = await fetchTeamAndStates();
-  console.log(`[linear-sync] Syncing into Linear team '${team.name}' (${teamKey}).`);
+  console.log(`[linear-sync] Syncing into Linear team '${safeLogText(team.name, 120)}' (${safeLogText(teamKey, 40)}).`);
 
   for (const item of items) {
     const result = await upsertIssue(team, item);

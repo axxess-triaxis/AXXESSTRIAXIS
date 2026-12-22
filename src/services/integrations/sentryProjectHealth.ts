@@ -1,7 +1,7 @@
 // Sprint 1 pilot portfolio (2026-08-15): Sentry has zero prior integration anywhere in this
 // codebase (no dependency, no code) -- this is the full template for the honest
 // not-configured/ok/error pattern the other 3 new integration-health modules
-// (postHogQueryHealth/mixpanelQueryHealth/asanaPortfolioHealth) copy, mirroring
+// (postHogQueryHealth/asanaPortfolioHealth) copy, mirroring
 // src/services/email/feedbackEmail.ts's established `not-configured|sent|failed` shape: check the
 // key first and return before any network call, never fabricate a number on failure.
 

@@ -192,7 +192,7 @@ and run alone in one transaction with `supabase db query --linked --project-ref 
 would also have run four later migrations nobody approved. This one is not recorded in
 `supabase_migrations.schema_migrations` either; it is idempotent (`if not exists`, `create or replace`).
 
-| Check, 04:51:41Z | Result |
+| Check | Result |
 |---|---|
 | Before: chunks, size, column, function | 11 chunks, 120 kB, no `chunk_tsv`, no function |
 | Columns the migration reads | `organization_id`, `document_id`, `chunk_text`, `metadata`, `role_allowlist` present |
@@ -201,6 +201,37 @@ would also have run four later migrations nobody approved. This one is not recor
 | Execute grant | `service_role` yes; `anon` and `authenticated` no |
 | Function call, the three most common words of the corpus | 5 chunks, best coverage 1.000 |
 | Function call, made-up words | 0 chunks |
+
+**Source.** Copied on 2026-12-22 from the transcript of the Claude Code session that applied the migration
+(session `44ee8339`, kept on the founder's machine, not in this repo). Each query ran with
+`supabase db query --linked --project-ref qpbeoslikcosfytwuguf --output-format json`. The first two rows were read
+before the migration (output at 04:42:08Z and 04:44:27Z); only the other five are from 04:51:41Z. Nothing was
+re-run on 2026-12-22.
+
+Output before the migration: `"chunks": 11, "size": "120 kB", "has_col": false, "has_fn": false`.
+
+Query after the migration:
+
+```sql
+with org as (select organization_id o, array_agg(distinct document_id) docs from public.rag_document_chunks group by 1 order by count(*) desc limit 1),
+probe as (select string_agg(w, ' ') q from (select word w from ts_stat('select chunk_tsv from public.rag_document_chunks') order by ndoc desc limit 3) x)
+select
+ (select count(*) from public.rag_document_chunks where chunk_tsv is not null and chunk_tsv <> ''::tsvector) chunks_with_tsv,
+ (select count(*) from public.rag_document_chunks) chunks,
+ exists(select 1 from pg_indexes where indexname = 'rag_document_chunks_tsv_idx') has_index,
+ has_function_privilege('anon', 'public.search_rag_chunks_fulltext(uuid,uuid[],text,text,int)', 'execute') anon_exec,
+ has_function_privilege('authenticated', 'public.search_rag_chunks_fulltext(uuid,uuid[],text,text,int)', 'execute') auth_exec,
+ has_function_privilege('service_role', 'public.search_rag_chunks_fulltext(uuid,uuid[],text,text,int)', 'execute') service_exec,
+ (select count(*) from org, probe, public.search_rag_chunks_fulltext(org.o, org.docs, 'Super Admin', probe.q, 5)) probe_hits,
+ (select round(max(coverage)::numeric, 3) from org, probe, public.search_rag_chunks_fulltext(org.o, org.docs, 'Super Admin', probe.q, 5)) probe_max_coverage,
+ (select count(*) from org, public.search_rag_chunks_fulltext(org.o, org.docs, 'Super Admin', 'zzqxv unrelatedword', 5)) nonsense_hits;
+```
+
+Its output:
+
+```json
+{ "anon_exec": false, "auth_exec": false, "chunks": 11, "chunks_with_tsv": 11, "has_index": true, "nonsense_hits": 0, "probe_hits": 5, "probe_max_coverage": "1.000", "service_exec": true }
+```
 
 **Not verified:** retrieval through the app. The staging app runs `staging` `a6dcf64e` (2026-11-24), 116 commits
 behind `main`, without #575, so it still takes the previous path. Updating staging is a deploy and was not part

@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import { isOnVercel } from "../lib/deployEnv";
 import { PostHogSessionReplayInit } from "../services/analytics/PostHogSessionReplayInit";
 import { MarketingScripts } from "./MarketingScripts";
 import "../styles/index.css";
@@ -90,13 +87,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                  }(document, 'script', 'facebook-jssdk'));
               `}
             </Script>
-          </>
-        ) : null}
-        {/* Vercel-only: off Vercel (Render) these post to /_vercel/* and 404. PostHog/Mixpanel cover analytics. */}
-        {isOnVercel() ? (
-          <>
-            <Analytics />
-            <SpeedInsights />
           </>
         ) : null}
         <PostHogSessionReplayInit />

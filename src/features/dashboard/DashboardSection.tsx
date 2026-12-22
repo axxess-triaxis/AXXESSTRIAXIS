@@ -1,8 +1,7 @@
 import { Download, FolderKanban, PlayCircle, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "../../auth/AuthProvider";
-import { isDemoModeEnabled, isDemoModeSsrSafe } from "../../demo/demoMode";
 import { useDemoModeEnabled } from "../../demo/useDemoModeEnabled";
 import {
   ActivityFeed,
@@ -34,22 +33,17 @@ import { DashboardSnapshotBar } from "./DashboardSnapshotBar";
 import { SampleDataBanner } from "./SampleDataBanner";
 import { UrgentAttentionBarStack } from "./UrgentAttentionBarStack";
 import { useDashboardSnapshot } from "./useDashboardSnapshot";
+import { useDashboardProjects, type DashboardProject } from "./useDashboardProjects";
+import { buildExecutiveBriefing } from "./executiveBriefing";
 import { useDashboardSnapshotPeriods } from "../../hooks/useDashboardSnapshotPeriods";
 import { canUseCapability } from "../../security/rbac";
 import {
   demoAiRecommendations,
   demoObjectives,
   dashboardScopeForUser,
-  type DashboardStrategicObjective,
-  fetchDashboardProjectsAndPrograms,
-  getDashboardFallbackProjects,
-  getDashboardProjects,
-  getDashboardStrategicObjectives,
   performanceData,
   workloadData,
 } from "./data";
-
-type DashboardProject = Awaited<ReturnType<typeof getDashboardProjects>>[number];
 
 // A minimal, genuinely working search over data already loaded on this page (projects, priority
 // actions) -- deliberately not a new search index or backend. Executive Dashboard Sprint ED-1
@@ -184,13 +178,10 @@ export function deriveDashboardRecommendations(pendingAiReviewCount: number, pro
 export function DashboardSection() {
   const { session } = useAuth();
   const tenantScope = useMemo(() => session.user ? dashboardScopeForUser(session.user) : undefined, [session.user]);
-  // A-106 fix (2026-08-09): isDemoModeSsrSafe(), not isDemoModeEnabled(), for this initial-state seed --
-  // see the identical reasoning in AuthProvider.tsx's getInitialClientSession(). The useEffect below
-  // (which calls getDashboardProjects(), itself demo-mode-aware) corrects this to the real,
-  // localStorage-aware value immediately after mount.
-  const [projects, setProjects] = useState<DashboardProject[]>(() => (isDemoModeSsrSafe() ? getDashboardFallbackProjects() : []));
-  const [objectives, setObjectives] = useState<DashboardStrategicObjective[]>([]);
   const [refreshToken, setRefreshToken] = useState(0);
+  // Projects and strategic objectives, loaded once per tenant and reloaded on Refresh -- see
+  // useDashboardProjects.ts (moved there unchanged, gap 7, 2026-12-16).
+  const { projects, objectives } = useDashboardProjects(tenantScope, refreshToken);
   // Executive Dashboard Redesign addendum (2026-08-01): the "Enterprise golden path" panel used to
   // render unconditionally, permanently occupying dashboard space even in its already-collapsed
   // on-demand summary form. Founder feedback on the live ED-R1 deploy: it's redundant with "Start
@@ -238,19 +229,13 @@ export function DashboardSection() {
   // backend/export service. Deliberately scoped this way for Executive Dashboard Sprint ED-1 (no
   // net-new dashboard intelligence); a richer export format is a later-sprint decision.
   function handleExportBriefing() {
-    const payload = {
+    const payload = buildExecutiveBriefing({
       exportedAt: new Date().toISOString(),
       organizationId: tenantScope?.organizationId ?? null,
-      onboardingCompletionPercent: enterpriseJourney.completionPercent,
+      enterpriseJourney,
       liveMetrics,
-      priorityActions: enterpriseJourney.actionQueue.map((action) => ({ label: action.label, route: action.route })),
-      projects: projects.map((project) => ({
-        name: project.name,
-        status: project.status,
-        progress: project.progress,
-        risk: project.risk,
-      })),
-    };
+      projects,
+    });
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -261,76 +246,6 @@ export function DashboardSection() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   }
-
-  // A-20 (2026-08-15): getDashboardProjects and getDashboardStrategicObjectives both independently
-  // re-fetched projects+programs for the same tenant -- fetched once here via
-  // fetchDashboardProjectsAndPrograms and passed to both, preserving each effect's own original
-  // trigger cadence below (projects only re-fetches on tenantScope change; objectives also
-  // re-fetches on manual Refresh) and both functions' own error-fallback behavior unchanged.
-  useEffect(() => {
-    if (!tenantScope) return;
-
-    let isMounted = true;
-    fetchDashboardProjectsAndPrograms(tenantScope)
-      .then((prefetched) => {
-        if (!isMounted) return undefined;
-        // Each call handles its own failure, so one failing never replaces the other's loaded rows.
-        // The projects fallback is the same as the prefetch failure below.
-        return Promise.all([
-          getDashboardProjects(tenantScope, prefetched)
-            .then((projectRows) => {
-              if (isMounted) setProjects(projectRows);
-            })
-            .catch(() => {
-              if (isMounted) setProjects(isDemoModeEnabled() ? getDashboardFallbackProjects() : []);
-            }),
-          getDashboardStrategicObjectives(tenantScope, prefetched)
-            .then((objectiveRows) => {
-              if (isMounted) setObjectives(objectiveRows);
-            })
-            .catch(() => {
-              if (isMounted) setObjectives([]);
-            }),
-        ]);
-      })
-      .catch(() => {
-        if (!isMounted) return;
-        // A live-call failure must never surface fabricated demo projects to a real tenant (see
-        // DEMO_DATA_LEAKAGE_AUDIT.md) -- getDashboardFallbackProjects() is demo data (186 seeded
-        // records), so it must stay behind the same isDemoModeEnabled() gate as the initial state
-        // above, not fall back unconditionally.
-        setProjects(isDemoModeEnabled() ? getDashboardFallbackProjects() : []);
-        setObjectives([]);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [tenantScope]);
-
-  // Executive Dashboard Sprint ED-3: Strategic Objectives, derived from real programs -- a genuine
-  // fetch failure must leave a real tenant with an honest empty list, never demo content.
-  // Refresh-only reload (A-20, 2026-08-15): the effect above already loads objectives once per
-  // tenantScope/mount, so this skips its own first run (refreshToken === 0) to avoid duplicating
-  // that initial fetch -- it only re-fires on a later manual Refresh click, matching this effect's
-  // cadence from before the A-20 merge above.
-  useEffect(() => {
-    if (!tenantScope || refreshToken === 0) return;
-
-    let isMounted = true;
-    getDashboardStrategicObjectives(tenantScope)
-      .then((objectiveRows) => {
-        if (!isMounted) return;
-        setObjectives(objectiveRows);
-      })
-      .catch(() => {
-        if (isMounted) setObjectives([]);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [tenantScope, refreshToken]);
 
   return (
     <PageShell>

@@ -1,0 +1,33 @@
+{
+  "C": 10.0,
+  "C_selection_val_gated_macro_f1": {
+    "0.1": 0.7781387047421521,
+    "1.0": 0.8160288914993855,
+    "10.0": 0.8251879542221202
+  },
+  "temperature": 1.0307022099505472,
+  "restricted_threshold": 0.11,
+  "val_gated_macro_f1": 0.803430312595003,
+  "n_train": 10752,
+  "n_val": 2640,
+  "sensitivity_classes": [
+    "public",
+    "internal",
+    "confidential",
+    "restricted"
+  ],
+  "category_classes": [
+    "executive_summary",
+    "rag_answer",
+    "document_analysis",
+    "multilingual_translation",
+    "crm_followup",
+    "workflow_generation",
+    "compliance_review",
+    "risk_assessment",
+    "meeting_minutes",
+    "stakeholder_brief",
+    "code_or_structured_generation",
+    "general_chat"
+  ]
+}

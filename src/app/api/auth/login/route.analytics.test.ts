@@ -61,4 +61,18 @@ describe("POST /api/auth/login analytics", () => {
     await pending;
     expect(state.flushed).toBe(true);
   });
+
+  // Gap 6 (2026-12-16): identify sent the email address as a PostHog person property. Only the user id,
+  // role and organization id go to PostHog.
+  it("sends no email address to PostHog", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const { POST } = await import("./route");
+    await POST(new Request("https://example.test/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: "admin@axxess.test", password: "secret-password" }),
+    }));
+    const sent = JSON.stringify([...posthog.identify.mock.calls, ...posthog.capture.mock.calls]);
+    expect(posthog.identify).toHaveBeenCalledWith(expect.objectContaining({ distinctId: "user-1" }));
+    expect(sent).not.toMatch(/axxess\.test|@|"email"/);
+  });
 });

@@ -12,7 +12,6 @@ import type { BetaFeedback, User } from "../../domain";
 import { applicationServices } from "../../providers/serviceProvider";
 import { tenantScopeFromUser } from "../../repositories/supabaseEnterpriseRepositories";
 import type { AsanaPortfolioHealthResult } from "../../services/integrations/asanaPortfolioHealth";
-import type { MixpanelQueryHealthResult } from "../../services/integrations/mixpanelQueryHealth";
 import type { PostHogQueryHealthResult } from "../../services/integrations/postHogQueryHealth";
 import type { ProductHuntLaunchHealthResult } from "../../services/integrations/productHuntLaunchTracker";
 import type { SentryProjectHealthResult } from "../../services/integrations/sentryProjectHealth";
@@ -26,13 +25,12 @@ import { useAnalytics } from "../../services/analytics";
 // real tenants, this section now fetches the same /api/admin/pilot-portfolio route
 // PilotConversionSection.tsx uses. That route restricts its `integrations` field to the platform
 // operator's own Super Admin (canViewCrossTenantPilotPortfolio) -- these are Triaxis-operator-only
-// infra signals (Sentry error tracking, a PostHog/Mixpanel query pull, Asana portfolio health),
+// infra signals (Sentry error tracking, a PostHog query pull, Asana portfolio health),
 // not tenant-facing data, so a regular tenant admin correctly keeps today's honest "not wired yet"
 // card via the 403 fallback below, unchanged from before this sprint.
 type IntegrationsHealth = {
   sentry: SentryProjectHealthResult;
   postHogQuery: PostHogQueryHealthResult;
-  mixpanelQuery: MixpanelQueryHealthResult;
   asana: AsanaPortfolioHealthResult;
   productHunt: ProductHuntLaunchHealthResult;
 };
@@ -40,7 +38,6 @@ type IntegrationsHealth = {
 const integrationDisplayNames: Record<keyof IntegrationsHealth, string> = {
   sentry: "Sentry",
   postHogQuery: "PostHog (query)",
-  mixpanelQuery: "Mixpanel (query)",
   asana: "Asana",
   productHunt: "Product Hunt launch",
 };
@@ -329,7 +326,7 @@ export function ProductAnalyticsSection() {
         </div>
         {demoMode ? (
           <Card className="p-5">
-            <DemoDataNotice label="Live engineering-tool dashboards (Sentry, PostHog, Mixpanel, Asana) are a platform-operator-only view, not part of the investor preview." />
+            <DemoDataNotice label="Live engineering-tool dashboards (Sentry, PostHog, Asana) are a platform-operator-only view, not part of the investor preview." />
           </Card>
         ) : integrations ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -356,7 +353,7 @@ export function ProductAnalyticsSection() {
           </div>
         ) : (
           <Card className="p-5">
-            <p className="text-xs leading-relaxed text-[#5F6B73]">Sentry, PostHog, Mixpanel, and Asana dashboards require live API integrations that aren&apos;t wired to this workspace yet. This section will populate as those connectors are built.</p>
+            <p className="text-xs leading-relaxed text-[#5F6B73]">Sentry, PostHog and Asana dashboards require live API integrations that aren&apos;t wired to this workspace yet. This section will populate as those connectors are built.</p>
           </Card>
         )}
       </div>

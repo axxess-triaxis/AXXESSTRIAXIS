@@ -70,9 +70,10 @@ services:
         sync: false
       - key: NEXT_PUBLIC_POSTHOG_KEY
         sync: false
+      # Unset means "noop" (src/services/analytics/providers.ts), which drops every named event.
+      - key: NEXT_PUBLIC_ANALYTICS_PROVIDER
+        value: auto
       - key: NEXT_PUBLIC_POSTHOG_HOST
-        sync: false
-      - key: NEXT_PUBLIC_MIXPANEL_TOKEN
         sync: false
       - key: AXXESS_PLATFORM_OPERATOR_ORGANIZATION_ID
         sync: false
@@ -114,9 +115,10 @@ services:
         sync: false
       - key: NEXT_PUBLIC_POSTHOG_KEY
         sync: false
+      # Unset means "noop" (src/services/analytics/providers.ts), which drops every named event.
+      - key: NEXT_PUBLIC_ANALYTICS_PROVIDER
+        value: auto
       - key: NEXT_PUBLIC_POSTHOG_HOST
-        sync: false
-      - key: NEXT_PUBLIC_MIXPANEL_TOKEN
         sync: false
 
   # lite: AXXESS_SURFACE=lite locks the whole service to /lite and the Lite API allowlist on any host,
@@ -161,7 +163,8 @@ services:
         sync: false
       - key: NEXT_PUBLIC_POSTHOG_KEY
         sync: false
+      # Unset means "noop" (src/services/analytics/providers.ts), which drops every named event.
+      - key: NEXT_PUBLIC_ANALYTICS_PROVIDER
+        value: auto
       - key: NEXT_PUBLIC_POSTHOG_HOST
-        sync: false
-      - key: NEXT_PUBLIC_MIXPANEL_TOKEN
         sync: false

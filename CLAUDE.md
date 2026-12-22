@@ -19,7 +19,7 @@ Adopted 2026-12-06 on the founder's instruction: "We have transferred all code f
 1. **No code on a local machine.** `github.com/axxess-triaxis/AXXESSTRIAXIS` is the only copy of this code. Do not clone, check out, add a worktree of, pull, or push this repository on a laptop or desktop, and do not write repository files to local disk. A session running on a local machine may read files through the GitHub API (`gh api repos/axxess-triaxis/AXXESSTRIAXIS/contents/<path>`), and it changes them only through a cloud session or a pull request made through the GitHub API.
 2. **Code work runs in the cloud.** Edits, installs, builds and tests run in a cloud session (Claude Code on the web or another cloud environment, Codex cloud) or in GitHub Actions. Parallel agents each get their own cloud session, branch, written brief with acceptance criteria, and PR.
 3. **One fixed pipeline, no side doors.** Every change takes this path and no other: cloud session -> branch on GitHub -> pull request -> required checks in GitHub Actions (with the SonarCloud, CodeQL and dependency-audit gates) -> merge to `main` under Merge When Ready or an explicit founder yes -> deploy by the hosted pipeline -> live check against the deployed SHA, recorded in the closeout. No direct push to `main`. No deploy, release or migration started from a local machine (`vercel deploy`, Render or Firebase CLI deploys, `supabase db push`, store uploads, or similar).
-4. **Deploy target and its current state.** Under the founder's 2026-12-01 ruling, new deployments go to Render + Firebase (migration plan in PR #615, not yet merged). State on 2026-12-06, from `main` at `554d7d68`: `render.yaml` defines three Render staging services (landing, investor, lite) with `autoDeploy: false` and no deploy hook, so they deploy only by hand from Render; the repo has no Firebase configuration; production still deploys through `.github/workflows/deploy-production.yml` to Vercel, which has refused deploys since 2026-11-30 ("Account is blocked"). Until the hosted Render + Firebase deploy step exists, the pipeline ends at "merged with CI green". Nobody works around that gap with a local deploy. In that period the live check before the next merge (Merge When Ready) is replaced by every `main` workflow passing on the merge commit, except the blocked Vercel deploy; each closeout records that no live check was possible.
+4. **Deploy target and its current state.** Under the founder's 2026-12-01 ruling, new deployments go to Render + Firebase (migration plan `docs/readiness/RENDER_FIREBASE_MIGRATION_PLAN_2026_12_01.md`, merged as PR #615 on 2026-12-06, merge commit `6896d5f4`; the plan is merged, the migration is not done). State on 2026-12-06, from `main` at `554d7d68`, unchanged when re-checked on 2026-12-16: `render.yaml` defines three Render staging services (landing, investor, lite) with `autoDeploy: false` and no deploy hook, so they deploy only by hand from Render; the repo has no Firebase configuration; production still deploys through `.github/workflows/deploy-production.yml` to Vercel, which has refused deploys since 2026-11-30 ("Account is blocked"). Until the hosted Render + Firebase deploy step exists, the pipeline ends at "merged with CI green". Nobody works around that gap with a local deploy. In that period the live check before the next merge (Merge When Ready) is replaced by every `main` workflow passing on the merge commit, except the exclusions named in Merge When Ready (the blocked Vercel deploy and Dependabot Updates); each closeout records that no live check was possible.
 5. **Exceptions.** Hosted migrations, production data, secrets, accounts and console settings keep their own rules (Approval Load item 4). Any step that has to break items 1 to 3 needs the founder's yes in the current conversation plus the five items of the Production Gate Bypass rule, stated before the step.
 
 ### MCP and Skills from the Marketplaces -- Standing Rule
@@ -45,6 +45,23 @@ umbrella rule for every Triaxis repository; each repository's `CLAUDE.md` points
    founder's approval under Approval Load.
 5. **Record it.** The decision ledger row or closeout names the marketplace item used (or the search that found
    none), so the evidence chain shows where each tool came from.
+
+### Product Analytics: PostHog Only -- Standing Rule
+
+Adopted 2026-12-17 on the founder's instruction: "Update CLAUDE.md to keep PostHog and remove Mixpanel". This
+settles the recommendation in `docs/readiness/GAP_CLOSURE_RECOMMENDATIONS_2026_12_16.md` and
+`docs/ANALYTICS_ACTIVATION.md`; recorded as ANALYTICS-POSTHOG-ONLY in `docs/readiness/DECISION_OUTCOME_LEDGER.md`.
+
+1. **PostHog is the one product analytics tool.** New events, funnels and retention questions go to PostHog, through
+   the existing analytics service in `src/services/analytics/`. The activation events are defined in
+   `src/services/analytics/activation.ts` and documented in `docs/ANALYTICS_ACTIVATION.md`.
+2. **Mixpanel is being removed.** Add no new Mixpanel event, call or dependency. On 2026-12-17 it is still wired in
+   (`mixpanel-browser`, `MixpanelAnalyticsProvider.ts`, `MultiAnalyticsProvider.ts`,
+   `src/services/integrations/mixpanelQueryHealth.ts`, its config and env entries, and a mention on the privacy page);
+   taking it out is its own PR, which also updates the privacy page and the env examples. Until that PR merges, the
+   existing Mixpanel code is left working, not half removed.
+3. **Privacy rules stay as they are.** Respect the existing consent handling, send no personal data (no email or name
+   as an id or a property), and do not turn session recording on without the founder's yes.
 
 ### Standing Agent Governance Rules -- Quick Reference
 
@@ -74,6 +91,9 @@ Ready**: a fully ready PR is merged without waiting for a request.
 Added 2026-12-08: when a task needs an MCP server, connector or skill, use **the marketplaces first** (MCPmarket or
 the Claude plugin marketplace) and build one only when neither has a fit -- see "MCP and Skills from the
 Marketplaces" above. This is the umbrella rule for every Triaxis repository.
+
+Added 2026-12-17: **PostHog is the one product analytics tool**; Mixpanel is being removed and gets no new code -- see
+"Product Analytics: PostHog Only" above.
 
 Added 2026-12-06: **Cloud-Only Code and Fixed Cloud Pipeline** -- no code on a local machine; every change goes cloud
 session -> PR -> CI gates -> merge -> hosted deploy -> live check, with no local push or local deploy.
@@ -202,12 +222,12 @@ Adopted 2026-11-25 on the founder's instruction: "Merge all unmerged PRs wheneve
 **Fully ready** means all of these, checked by the session that merges:
 
 1. Open, not a draft, based on `main`, no conflicts, no requested changes, no unresolved review thread.
-2. Every check passed on a head that contains the current `main`. None failed or pending. Skips are only the usual ones for that PR type. `main` has no required status checks, so GitHub's `CLEAN` is not proof, and GitHub auto-merge is not used until it has them. One named exception, adopted 2026-11-26 on the founder's yes: on a docs-only PR, the commit status `Vercel Deployments – AXXESS TRIaxis powered by Triaxis Ventures` left `pending` with "Required and affected projects deploying" counts as the usual skip, because `vercel.json` creates no deployment for `docs/**` and Vercel never resolves that status. It applies only when the branch matches `docs/**`, every changed path (both sides of a rename) ends in `.md` or is a documentation file under `docs/` (`.txt`, images, `.pdf`, `.csv`, `.tsv`, `.json`), no `Vercel – <project>` status exists on the head, and `node scripts/docs-pr-vercel-skip.mjs <pr>` prints `"ok":true`; the merging session records that output. Any other failed or pending Vercel status still blocks, including this one when it is failed (for example "Account is blocked.").
+2. Every check passed on a head that contains the current `main`. None failed or pending. Skips are only the usual ones for that PR type. `main`'s ruleset ("Main Protection Ruleset", updated 2026-12-10) requires six status checks: `Build, Lint, Type Check`, `CodeQL (javascript-typescript)`, `CodeQL (java-kotlin)`, `Secret Scan`, `dependency-review` and `pnpm Critical Vulnerability Gate`, without requiring the branch to be up to date. Other checks (Playwright, the Pilot Golden Path gate, SonarCloud and the rest) are not required, so GitHub's `CLEAN` is still not proof, and GitHub auto-merge stays unused until every check this rule counts is required. One named exception, adopted 2026-11-26 on the founder's yes: on a docs-only PR, the commit status `Vercel Deployments – AXXESS TRIaxis powered by Triaxis Ventures` left `pending` with "Required and affected projects deploying" counts as the usual skip, because `vercel.json` creates no deployment for `docs/**` and Vercel never resolves that status. It applies only when the branch matches `docs/**`, every changed path (both sides of a rename) ends in `.md` or is a documentation file under `docs/` (`.txt`, images, `.pdf`, `.csv`, `.tsv`, `.json`), no `Vercel – <project>` status exists on the head, and `node scripts/docs-pr-vercel-skip.mjs <pr>` prints `"ok":true`; the merging session records that output. Any other failed or pending Vercel status still blocks, including this one when it is failed (for example "Account is blocked.").
 3. Its own acceptance criteria are met and its closeout or PR text leaves nothing that has to be done before merging. A PR-specific hold ("needs the founder's go", "not to be merged until") is lifted by the founder, not by this rule.
 4. It depends on no unapplied hosted migration, secret, setting or founder sign-in, and bypasses no gate. A major dependency version also needs its release notes read and the result recorded.
 5. No other session is working on its branch.
 
-Merge one PR at a time, with a merge commit, at the exact head that was checked. Do the live check and record it before the next merge (while no hosted deploy step exists, `main` CI green on the merge commit stands in for it, per Cloud-Only item 4). If a live check fails or `main` goes red, stop merging, open a revert PR, and tell the founder. A PR that is not ready is reported with its reason, and is not pushed to unless that is the session's own task.
+Merge one PR at a time, with a merge commit, at the exact head that was checked. Do the live check and record it before the next merge (while no hosted deploy step exists, `main` CI green on the merge commit stands in for it, per Cloud-Only item 4). `main` goes red when any `main` workflow run on the merge commit fails, with two exclusions: the blocked Vercel deploy (`deploy-production.yml`, while Cloud-Only item 4 applies) and Dependabot's own "Dependabot Updates" jobs, which are not CI. If a live check fails or `main` goes red, stop merging, open a revert PR, and tell the founder. A PR that is not ready is reported with its reason, and is not pushed to unless that is the session's own task.
 
 ### Production Gate Bypass -- Standing Rule
 

@@ -1,5 +1,8 @@
 // Refuses to run the cross-product end-to-end test against anything but staging. The test
 // creates tasks and starts conversations, so a production value here would do real work.
+// Two checks: this file's staging allow-list, and the AXXESS Suite kit's production registry
+// (src/lib/suite-kit/prodRegistry.ts, plan step 20), shared with STILL, Callismatic and Omnidamus.
+import { isProductionIdentifier } from "../../src/lib/suite-kit/stage.ts";
 
 export const STAGING_AXXESS_HOST = "staging.triaxisventures.com";
 
@@ -35,6 +38,9 @@ export function assertStaging(config: StackConfig): void {
   if (!config.callismaticFunction.startsWith("callismatic-staging-")) problems.push("the Callismatic function is not in callismatic-staging");
   if (!config.omnidamusFunction.startsWith("omnidamus-staging-")) problems.push("the Omnidamus function is not in omnidamus-staging");
   if (!/:omnidamus-staging-[^:]+$/.test(config.omnidamusSmsTopicArn)) problems.push("the SMS topic is not in omnidamus-staging");
+  for (const [field, name] of Object.entries(ENV_NAMES) as [keyof StackConfig, string][]) {
+    if (isProductionIdentifier(config[field])) problems.push(`${name} is a production identifier in the suite registry`);
+  }
   if (problems.length) throw new Error(`Refusing to run outside staging: ${problems.join("; ")}`);
 }
 
