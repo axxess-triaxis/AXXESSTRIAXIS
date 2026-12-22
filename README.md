@@ -89,7 +89,7 @@ AWS Lambda, deployed with AWS SAM ([`workers/lead-sourcing/template.yaml`](worke
 
 ## Run it locally
 
-Needs Node 22+ and pnpm 11+.
+Needs Node 22.18+ (or 23.6+) and pnpm 11+.
 
 ```bash
 pnpm install --frozen-lockfile
