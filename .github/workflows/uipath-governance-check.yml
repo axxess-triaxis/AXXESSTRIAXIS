@@ -1,7 +1,9 @@
 name: UiPath Governance Check
 
 # Runs the UiPath coded function in automation/uipath-governance-check with the free UiPath Python
-# SDK. It reads public files, changes nothing, and uses no UiPath account, secret or paid service.
+# SDK. The check reads public files and uses no UiPath account, secret or paid service.
+# Every day, a second job then refreshes the counts, check date and due dates on the index page of the
+# docs/governance-portfolio branch. It edits one marked block of one file, and never changes a status.
 
 on:
   pull_request:
@@ -24,6 +26,8 @@ jobs:
     name: UiPath end-to-end run
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      result: ${{ steps.result.outputs.json }}
     defaults:
       run:
         working-directory: automation/uipath-governance-check
@@ -43,8 +47,17 @@ jobs:
       - name: Tests
         run: uv run --no-sync python -m unittest -v
 
+      # A commit ID, because GitHub serves a cached copy of a branch for a few minutes.
       - name: Run the bot through UiPath
-        run: uv run --no-sync uipath run main '{}' --output-file result.json
+        run: |
+          sha=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" refs/heads/docs/governance-portfolio | cut -f1)
+          uv run --no-sync uipath run main "{\"ref\": \"${sha}\"}" --output-file result.json
+
+      - name: Pass the result on
+        id: result
+        run: |
+          result=$(python3 -c 'import json; print(json.dumps(json.load(open("result.json"))))')
+          echo "json=${result}" >> "$GITHUB_OUTPUT"
 
       - name: Fail if the bot found a problem
         run: |
@@ -71,3 +84,41 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
+
+  refresh-readme:
+    name: Refresh the gaps README
+    needs: check
+    # Also runs when the check fails, so that the page shows what is wrong.
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.check.outputs.result != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # push one file to docs/governance-portfolio
+
+    steps:
+      - name: Checkout the bot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout the published pages
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: docs/governance-portfolio
+          path: portfolio
+
+      - name: Rewrite the generated block
+        env:
+          CHECK_RESULT: ${{ needs.check.outputs.result }}
+        run: python3 automation/uipath-governance-check/refresh_readme.py portfolio/docs/compliance
+
+      - name: Publish it
+        working-directory: portfolio
+        run: |
+          changed=$(git status --porcelain)
+          if [ -z "$changed" ]; then echo "Nothing to update"; exit 0; fi
+          test "$changed" = " M docs/compliance/README.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs(compliance): daily gaps refresh" docs/compliance/README.md
+          git push origin HEAD:docs/governance-portfolio
