@@ -8,13 +8,13 @@ import io
 import json
 import os
 import pathlib
-import sys
 from collections import Counter
 
 from main import ROW, STATUSES
 
 START = "<!-- gaps:start (updated every day; edits here are overwritten) -->"
 END = "<!-- gaps:end -->"
+PAGES = pathlib.Path("portfolio/docs/compliance")  # where the workflow checks the pages out
 FRAMEWORKS = ("NIST AI RMF 1.0", "ISO/IEC 42001 clauses", "ISO/IEC 42001 Annex A", "SOC 2 Security")
 
 
@@ -58,13 +58,13 @@ def refresh(readme: str, assessment: str, register: str, result: dict) -> str:
     return f"{before}{START}\n{block(assessment, register, result)}\n{END}{after}"
 
 
-def run(folder: pathlib.Path, result: dict) -> None:
+def run(result: dict) -> None:
     def read(name: str) -> str:
-        return (folder / name).read_text(encoding="utf-8")
+        return (PAGES / name).read_text(encoding="utf-8")
 
     page = refresh(read("README.md"), read("GAP_ASSESSMENT.md"), read("RISK_REGISTER.csv"), result)
-    (folder / "README.md").write_text(page, encoding="utf-8", newline="\n")
+    (PAGES / "README.md").write_text(page, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
-    run(pathlib.Path(sys.argv[1]), json.loads(os.environ["CHECK_RESULT"]))
+    run(json.loads(os.environ["CHECK_RESULT"]))

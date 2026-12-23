@@ -110,7 +110,7 @@ jobs:
       - name: Rewrite the generated block
         env:
           CHECK_RESULT: ${{ needs.check.outputs.result }}
-        run: python3 automation/uipath-governance-check/refresh_readme.py portfolio/docs/compliance
+        run: python3 automation/uipath-governance-check/refresh_readme.py
 
       - name: Publish it
         working-directory: portfolio
