@@ -1,8 +1,8 @@
 # Risk criteria
 
-Version 1.9, 24 December 2026. Adds a decision for each of the 12 High risks. Records the founder's approval of the risk tolerance, the likelihood and impact scales, and the scoring rules. Self-assessed by the person who built the system, with AI help. Not independent.
+Version 2.0, 24 December 2026. Adds decisions for the 8 Medium and Low risks, so all 20 now have one. Records the founder's approval of the risk tolerance, the likelihood and impact scales, and the scoring rules. Self-assessed by the person who built the system, with AI help. Not independent.
 
-**Status: tolerance, scales and scoring rules approved by the founder on 24 December 2026.** All 12 High risks have a founder decision. The 8 Medium and Low risks do not. The rest are not yet confirmed. Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
+**Status: tolerance, scales and scoring rules approved by the founder on 24 December 2026.** All 20 risks have a founder decision. Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
 
 ## Approval record
 
@@ -14,7 +14,7 @@ Version 1.9, 24 December 2026. Adds a decision for each of the 12 High risks. Re
 | Likelihood scale and impact scale | Approved by the founder, 24 December 2026 |
 | The five scoring rules | Approved by the founder, 24 December 2026 |
 | Owner and decision for the 12 High risks | Decided by the founder, 24 December 2026 |
-| Owner and decision for the 8 Medium and Low risks | Awaiting the founder |
+| Owner and decision for the 8 Medium and Low risks | Decided by the founder, 24 December 2026 |
 
 These approvals were given in the working session that produced this document. When the tolerance took effect, no risk was scored Critical, so no feature had to stop or be restricted. No code enforces these rules; people apply them.
 
@@ -93,6 +93,14 @@ July used labels with no numbers, so a change of band may come from the new scal
 | 24 December 2026 | J12: A connection looks live but its credentials have failed | 10 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a scheduled settings check, so the score and lane are unchanged | Not set |
 | 24 December 2026 | N04: Fraud: one person can both request and approve | 10 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a second person to sample approvals. None has been found yet, so the score and lane are unchanged | Not set |
 | 24 December 2026 | J05a: One customer sees another's data in the web app | 5 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The control is proven live. Needs the test repeated after the hosting move, so the score and lane are unchanged | Not set |
+| 24 December 2026 | J01: Agent key is leaked | 8 Medium | Treat | Founder | Needs a real test key revoked live. The score and lane are unchanged | Not set |
+| 24 December 2026 | J03: Agent action leaves no audit record | 9 Medium | Treat | Founder | Needs the live audit rows for one agent run. The score and lane are unchanged | Not set |
+| 24 December 2026 | J06: Outside assistants do not work as described | 6 Medium | Treat | Founder | Needs a test with one real assistant, or the claim removed. The score and lane are unchanged | Not set |
+| 24 December 2026 | N03: Lead discovery stores wrong or unwanted personal details | 9 Medium | Treat | Founder | Needs a decision on lawful basis, notice and retention. The score and lane are unchanged | Not set |
+| 24 December 2026 | J07: Sensitive content is written out to Notion | 3 Low | Accept | Founder | Reason: the option is off and no write flow exists in the code. Score it again before it is switched on | Ends 24 December 2027 unless reviewed |
+| 24 December 2026 | J08: Data leaves through Docs, Sheets or Slides export | 3 Low | Accept | Founder | Reason: the options are off and no creation flow exists in the code. Score it again before it is switched on | Ends 24 December 2027 unless reviewed |
+| 24 December 2026 | J10: A suggested action leads nowhere | 4 Low | Accept | Founder | Reason: low impact, and tests show unavailable options say so. Score it again if the screens change | Ends 24 December 2027 unless reviewed |
+| 24 December 2026 | N07: Voice agent calls someone without permission | 4 Low | Accept | Founder | Reason: calls are off, and the contact rules refuse every AI call. Score it again before it is switched on | Ends 24 December 2027 unless reviewed |
 
 ## Who can accept a risk
 
