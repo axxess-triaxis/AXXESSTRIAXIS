@@ -24,7 +24,7 @@ Each row gives the date of its evidence. Only the web row was checked live, on 2
 | Web | Deploys paused. Vercel has blocked the account since 2026-11-30, so merges to `main` do not deploy; the move to new hosting is not finished | 2026-12-22 | [Last refused deploy](https://github.com/axxess-triaxis/AXXESSTRIAXIS/actions/runs/51065026230); [`deploy-production.yml`](.github/workflows/deploy-production.yml) |
 | Android | Version 5 (0.9.0) on Google Play: Production track, full rollout, 172 countries and regions | 2026-08-30 | [Android production closeout](docs/readiness/ANDROID_BETA_0_9_PRODUCTION_RELEASE_CLOSEOUT_2026_08_30.md) |
 | Pilots | 2 pilot organisations, both onboarded 2026-07-29 | 2026-08-11 | [Claims register](docs/audit/14_CLAIMS_REGISTER.md), row 6 |
-| Letters of intent | 5 received, in 3 documents | 2026-08-13 | [LOI and pilot log](docs/LOIS_BETA_PILOT_INTEREST_REFERRAL_AND_STRATEGIC_PARTNERSHIPS_LOG.md) |
+| Letters of intent | 7 received, confirmed by the founder; the public log lists 5 of them, in 3 documents | 2026-12-23 | [LOI and pilot log](docs/LOIS_BETA_PILOT_INTEREST_REFERRAL_AND_STRATEGIC_PARTNERSHIPS_LOG.md) |
 | Prepayment | Both pilots have offered an advance: one in writing (2026-08-12), conditional on the company's current account and GST setup, and one orally. That both are now in writing and both pilots are still active is *Founder-stated, source artifact needed* | 2026-08-13 | Same log |
 | Revenue | No collected payment is recorded in this repo. Collection waits on the company's current account and GST registration | 2026-08-11 | [Commercial evidence](docs/audit/08_COMMERCIAL_EVIDENCE.md) |
 
