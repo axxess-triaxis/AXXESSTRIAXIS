@@ -131,3 +131,45 @@ describe("answerTenantQuestion + AI routing (2026-07-30 fix)", () => {
     expect(answer.answer).toMatch(/no authorized institutional source matched/i);
   });
 });
+
+describe("knowledge answers follow the source label (J11 Stage 1)", () => {
+  const adminScope = { ...scope, role: "Organization Admin" as const };
+  const question = "What is the Barpeta oxygen resilience plan?";
+  const plan = (classification: Document["classification"]) => document({ id: "doc-1", title: "Oxygen resilience plan", classification });
+  const answeredBy = (providerUsed: string) => routeAiRequestMock.mockResolvedValue({
+    answer: "Routed answer.", providerUsed, modelUsed: `${providerUsed}-adapter`, confidence: 0.78, humanReviewRequired: false,
+  });
+  const sentSensitivity = () => routeAiRequestMock.mock.calls[0][0].context.sensitivity;
+
+  afterEach(() => {
+    routeAiRequestMock.mockReset();
+  });
+
+  it("marks the request restricted, and says so, when a source is restricted", async () => {
+    answeredBy("local");
+    const answer = await answerTenantQuestion(repositories([plan("restricted")]), adminScope, question);
+    expect(answer.sources).toHaveLength(1);
+    expect(sentSensitivity()).toBe("restricted");
+    expect(answer.confidenceExplanation.answerMode).toBe("local_extractive_summary");
+    expect(answer.rationale).toContain("No outside AI model was used");
+  });
+
+  it.each([
+    ["cannot be read", async () => undefined],
+    ["lookup fails", async () => { throw new Error("lookup failed"); }],
+  ])("marks the request restricted when a source label %s", async (_case, getById) => {
+    answeredBy("local");
+    const repo = repositories([plan("internal")]);
+    repo.documentsRepository.getById = vi.fn(getById);
+    await answerTenantQuestion(repo, adminScope, question);
+    expect(sentSensitivity()).toBe("restricted");
+  });
+
+  it("leaves an ordinary source on the normal route", async () => {
+    answeredBy("kimi");
+    const answer = await answerTenantQuestion(repositories([plan("internal")]), adminScope, question);
+    expect(sentSensitivity()).not.toBe("restricted");
+    expect(answer.answer).toBe("Routed answer.");
+    expect(answer.rationale).not.toContain("No outside AI model was used");
+  });
+});

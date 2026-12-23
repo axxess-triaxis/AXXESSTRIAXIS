@@ -116,10 +116,8 @@ describe("Knowledge Hub answer tracing", () => {
     expect(JSON.stringify(sent)).not.toMatch(/zebra|barpeta|oxygen/i);
   });
 
-  it("reads no extra documents and answers the same when tracing is off", async () => {
-    const getById = vi.fn(async () => oxygenPlan("internal") as Document | undefined);
-    const untraced = await answerTenantQuestion(repositories(oxygenPlan("internal"), getById), scope, question);
-    expect(getById).not.toHaveBeenCalled();
+  it("answers the same whether tracing is on or off", async () => {
+    const untraced = await answerTenantQuestion(repositories(oxygenPlan("internal")), scope, question);
     startRecordedTracing();
     const traced = await answerTenantQuestion(repositories(oxygenPlan("internal")), scope, question);
     expect(traced.answer).toBe(untraced.answer);

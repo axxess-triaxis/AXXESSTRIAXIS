@@ -11,7 +11,9 @@ import type {
 } from "../../repositories/interfaces";
 import { isSupabaseAdminConfigured, supabaseAdminRest } from "../../repositories/supabaseAdmin";
 import { appendConversationMessage, createConversation, listConversationMessages } from "../../repositories/aiConversationsRepository";
+import { classifyAiPrompt } from "../ai/prompt-classifier";
 import { routeAiRequest } from "../ai/router/aiRouter";
+import type { AiPromptRequest } from "../ai/types";
 import { liveModelProviders } from "../ai/providers";
 import { isAiTracingActive, traceAi } from "../ai/tracing/aiTracing";
 import { extractKeywords, summarizeText } from "../nlp/localNlp";
@@ -562,8 +564,8 @@ async function semanticCitationsForQuestion(
   return { citations, evidence: semanticEvidence(hits.filter((hit) => readable.has(hit.id)), searched) };
 }
 
-// Citations from stored chunks carry no classification, so a trace may only hold their text once each cited
-// document is read and found not to be restricted. Anything unknown counts as restricted.
+// Citations from stored chunks carry no classification, so their text may only leave the app, for a model or a
+// trace, once each cited document is read and found not to be restricted. Anything unknown counts as restricted.
 async function sourcesKnownUnrestricted(repositories: TenantRagRepositories, scope: TenantScope, sources: RagCitation[]): Promise<boolean> {
   const documentIds = [...new Set(sources.filter((source) => source.sourceType === "document").map((source) => source.sourceId))];
   try {
@@ -598,8 +600,10 @@ export async function answerTenantQuestion(
   // wrong on the wire. A RAG conversation's prior turns are a simpler user/assistant Q&A history,
   // not a tool-call transcript, so they're folded as plain text instead -- correct today without
   // widening a type built for a different, unrelated caller.
-  const conversationTranscript = priorMessages.length
-    ? `Conversation so far:\n${priorMessages.map((message) => `${message.role === "user" ? "Q" : "A"}: ${message.content}`).join("\n")}\n\n`
+  // Questions only: the sources behind an earlier answer are not known here, so it is not sent again.
+  const priorQuestions = priorMessages.filter((message) => message.role === "user");
+  const conversationTranscript = priorQuestions.length
+    ? `Conversation so far:\n${priorQuestions.map((message) => `Q: ${message.content}`).join("\n")}\n\n`
     : "";
 
   const { citations, retrievalMode: persistentRetrievalMode, evidence, decision } = await persistentCitationsForQuestion(repositories, scope, question, limit, options.documentIds);
@@ -645,17 +649,8 @@ export async function answerTenantQuestion(
     baseAnswer = await answerWithGovernedRag(repositories, scope, { question, limit });
   }
 
-  // Follow-ups carry earlier answers, whose sources are not known here.
-  const redactTrace = isAiTracingActive()
-    && (priorMessages.length > 0 || !(await sourcesKnownUnrestricted(repositories, scope, baseAnswer.sources)));
-  const routeResult = await traceAi(() => ({
-    name: "axxess-knowledge-answer",
-    kind: "chain",
-    redactContent: redactTrace,
-    inputs: { question },
-    outputs: (result) => ({ answer: result.answer, provider: result.providerUsed, confidence: result.confidence, sources: baseAnswer.sources.length }),
-    context: { organizationId: scope.organizationId, role: scope.role, task: "rag_answer", threadKey: conversationId },
-  }), () => routeAiRequest({
+  const sourceSensitivity = baseAnswer.humanReviewRequired ? "confidential" : "internal";
+  const aiRequest: AiPromptRequest = {
     prompt: `${conversationTranscript}${question}\n\nAuthorized source summary:\n${baseAnswer.sources.map((source) => `${source.title}: ${source.excerpt}`).join("\n")}`,
     task: "rag_answer",
     context: {
@@ -664,11 +659,21 @@ export async function answerTenantQuestion(
       userRole: scope.role,
       documentIds: baseAnswer.sources.map((source) => source.sourceId),
       requiresCitation: true,
-      sensitivity: baseAnswer.humanReviewRequired ? "confidential" : "internal",
+      sensitivity: await sourcesKnownUnrestricted(repositories, scope, baseAnswer.sources) ? sourceSensitivity : "restricted",
       costPreference: "balanced",
       latencyPreference: "balanced",
     },
-  }));
+  };
+  const restricted = classifyAiPrompt(aiRequest).sensitivity === "restricted";
+  const redactTrace = isAiTracingActive() && (priorMessages.length > 0 || restricted);
+  const routeResult = await traceAi(() => ({
+    name: "axxess-knowledge-answer",
+    kind: "chain",
+    redactContent: redactTrace,
+    inputs: { question },
+    outputs: (result) => ({ answer: result.answer, provider: result.providerUsed, confidence: result.confidence, sources: baseAnswer.sources.length }),
+    context: { organizationId: scope.organizationId, role: scope.role, task: "rag_answer", threadKey: conversationId },
+  }), () => routeAiRequest(aiRequest));
 
   // 2026-07-30: routeAiRequest was already being called here, but only routeResult.confidence was
   // ever used -- routeResult.answer (the model's actual synthesized text) was silently discarded,
@@ -684,6 +689,9 @@ export async function answerTenantQuestion(
   const answer = {
     ...baseAnswer,
     answer: isLiveModelAnswer ? routeResult.answer : baseAnswer.answer,
+    rationale: restricted && !isLiveModelAnswer && baseAnswer.sources.length > 0
+      ? `${baseAnswer.rationale} No outside AI model was used, because this question or its sources may be restricted.`
+      : baseAnswer.rationale,
     confidence: Math.min(baseAnswer.confidence, routeResult.confidence),
     humanReviewRequired: baseAnswer.humanReviewRequired || routeResult.humanReviewRequired,
     confidenceExplanation: isLiveModelAnswer

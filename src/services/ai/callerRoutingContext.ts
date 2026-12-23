@@ -1,8 +1,7 @@
 import { classifyAiPrompt } from "./prompt-classifier";
-import type { AiCostPreference, AiLatencyPreference, AiPromptRequest, AiProviderName, AiRoutingContext, AiSensitivity, AiTaskCategory } from "./types";
+import { aiSensitivityLevels } from "./types";
+import type { AiCostPreference, AiLatencyPreference, AiPromptRequest, AiProviderName, AiRoutingContext, AiTaskCategory } from "./types";
 
-// Lowest to highest.
-const sensitivityLevels: AiSensitivity[] = ["public", "internal", "confidential", "restricted"];
 const costPreferences: AiCostPreference[] = ["low", "balanced", "premium"];
 const latencyPreferences: AiLatencyPreference[] = ["instant", "balanced", "thorough"];
 const maxDocumentIds = 100;
@@ -11,7 +10,7 @@ function text(value: unknown) {
   return typeof value === "string" && value ? value : undefined;
 }
 
-function oneOf<T extends string>(allowed: T[], value: unknown) {
+function oneOf<T extends string>(allowed: readonly T[], value: unknown) {
   return allowed.find((item) => item === value);
 }
 
@@ -40,7 +39,7 @@ export function buildCallerRoutingContext(
   };
   const promptRequest: AiPromptRequest = { prompt: request.prompt, task: request.task, context };
   const inferred = classifyAiPrompt(promptRequest).sensitivity;
-  const asked = oneOf(sensitivityLevels, requested.sensitivity) ?? inferred;
-  context.sensitivity = sensitivityLevels.indexOf(asked) > sensitivityLevels.indexOf(inferred) ? asked : inferred;
+  const asked = oneOf(aiSensitivityLevels, requested.sensitivity) ?? inferred;
+  context.sensitivity = aiSensitivityLevels.indexOf(asked) > aiSensitivityLevels.indexOf(inferred) ? asked : inferred;
   return context;
 }
