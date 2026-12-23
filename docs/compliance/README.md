@@ -33,6 +33,7 @@ Where two statuses were arguable, the lower one was used. Twelve rows are Partia
 | [Corrective actions](CORRECTIVE_ACTIONS.md) | Problems, causes, fixes and checks |
 | [AI data management](AI_DATA_MANAGEMENT.md) | Data used to build and test AI |
 | [Security wording recheck](SECURITY_WORDING_RECHECK_2026_12_24.md) | Public statements compared with the code |
+| [Excel workbook](https://github.com/axxess-triaxis/AXXESSTRIAXIS/releases/download/governance-workbook/AXXESS_Governance_Workbook.xlsx) | The assessment as a spreadsheet. The link downloads a file |
 | [Partial to Met roadmap](ROADMAP_TO_MET.md) | Which rows can reach Met first, and the record each needs |
 | [24-hour roadmap](ROADMAP_24H.md) | The order for closing gaps |
 | [AI use-case register](AI_USE_CASE_REGISTER.csv) ([guide](AI_USE_CASE_REGISTER_GUIDE.md)) | 9 AI uses found in the code |
