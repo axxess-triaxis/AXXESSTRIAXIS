@@ -39,7 +39,7 @@ def postgres_admin_url() -> Iterator[str]:
         import pgserver
     except ImportError:
         pytest.skip("No OPS_AGENT_TEST_DATABASE_URL and pgserver is not installed.")
-    server = pgserver.get_server(tempfile.mkdtemp(prefix="ops-agent-pg-"), cleanup_mode="stop")  # type: ignore[attr-defined]
+    server = pgserver.get_server(tempfile.mkdtemp(prefix="ops-agent-pg-"), cleanup_mode="stop")  # type: ignore[attr-defined,unused-ignore]  # pgserver is only installed locally
     yield server.get_uri()
 
 
