@@ -25,7 +25,7 @@ NIST AI RMF by function:
 
 ## What changed in version 1.1
 
-11 rows moved from Gap to Partial, because draft documents now exist for them. **No row became Met.** The drafts are in pull requests that have not been merged, and the founder has not confirmed them.
+11 rows moved from Gap to Partial, because draft documents now exist for them. **No row became Met.** The drafts are in pull requests that have not been merged. The founder approved the risk tolerance on 2026-12-24 and has not confirmed the rest.
 
 | | Met | Partial | Gap |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Also found:
 | MAP 1.2 | Varied expertise in context setting | **Gap** | none | None found | No evidence found. | Not in 24h |
 | MAP 1.3 | Mission and AI goals | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Product goals are stated; goals for responsible AI are not. | R01 |
 | MAP 1.4 | Business value defined | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Tiers and positioning are defined, not value per AI use. | R02 |
-| MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/717) | Score bands and a response to each are proposed. The founder has not approved them. | R03 |
+| MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/717) | The founder approved a response for each score band on 2026-12-24. Partial, because the scales are still proposed and no risk decision has been recorded under it. | R03 |
 | MAP 1.6 | Requirements drawn from users | **Partial** | repository | [EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md](/docs/readiness/EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md) | Pilot feedback became logged requirements; social effects were not considered. | R04 |
 | MAP 2.1 | Tasks and methods defined | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md) | Defined for retrieval, routing and the classifier; there is no complete list. | R02 |
 | MAP 2.2 | Limits and oversight documented | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[AI_GOVERNANCE.md](/docs/AI_GOVERNANCE.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md) | Limits are stated for the classifier and retrieval, not for every AI feature. | R15 |
