@@ -6,7 +6,7 @@ Version 1.0, first issue. 24 December 2026. The founder decided to treat all 12 
 
 | Risk | Score | Action | Who acts | Done when | Status | Target date |
 |---|---|---|---|---|---|---|
-| J11 Sensitive text reaches an outside model or a log | 16 | Apply the sensitivity level on every route, improve detection, check supplier settings | Claude builds; founder checks accounts | Live check passes and settings are recorded | Stage 1 of 3 in pull request #723 | |
+| J11 Sensitive text reaches an outside model or a log | 16 | Apply the sensitivity level on every route, improve detection, check supplier settings | Claude builds; founder checks accounts | Live check passes and settings are recorded | Stage 1 of 3 merged in #723; not proven live | |
 | N01 Answers without support | 16 | Approve a target, warn beside each answer, sample live answers | Claude builds; founder approves | One dated sample meets the target | Measures drafted | |
 | J04 Permission withdrawn while an action waits | 16 | Refuse a withdrawn test key live | Founder, from written steps | Refusal recorded | Fix deployed; live check waiting | |
 | J05b Cross-customer access through an agent | 15 | Run a two-company agent test on staging | Founder, from written steps | Test record shows no leak | Not started | |

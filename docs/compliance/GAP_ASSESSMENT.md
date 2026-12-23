@@ -33,7 +33,9 @@ NIST AI RMF by function:
 | Gap to Partial | A.8.4. A notice plan and template are drafted |
 | Still Partial, with new evidence | MAP 4.2, MAP 5.1, MEASURE 1.1, MEASURE 2.5, MEASURE 2.8, MEASURE 2.9, MANAGE 1.3, MANAGE 4.3, Clause 10, A.7.2, A.8.5, CC2.1, CC2.3, CC5.3 |
 
-- Eight pull requests, #714 to #720 and #722, were merged on 2026-12-24 with the founder's approval. All their required checks had passed.
+- Nine pull requests, #714 to #720, #722 and #723, were merged on 2026-12-24 with the founder's approval. All their required checks had passed.
+- #723 is Stage 1 of the J11 fix. It is tested in CI and not proven live, so the J11 score and all row statuses are unchanged.
+- The first full CodeQL scan of the Python code raised 5 code-quality alerts, none with a security severity. #727 fixes them.
 - CC2.1, A.8.5 and MEASURE 2.8 wait for #725. CC5.2 and CC6.8 wait for #724. Each will be checked again after its merge.
 - The new documents are drafts. None of them makes a row Met without a record of use.
 
@@ -53,7 +55,7 @@ If a draft is rejected, its rows return to Gap. Rows that were already Partial k
 
 ## Risk board in Power BI
 
-[Open the Power BI risk board](powerbi/README.md) ([project file](powerbi/AXXESS-Risk-Kanban.pbip)). It shows 20 scored AI risks as Kanban cards: 6 untreated, 5 being treated, 4 awaiting live proof and 5 controlled.
+[Open the Power BI risk board](powerbi/README.md) ([project file](powerbi/AXXESS-Risk-Kanban.pbip)). It shows 20 scored AI risks as Kanban cards: 5 untreated, 6 being treated, 4 awaiting live proof and 5 controlled.
 
 The link opens the project files, not a hosted report. Scores are proposed until the founder confirms them, and they do not change any status in this assessment.
 
