@@ -1,8 +1,8 @@
 # Risk criteria
 
-Version 1.1, 24 December 2026. Records the founder's approval of the risk tolerance. Self-assessed by the person who built the system, with AI help. Not independent.
+Version 1.2, 24 December 2026. Records the founder's approval of the risk tolerance and of the likelihood and impact scales. Self-assessed by the person who built the system, with AI help. Not independent.
 
-**Status: tolerance approved by the founder on 24 December 2026.** Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
+**Status: tolerance and scales approved by the founder on 24 December 2026.** The scoring rules are still proposed. Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
 
 ## Approval record
 
@@ -11,10 +11,11 @@ Version 1.1, 24 December 2026. Records the founder's approval of the risk tolera
 | Response for each band, in the table under "Score and bands" | Approved by the founder, 24 December 2026 |
 | Who can accept a High risk | Approved: only the founder |
 | Condition set by the founder | Nothing critical stops immediately because of this approval |
-| Likelihood and impact scales, and scoring rules | Proposed |
+| Likelihood scale and impact scale | Approved by the founder, 24 December 2026 |
+| Scoring rules | Proposed |
 | Score, owner and decision for each risk | Proposed, or awaiting the founder |
 
-The approval was given in the working session that produced this document. When it took effect, no risk was scored Critical, so no feature had to stop or be restricted. No code enforces these rules; people apply them.
+Both approvals were given in the working session that produced this document. When the tolerance took effect, no risk was scored Critical, so no feature had to stop or be restricted. No code enforces these rules; people apply them.
 
 For High risks, "wider use" means new customers, new user groups or new features. Existing pilots can continue while the risk is treated. This reading is proposed.
 
