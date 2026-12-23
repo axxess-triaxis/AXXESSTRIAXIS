@@ -1,6 +1,6 @@
 # UiPath governance check
 
-A UiPath bot that checks the published [governance self-assessment](https://github.com/axxess-triaxis/AXXESSTRIAXIS/tree/docs/governance-portfolio/docs/compliance). It reads public files and changes nothing.
+A UiPath bot that checks the published [governance self-assessment](https://github.com/axxess-triaxis/AXXESSTRIAXIS/tree/docs/governance-portfolio/docs/compliance). It reads public files. Once a day it also refreshes the counts and dates on that page.
 
 ## What it checks
 
@@ -11,6 +11,10 @@ A UiPath bot that checks the published [governance self-assessment](https://gith
 - Every link on the index page opens.
 
 It checks that the published record is complete and consistent. It cannot tell whether a status is right.
+
+## The daily refresh
+
+After each daily check, a second job rewrites one marked block of the index page on the `docs/governance-portfolio` branch: the counts, the check date, any problems, overdue dates and the next target date. It counts the statuses people have set, and never changes a status, date or decision. If a check fails, the page says what is wrong.
 
 ## How it runs
 

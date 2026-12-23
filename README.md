@@ -115,5 +115,6 @@ Status claims above cite a file or PR in this repo, or a dated live check. Statu
 ## More
 
 - [Previous full README](docs/archive/README_FULL_2026_10_29.md): architecture, governance, sprint history, roadmap, FAQ (archived, not current)
+- [AI governance self-assessment](https://github.com/axxess-triaxis/AXXESSTRIAXIS/tree/docs/governance-portfolio/docs/compliance): 150 controls with evidence, gaps and a roadmap, refreshed daily. Not an independent audit
 - [How AXXESS fits the other Triaxis products](docs/TRIAXIS_STACK.md)
 - [Architecture and business model](MONOREPO_ARCHITECTURE_AND_BUSINESS_MODEL.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Licence](LICENSE)
