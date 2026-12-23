@@ -1,0 +1,29 @@
+# AXXESS AI governance self-assessment
+
+A self-assessment of AXXESS, an AI platform built and maintained by one person, against NIST AI RMF 1.0, ISO/IEC 42001:2023 and SOC 2 Security.
+
+**It is not independent and it is not an audit.** It was drafted with AI help from the code at commit `0a5ac22`, on 24 December 2026. Entries marked `Awaiting founder` are not yet confirmed.
+
+## Result
+
+| Framework | Met | Partial | Gap | Total |
+|---|---|---|---|---|
+| NIST AI RMF 1.0 | 7 | 52 | 13 | 72 |
+| ISO/IEC 42001 clauses | 0 | 6 | 1 | 7 |
+| ISO/IEC 42001 Annex A | 2 | 26 | 10 | 38 |
+| SOC 2 Security | 3 | 25 | 5 | 33 |
+| **All** | **12** | **109** | **29** | **150** |
+
+Where two statuses were arguable, the lower one was used.
+
+## Documents
+
+| Document | What it holds |
+|---|---|
+| [Gap assessment](GAP_ASSESSMENT.md) | All 150 rows, with evidence and links to outside records |
+| [24-hour roadmap](ROADMAP_24H.md) | The order for closing gaps |
+| [AI use-case register](AI_USE_CASE_REGISTER.csv) ([guide](AI_USE_CASE_REGISTER_GUIDE.md)) | 9 AI uses found in the code |
+| [Risk criteria](RISK_CRITERIA.md) and [risk register](RISK_REGISTER.csv) | Scoring rules, five test cases and 20 scored risks |
+| [Impact assessment](IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md) | Draft for the highest-risk deployed AI use |
+| [Supplier inventory](VENDOR_INVENTORY.csv) ([guide](VENDOR_INVENTORY_GUIDE.md)) | 27 suppliers and connected services |
+| [Power BI risk board](powerbi/README.md) | The risks as a Kanban board, to open in Power BI Desktop |
