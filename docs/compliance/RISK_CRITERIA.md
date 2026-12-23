@@ -1,0 +1,74 @@
+# Risk criteria
+
+Version 1.0, first issue. 24 December 2026. Self-assessed by the person who built the system, with AI help. Not independent.
+
+**Status: proposed.** The founder has not yet approved the scales, tolerance or acceptance rules. Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
+
+## Likelihood
+
+| Score | Meaning | Example |
+|---|---|---|
+| 1 | Rare | The feature is switched off |
+| 2 | Unlikely | Needs two separate failures |
+| 3 | Possible | One mistake could cause it |
+| 4 | Likely | A known weakness, or seen in testing |
+| 5 | Almost certain | It has already happened |
+
+## Impact
+
+| Score | Meaning | Example |
+|---|---|---|
+| 1 | Negligible | A confusing message |
+| 2 | Minor | One user loses some time |
+| 3 | Moderate | Wrong records, or a day of disruption |
+| 4 | Major | Personal or confidential data exposed for one organisation |
+| 5 | Severe | One customer sees another's data, or fraud |
+
+## Score and bands
+
+Score is likelihood times impact.
+
+| Score | Band | Proposed response |
+|---|---|---|
+| 1 to 4 | Low | Accept and review yearly |
+| 5 to 9 | Medium | Treat, or accept with a written reason |
+| 10 to 16 | High | Treat before wider use. Only the founder can accept it |
+| 17 to 25 | Critical | Stop or restrict the feature until it is treated |
+
+## Scoring rules
+
+1. **Start without controls.** Score the risk as if no control worked.
+2. **Asynchronous work adds one step of likelihood.** This applies when something can change between a decision and the action.
+3. **Only proven controls lower likelihood.** Proof in CI takes off one step, staging two, and production three.
+4. **A feature that is switched off has likelihood 1.** Score it again before switching it on.
+5. **Severe impact is never below High.** This holds however good the controls are.
+
+## Five test cases
+
+| Case | Risk | July label | Starting score | Score today | Why |
+|---|---|---|---|---|---|
+| Low risk | J07: Sensitive content is written out to Notion | Medium | 3 x 3 = 9 Medium | 1 x 3 = 3 **Low** | The feature is off, so likelihood falls to 1. The score must be redone before anyone turns it on. |
+| Medium risk | J01: Agent key is leaked | High | 3 x 4 = 12 High | 2 x 4 = 8 **Medium** | Tests in CI lower likelihood by one step. No live revocation has been recorded, so it goes no lower. |
+| High risk | J11: Sensitive text reaches an outside model or a log | High | 4 x 4 = 16 High | 4 x 4 = 16 **High** | No control was given credit, because the current rules are known to miss cases. Detail withheld. |
+| Edge case | J05a: One customer sees another's data in the web app | Critical | 4 x 5 = 20 Critical | 1 x 5 = 5 **High** | The live test lowers likelihood to 1, which would give Medium. Impact is 5, so the floor keeps it High. |
+| Async edge case | J04: Permission is withdrawn while an approved action is still waiting | High | 5 x 4 = 20 Critical | 4 x 4 = 16 **High** | Permission can change while an action waits, which adds one step. The CI-tested fix takes one step off. |
+
+The rules were also run on all 800 combinations of likelihood, impact, proof, timing and on/off state. A higher likelihood, higher impact or added delay never lowered the band.
+
+## Register result
+
+20 risks: 0 Critical, 12 High, 4 Medium and 4 Low. All 12 July risks were scored again. Cross-tenant access is split in two, because the web app has live proof and agent access does not. Seven risks were added, including fraud and one that is hard to measure.
+
+July used labels with no numbers, so a change of band may come from the new scale and not from a change in the risk.
+
+## Who can accept a risk
+
+One person currently holds every senior role, so a second person cannot approve an acceptance. Until that changes, each acceptance should be written down with a reason and an end date.
+
+## Hard-to-measure risks
+
+Record a proxy measure and its weakness. For over-reliance on AI answers, the proposed proxy is how often reviewers change or reject an answer.
+
+## Review
+
+Score again when a feature is switched on, a control fails, a supplier changes, or an incident happens. Otherwise, review every three months.
