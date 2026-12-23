@@ -23,6 +23,12 @@ NIST AI RMF by function:
 | Measure | 4 | 12 | 6 | 22 |
 | Manage | 0 | 13 | 0 | 13 |
 
+## Risk board in Power BI
+
+[Open the Power BI risk board](powerbi/README.md) ([project file](powerbi/AXXESS-Risk-Kanban.pbip)). It shows 20 scored AI risks as Kanban cards: 6 untreated, 5 being treated, 4 awaiting live proof and 5 controlled.
+
+The link opens the project files, not a hosted report. Scores are proposed until the founder confirms them, and they do not change any status in this assessment.
+
 ## Status definitions
 
 - **Met:** the control exists, and a record shows it operating.

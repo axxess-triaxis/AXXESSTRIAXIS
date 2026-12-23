@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AXXESS-Risk-Kanban"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c9da777b-fa03-560e-b44a-6feaab7da7d1"
+  }
+}
