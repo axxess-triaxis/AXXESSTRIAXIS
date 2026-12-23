@@ -45,7 +45,8 @@ class ModelReply:
 
 
 class ProposalModel(Protocol):
-    def propose(self, briefing: dict[str, Any]) -> ModelReply: ...
+    def propose(self, briefing: dict[str, Any]) -> ModelReply:
+        """Return proposed task changes for one briefing."""
 
 
 class FakeModel:
@@ -61,7 +62,8 @@ class FakeModel:
 
 
 class ConverseClient(Protocol):
-    def converse(self, **request: Any) -> dict[str, Any]: ...
+    def converse(self, **request: Any) -> dict[str, Any]:
+        """Send one Bedrock Converse request and return its response."""
 
 
 class BedrockModel:
