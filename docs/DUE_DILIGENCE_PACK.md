@@ -10,7 +10,7 @@ Sprint 15 adds enterprise frontend coherence with shared UI primitives, guided d
 
 ## Security Model
 
-The platform is designed with tenant isolation, RBAC, route protection, private storage, audit logs, immutable audit-chain utilities, and server-only privileged operations.
+The platform is designed with tenant isolation, RBAC, route protection, private storage, audit logs, and server-only privileged operations.
 
 ## Testing and Validation Evidence
 
@@ -42,17 +42,17 @@ Analytics provider defaults to noop. PostHog and Mixpanel are selectable. Sensit
 
 ## AI Governance Model
 
-RAG answers track citations, confidence, source ids, human review flags, prompt version readiness, and AI output audit metadata.
+RAG answers track citations, confidence, source ids, human review flags, and AI output audit metadata. Prompt versions are not tracked for live answers yet.
 
 Sprint 14 adds provider routing metadata including selected provider, routing reason, cost tier, latency, confidence, citations, and human review status.
 
 ## Prompt Approval Model
 
-Prompt versions support draft/pending/approved/rejected/retired review states in the Sprint 13 migration.
+The Sprint 13 migration defines draft/pending/approved/rejected/retired review states for prompt versions. Live prompts do not use them yet.
 
 ## Audit Log Model
 
-Audit logs cover auth, provisioning, role, document, workflow, privacy, and AI actions. Sprint 12 adds hash-chain utilities.
+Audit logs cover auth, provisioning, role, document, workflow, privacy, and AI actions. Sprint 12 added a hash-chain module that is unit-tested but not connected to audit writes, so the live log is not tamper-evident.
 
 ## Backup/Restore Model
 

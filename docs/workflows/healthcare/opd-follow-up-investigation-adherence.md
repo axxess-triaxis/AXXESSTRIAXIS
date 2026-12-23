@@ -241,7 +241,7 @@ Do not state that the doctor or hospital cannot be held liable for negligence.
 
 Use this safer positioning:
 
-> "AXXESS provides a complete, tamper-evident record of follow-up actions and patient communications, helping healthcare providers demonstrate adherence to documented protocols and supporting quality assurance, continuity of care, and, where relevant, their legal and regulatory position."
+> "AXXESS keeps an audit log of recorded follow-up actions and patient communications, helping healthcare providers demonstrate adherence to documented protocols and supporting quality assurance, continuity of care, and, where relevant, their legal and regulatory position."
 
 ## 19. Acceptance Criteria
 

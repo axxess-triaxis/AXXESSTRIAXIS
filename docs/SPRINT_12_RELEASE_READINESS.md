@@ -1,5 +1,7 @@
 # Sprint 12 Release Readiness
 
+> **Correction, 2026-12-24:** the audit hash-chain utility, prompt registry and compliance control resolver listed below were built and unit-tested, but as of this date none of them is connected to live code.
+
 ## Completed In Repository
 
 - Enterprise IAM policy model.
