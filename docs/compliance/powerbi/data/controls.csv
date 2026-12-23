@@ -83,10 +83,10 @@ A.2.3,Fit with other policies,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Gap,Ga
 A.2.4,Policy review,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Gap,Gap,0,0,0,0,0,Hold the first dated review of the AI policy,Founder and Claude,5,37.5
 A.3.2,AI roles and responsibilities,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,50.0,25.0,12.5,0.0,12.5,Share at least one AI role with a second person,Another person,3,
 A.3.3,Reporting concerns,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,A,25.0,12.5,12.5,0.0,0.0,Publish a contact and response times for AI concerns,Founder and Claude,4,
-A.4.2,AI resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,37.5,12.5,12.5,12.5,0.0,Refresh the August architecture record and confirm it,Founder and Claude,3,
+A.4.2,AI resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,37.5,12.5,12.5,12.5,0.0,Same confirmation: agree that the resource list is complete,Founder and Claude,3,
 A.4.3,Data resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,37.5,12.5,12.5,12.5,0.0,List the data each live AI feature uses,Founder and Claude,3,
-A.4.4,Tools documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,37.5,12.5,12.5,12.5,0.0,Put all AI tools in one confirmed list,Founder and Claude,3,
-A.4.5,Computing resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,A,25.0,12.5,12.5,0.0,0.0,"Confirm accounts, plans and regions in one inventory",Founder and Claude,4,
+A.4.4,Tools documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Met,Met,,,,,,,,,
+A.4.5,Computing resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,37.5,12.5,12.5,12.5,0.0,Confirm the hosting list in the resource inventory,Founder and Claude,3,
 A.4.6,Human resources and skills documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Gap,Gap,0,0,0,0,0,"Record the skills needed, skills held and gaps",Founder and Claude,5,37.5
 A.5.2,Impact assessment process,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,A,25.0,12.5,12.5,0.0,0.0,Approve the assessment process for all AI uses,Founder and Claude,4,
 A.5.3,Impact assessments kept,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,A,25.0,12.5,12.5,0.0,0.0,Sign the first assessment and schedule the others,Founder and Claude,4,
@@ -143,7 +143,7 @@ CC6.7,Protection of data in transit,SOC 2 Security,SOC 2 Security,Partial,C,62.5
 CC6.8,Unwanted or malicious software,SOC 2 Security,SOC 2 Security,Partial,C,75.0,25.0,12.5,25.0,12.5,Close or accept the open dependency weaknesses,Founder and Claude,2,
 CC7.1,Weaknesses detected,SOC 2 Security,SOC 2 Security,Met,Met,,,,,,,,,
 CC7.2,Unusual activity monitored,SOC 2 Security,SOC 2 Security,Partial,B,37.5,12.5,12.5,0.0,12.5,Set up security alerts and record the first review,Repeated records over time,3,
-CC7.3,Events assessed,SOC 2 Security,SOC 2 Security,Partial,B,50.0,12.5,12.5,0.0,25.0,Keep a security triage log and make the first entries,Founder and Claude,3,
+CC7.3,Events assessed,SOC 2 Security,SOC 2 Security,Met,Met,,,,,,,,,
 CC7.4,Incident response,SOC 2 Security,SOC 2 Security,Partial,A,25.0,12.5,12.5,0.0,0.0,Extend the incident procedure and run one exercise,Founder and Claude,4,
 CC7.5,Recovery,SOC 2 Security,SOC 2 Security,Partial,A,25.0,12.5,12.5,0.0,0.0,Restore a backup to a non-production copy and time it,Founder and Claude,4,
 CC8.1,Change management,SOC 2 Security,SOC 2 Security,Partial,D,87.5,25.0,12.5,25.0,25.0,Find a second person to approve changes,Another person,1,

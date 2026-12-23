@@ -1,6 +1,6 @@
 # Gap assessment
 
-Version 1.7, updated 2026-12-24. Versions 1.0 to 1.6 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
+Version 1.8, updated 2026-12-24. Versions 1.0 to 1.7 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
 
 This is a **self-assessment**, drafted with Claude Code for the person who built the system. It is not independent, it is not an audit, and it makes no claim of conformity with any framework. Every status is a claim to be tested again in the control matrix.
 
@@ -10,9 +10,9 @@ This is a **self-assessment**, drafted with Claude Code for the person who built
 |---|---|---|---|---|---|
 | NIST AI RMF 1.0 | 10 | 53 | 9 | 0 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 0 | 7 |
-| ISO/IEC 42001 Annex A | 3 | 31 | 4 | 0 | 38 |
-| SOC 2 Security | 6 | 24 | 3 | 0 | 33 |
-| **All** | **19** | **114** | **17** | **0** | **150** |
+| ISO/IEC 42001 Annex A | 4 | 30 | 4 | 0 | 38 |
+| SOC 2 Security | 7 | 23 | 3 | 0 | 33 |
+| **All** | **21** | **112** | **17** | **0** | **150** |
 
 The [baseline of 24 December 2026](BASELINE_2026_12_24.md) was 12 Met, 120 Partial and 18 Gap. Results are compared with it.
 
@@ -24,6 +24,12 @@ NIST AI RMF by function:
 | Map | 1 | 15 | 2 | 18 |
 | Measure | 5 | 13 | 4 | 22 |
 | Manage | 0 | 13 | 0 | 13 |
+
+## What changed in version 1.8
+
+- **CC7.3 moved from Partial to Met.** All 44 open security alerts were assessed and recorded, following three earlier reviews.
+- **A.4.4 moved from Partial to Met.** One inventory lists the AI tools and their exact or permitted versions.
+- A.4.2 and A.4.5 stay Partial until the founder confirms the hosting list.
 
 ## What changed in version 1.7
 
@@ -84,6 +90,7 @@ NIST AI RMF by function:
 | Version 1.5 | 17 | 116 | 17 |
 | Version 1.6 | 18 | 115 | 17 |
 | Version 1.7 | 19 | 114 | 17 |
+| Version 1.8 | 21 | 112 | 17 |
 
 Rows moved: GOVERN 1.6, MAP 1.5, MEASURE 2.12, MEASURE 3.2, A.5.2, A.5.3, A.5.4, A.5.5, A.10.2, CC3.3, CC9.2.
 
@@ -270,10 +277,10 @@ Also found:
 | A.2.4 | Policy review | **Gap** | none | None found | No review record found. | R01 |
 | A.3.2 | AI roles and responsibilities | **Partial** | design | [CLAUDE.md](/CLAUDE.md) | Defined, but all held by one person. | R01 |
 | A.3.3 | Reporting concerns | **Partial** | design | [SECURITY.md](/SECURITY.md) | Covers security reports only and names no contact. | R08 |
-| A.4.2 | AI resources documented | **Partial** | design | [03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md) | Architecture is described; dated August. | R02 |
+| A.4.2 | AI resources documented | **Partial** | design | [03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[AI_RESOURCE_INVENTORY.md](AI_RESOURCE_INVENTORY.md) | Models, data, tools, computing and people are now listed for all 9 AI uses. The hosting part awaits founder confirmation. | R02 |
 | A.4.3 | Data resources documented | **Partial** | design | [DATASET_CARD.md](/workers/nlp-classifier/DATASET_CARD.md)<br>[PRIVACY_DATA_MAP.md](/docs/PRIVACY_DATA_MAP.md) | Good for the classifier; high level for the product. | R02 |
-| A.4.4 | Tools documented | **Partial** | design | [DEPENDENCY_POLICY.md](/docs/readiness/DEPENDENCY_POLICY.md)<br>[LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md](/docs/readiness/LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md) | Spread over several files. | R05 |
-| A.4.5 | Computing resources documented | **Partial** | design | [CLAUDE.md](/CLAUDE.md) | Hosting state is described; there is no single inventory. | R05 |
+| A.4.4 | Tools documented | **Met** | design | [DEPENDENCY_POLICY.md](/docs/readiness/DEPENDENCY_POLICY.md)<br>[LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md](/docs/readiness/LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md)<br>[AI_RESOURCE_INVENTORY.md](AI_RESOURCE_INVENTORY.md) | One inventory lists the AI tools, their versions from the lock files, their purpose and where each is set. The test and scan tools run on pull requests. | R05 |
+| A.4.5 | Computing resources documented | **Partial** | design | [CLAUDE.md](/CLAUDE.md)<br>[AI_RESOURCE_INVENTORY.md](AI_RESOURCE_INVENTORY.md) | One inventory now lists the hosting read from configuration files. No account, plan or bill was opened, so it awaits founder confirmation. | R05 |
 | A.4.6 | Human resources and skills documented | **Gap** | none | None found | No evidence found. | R13 |
 | A.5.2 | Impact assessment process | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md) | One draft shows the method and says when to repeat it. There is no approved process for all AI uses. | R04 |
 | A.5.3 | Impact assessments kept | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md) | One draft is kept under version control. It is unsigned, and it covers one of 9 uses. | R04 |
@@ -335,7 +342,7 @@ Also found:
 | CC6.8 | Unwanted or malicious software | **Partial** | CI | [security.yml](/.github/workflows/security.yml)<br>[DEPENDENCY_POLICY.md](/docs/readiness/DEPENDENCY_POLICY.md)<br>[T2](#third-party-and-platform-records) | Dependency, code and secret scans run and block. A test package with a critical flaw was refused. Known weaknesses are still open; detail withheld. | R17 |
 | CC7.1 | Weaknesses detected | **Met** | CI | [security.yml](/.github/workflows/security.yml)<br>[SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md](/docs/readiness/SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md)<br>[NEXT_16_3_5_RCE_ALERT_FIX_CLOSEOUT_2026_09_27.md](/docs/readiness/NEXT_16_3_5_RCE_ALERT_FIX_CLOSEOUT_2026_09_27.md)<br>[T2](#third-party-and-platform-records), [T3](#third-party-and-platform-records) | Scans run on changes and have led to recorded fixes. Open findings remain; detail withheld. |  |
 | CC7.2 | Unusual activity monitored | **Partial** | production | [SENTRY_SETUP_2026_08_20.md](/docs/readiness/SENTRY_SETUP_2026_08_20.md)<br>[FARO_OBSERVABILITY_CLOSEOUT_2026_11_26.md](/docs/readiness/FARO_OBSERVABILITY_CLOSEOUT_2026_11_26.md) | Error tracking only; no security alerting record found. | R10 |
-| CC7.3 | Events assessed | **Partial** | repository | [KNOWLEDGE_HUB_UPLOAD_PERSISTENCE_INCIDENT_CLOSEOUT_2026_07_26.md](/docs/readiness/KNOWLEDGE_HUB_UPLOAD_PERSISTENCE_INCIDENT_CLOSEOUT_2026_07_26.md)<br>[LOCKFILE_DEPLOY_PIPELINE_INCIDENT_CLOSEOUT_2026_08_06.md](/docs/readiness/LOCKFILE_DEPLOY_PIPELINE_INCIDENT_CLOSEOUT_2026_08_06.md) | Product incidents were assessed; no security triage log. | R07 |
+| CC7.3 | Events assessed | **Met** | repository | [KNOWLEDGE_HUB_UPLOAD_PERSISTENCE_INCIDENT_CLOSEOUT_2026_07_26.md](/docs/readiness/KNOWLEDGE_HUB_UPLOAD_PERSISTENCE_INCIDENT_CLOSEOUT_2026_07_26.md)<br>[LOCKFILE_DEPLOY_PIPELINE_INCIDENT_CLOSEOUT_2026_08_06.md](/docs/readiness/LOCKFILE_DEPLOY_PIPELINE_INCIDENT_CLOSEOUT_2026_08_06.md)<br>[SECURITY_EVENT_TRIAGE.md](SECURITY_EVENT_TRIAGE.md)<br>[SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md](/docs/readiness/SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md) | Every open security alert was assessed on 2026-12-24: 44 alerts, each with where it runs, whether it was an incident, and a decision. Earlier reviews on 27 September, 3 December and 16 December show this is repeated. Fixing them is a separate matter; details of open findings are withheld. | R07 |
 | CC7.4 | Incident response | **Partial** | design | [INCIDENT_RESPONSE.md](/docs/INCIDENT_RESPONSE.md)<br>[SECURITY.md](/SECURITY.md) | A brief procedure exists, yet the security page says none does. Never exercised. | R07 |
 | CC7.5 | Recovery | **Partial** | design | [BACKUP_DR.md](/docs/BACKUP_DR.md)<br>[BACKUP_RESTORE_DRILL.md](/docs/BACKUP_RESTORE_DRILL.md) | Scripts exist. No completed restore drill was found. | R18 |
 | CC8.1 | Change management | **Partial** | CI | [CLAUDE.md](/CLAUDE.md)<br>[REPOSITORY_POLICY.md](/docs/REPOSITORY_POLICY.md)<br>[PRODUCTION_DEPLOY_EXCEPTION_POLICY.md](/docs/readiness/PRODUCTION_DEPLOY_EXCEPTION_POLICY.md)<br>[T1](#third-party-and-platform-records), [T10](#third-party-and-platform-records), [T11](#third-party-and-platform-records) | Pull requests and required checks are enforced; none of the last 40 merged pull requests had an approval. | R16 |
