@@ -23,11 +23,12 @@ describe.each([
   });
 
   async function messagesFor(sent: AiPromptRequest) {
-    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] }), { status: 200 }));
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     const config = getAiProviderConfigurations(env).find((provider) => provider.name === name) as AiProviderConfig;
     await create(config, env).complete(sent, {} as AiPromptClassification);
-    return JSON.parse(String(fetchMock.mock.calls[0][1].body)).messages;
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    return JSON.parse(String(init.body)).messages;
   }
 
   it("goes first, before the user's message", async () => {

@@ -8,6 +8,7 @@
 // agent_pending_tool_calls/hasGrant machinery -- the human chatbot user is already synchronously
 // present, so that machinery (built for an absent external agent) is the wrong tool here.
 import { classifyAiPrompt } from "../ai/prompt-classifier";
+import { TOOL_RESULT_RULES } from "../ai/sourceText";
 import { buildTenantModelPolicy } from "../ai/tenantModelPolicy";
 import { getAiProviderConfigurations } from "../ai/model-routing-policy";
 import { createGroqProvider } from "../ai/providers/groqProvider";
@@ -192,7 +193,7 @@ async function stepLoop(
     state.iterationsUsed += 1;
     const completion = await completeWithFallback(
       pair,
-      { prompt: userMessage, context, tools, priorMessages: state.transcript },
+      { prompt: userMessage, systemPrompt: TOOL_RESULT_RULES, context, tools, priorMessages: state.transcript },
       classification,
     );
     state.costUsd += completion.actualCostUsd ?? 0;

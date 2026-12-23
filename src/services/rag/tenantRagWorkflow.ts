@@ -13,6 +13,7 @@ import { isSupabaseAdminConfigured, supabaseAdminRest } from "../../repositories
 import { appendConversationMessage, createConversation, listConversationMessages } from "../../repositories/aiConversationsRepository";
 import { classifyAiPrompt } from "../ai/prompt-classifier";
 import { routeAiRequest } from "../ai/router/aiRouter";
+import { SOURCE_TEXT_RULES, wrapSourceText } from "../ai/sourceText";
 import type { AiPromptRequest } from "../ai/types";
 import { liveModelProviders } from "../ai/providers";
 import { isAiTracingActive, traceAi } from "../ai/tracing/aiTracing";
@@ -651,7 +652,8 @@ export async function answerTenantQuestion(
 
   const sourceSensitivity = baseAnswer.humanReviewRequired ? "confidential" : "internal";
   const aiRequest: AiPromptRequest = {
-    prompt: `${conversationTranscript}${question}\n\nAuthorized source summary:\n${baseAnswer.sources.map((source) => `${source.title}: ${source.excerpt}`).join("\n")}`,
+    prompt: `${conversationTranscript}${question}\n\nAuthorized source summary:\n${baseAnswer.sources.map((source) => wrapSourceText(`${source.title}: ${source.excerpt}`)).join("\n")}`,
+    systemPrompt: SOURCE_TEXT_RULES,
     task: "rag_answer",
     context: {
       organizationId: scope.organizationId,

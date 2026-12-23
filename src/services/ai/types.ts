@@ -87,6 +87,8 @@ export type AiConversationMessage =
 
 export type AiPromptRequest = {
   prompt: string;
+  // Rules sent ahead of the user's message, in the system role.
+  systemPrompt?: string;
   task?: AiTaskCategory;
   context: AiRoutingContext;
   // Sprint 1 agentic chatbot: when present and the selected adapter's config.supportsToolCalling is
