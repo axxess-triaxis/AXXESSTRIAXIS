@@ -1,6 +1,6 @@
 # Security policy
 
-Version 1.0, first issue. 24 December 2026. **Draft. It is not in force until the founder approves it.** Self-assessed, with AI help. Not independent.
+Version 1.1, 24 December 2026. **In force from 24 December 2026.** Self-assessed, with AI help. Not independent.
 
 It applies to the AXXESS code, its hosting and data, and everyone who works on them.
 
@@ -19,6 +19,6 @@ Not all of these happen today. The [gap assessment](GAP_ASSESSMENT.md) shows wha
 
 | Approval | Entry |
 |---|---|
-| Approved by | Awaiting founder |
-| Date | Awaiting founder |
-| Next review | Awaiting founder |
+| Approved by | Founder |
+| Date | 24 December 2026 |
+| Next review | Not set |

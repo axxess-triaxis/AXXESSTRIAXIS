@@ -1,6 +1,6 @@
 # System card: knowledge answers
 
-Version 1.0, first issue. 24 December 2026. Use case UC01. Self-assessed, with AI help. Not independent.
+Version 1.1, 24 December 2026. Approved by the founder on 24 December 2026. Use case UC01. Self-assessed, with AI help. Not independent.
 
 ## What it is
 
