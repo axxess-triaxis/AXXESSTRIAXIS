@@ -20,6 +20,7 @@ Where two statuses were arguable, the lower one was used. Eleven rows are Partia
 
 | Document | What it holds |
 |---|---|
+| [Baseline](BASELINE_2026_12_24.md) | The levels on 24 December 2026, for measuring progress |
 | [Gap assessment](GAP_ASSESSMENT.md) | All 150 rows, with evidence and links to outside records |
 | [24-hour roadmap](ROADMAP_24H.md) | The order for closing gaps |
 | [AI use-case register](AI_USE_CASE_REGISTER.csv) ([guide](AI_USE_CASE_REGISTER_GUIDE.md)) | 9 AI uses found in the code |
