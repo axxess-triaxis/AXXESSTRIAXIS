@@ -184,7 +184,7 @@ Every workflow instance should record:
 | Unauthorized access | Data exposure | RBAC, tenant isolation, audit logs |
 | Incomplete data | Delayed or incorrect action | Required fields and clarification loop |
 | Over-automation | Loss of domain judgment | Approval thresholds and escalation rules |
-| Poor traceability | Weak accountability | Immutable audit trail and decision history |
+| Poor traceability | Weak accountability | Audit trail and decision history |
 
 ## 16. Acceptance Criteria
 

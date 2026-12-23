@@ -2,9 +2,11 @@
 
 Sprint 12 adds the privacy engineering foundation required for regulated enterprise pilots.
 
+> **Status, 2026-12-24:** export and deletion requests are recorded with a computed plan. Carrying out the plan is manual. The module plans cascading deletes; it does not perform them.
+
 ## Scope
 
-The foundation covers:
+The foundation covers planning for:
 
 - Data access export
 - Erasure

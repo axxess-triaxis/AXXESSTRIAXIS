@@ -11,12 +11,12 @@ AXXESS uses defense in depth:
 - PostgreSQL Row Level Security for database enforcement.
 - Private Supabase Storage paths scoped by organization.
 - Role, department, and workspace-aware permissions.
-- Immutable security audit events with chained integrity hashes.
-- Governed AI output audit records for model, prompt, source, and review evidence.
+- Audit logging to `audit_logs`, with no row-level policy that lets signed-in users edit or delete entries. Hash chaining is designed but not connected (see Audit Integrity).
+- Governed AI output audit records for model, source, and review evidence. Prompt version is not tracked yet: the live path stores a fixed value.
 
 ## Enterprise IAM
 
-The Sprint 12 enterprise role model is defined in `src/security/enterpriseIam.ts`.
+The Sprint 12 enterprise role model is defined in `src/security/enterpriseIam.ts`. It is unit-tested, but no live route checks permissions against it yet. Live checks use `src/security/rbac.ts` and Row Level Security.
 
 Roles:
 
@@ -54,6 +54,8 @@ Tenant isolation is enforced through:
 ### Sprint 3 Tenant-Model Audit Note (2026-07-24)
 
 `src/security/tenantGuard.ts` (`assertTenantBoundary`, `canAccessTenantResource`, `requireTenantResourceAccess`) is correct but **not called by any route or repository** -- it is exercised only by its own unit test. The line above previously listed it as an active enforcement layer; it is not currently wired into request handling. Real enforcement today is the repository-layer `organization_id` scoping plus Postgres RLS listed above. See `docs/readiness/SPRINT_3_TWO_TENANT_ISOLATION_PERMISSION_PROOF_CLOSEOUT_2026_07_24.md` for the full tenant-model audit this note is drawn from.
+
+**Update, 2026-12-24:** the note above was correct when written. `assertTenantBoundary` is now called in `src/services/rag/tenantRagWorkflow.ts`, on documents being indexed and on every chunk row retrieved. The permission checks `canAccessTenantResource` and `requireTenantResourceAccess` are still called only by tests.
 
 No resource should be read, indexed, cached, or retrieved for RAG unless the request context and resource organization match.
 
@@ -117,9 +119,9 @@ Cloud-side work still required:
 
 ## Audit Integrity
 
-`src/security/auditIntegrity.ts` creates SHA-256 audit chain hashes.
+`src/security/auditIntegrity.ts` can create and verify SHA-256 audit chain hashes, but only its unit test uses it. The `security_audit_events` table has columns for the hashes, and no application code writes to that table. The live audit log is `audit_logs`, which is not hash-chained.
 
-Every production security event should include:
+The target design is that every production security event includes:
 
 - Actor user and role.
 - Organization.

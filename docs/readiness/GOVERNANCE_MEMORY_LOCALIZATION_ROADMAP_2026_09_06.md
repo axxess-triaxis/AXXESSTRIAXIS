@@ -28,6 +28,8 @@ criterion applied to every phase's own acceptance criteria below.
 
 ## Phase A: Immutable Auditability
 
+> **Correction, 2026-12-24:** "immutable" below means that no row-level policy lets signed-in users edit or delete entries. It does not cover direct or service-role database access. GOV-A2, tamper-evidence, is still open.
+
 **Status quo, confirmed by direct inspection, not assumed:** `audit_logs` (see
 `supabase/migrations/20260702165736_initial_enterprise_schema.sql`) has row-level security enabled
 with exactly two policies -- `audit_logs_admin_select` (Super Admin/Organization Admin read) and

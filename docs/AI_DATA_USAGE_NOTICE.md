@@ -7,7 +7,6 @@ AI outputs may include:
 - Source citations.
 - Confidence score.
 - Human review status.
-- Prompt version evidence.
 - Audit log references.
 
 High-impact or low-confidence outputs require human review before operational use.
