@@ -1,0 +1,2 @@
+# Temporary probe. Never merged and never installed.
+PyYAML==5.3
