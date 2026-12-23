@@ -6,6 +6,7 @@ A self-assessment of AXXESS, an AI platform built and maintained by one person, 
 
 ## Result
 
+<!-- gaps:start (updated every day; edits here are overwritten) -->
 | Framework | Met | Partial | Gap | Total |
 |---|---|---|---|---|
 | NIST AI RMF 1.0 | 10 | 53 | 9 | 72 |
@@ -13,6 +14,11 @@ A self-assessment of AXXESS, an AI platform built and maintained by one person, 
 | ISO/IEC 42001 Annex A | 3 | 31 | 4 | 38 |
 | SOC 2 Security | 6 | 24 | 3 | 33 |
 | **All** | **19** | **114** | **17** | **150** |
+
+**Last checked:** 2026-12-23 (UTC), by the [UiPath bot](/automation/uipath-governance-check/README.md). The records are complete and consistent, and nothing is overdue.
+
+**Next target date:** 2027-01-08, for J09 in the [treatment plan](RISK_TREATMENT_PLAN.md).
+<!-- gaps:end -->
 
 Where two statuses were arguable, the lower one was used. Twelve rows are Partial only because draft documents now exist. The first pass was 12 Met, 109 Partial and 29 Gap, and the baseline was 12, 120 and 18.
 
