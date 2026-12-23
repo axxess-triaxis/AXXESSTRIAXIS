@@ -3,6 +3,8 @@
 Date: 2026-07-30  
 Related: A-78, A-79
 
+> **Replaced, 2026-12-24.** These July labels had no scoring method. All of them were scored again in [`RISK_REGISTER.csv`](../compliance/RISK_REGISTER.csv) with the approved [risk criteria](../compliance/RISK_CRITERIA.md). The table below is kept unchanged as a record.
+
 | Risk | Severity | Why it matters | Current control | Remaining action |
 |---|---|---|---|---|
 | API key leakage | High | A leaked key can call tenant tools | raw key shown once, hash stored, revoke supported | live revoke test |
