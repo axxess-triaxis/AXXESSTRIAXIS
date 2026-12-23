@@ -1,8 +1,8 @@
 # Roadmap by completion band
 
-Version 1.7, 24 December 2026. Updated for version 1.8 of the gap assessment. Self-assessed, with AI help. Not independent.
+Version 1.8, 24 December 2026. Updated for version 1.9 of the gap assessment. Self-assessed, with AI help. Not independent.
 
-It sorts the 112 Partial rows into four bands, then sets the order for closing them. The 17 Gap rows come last. The same data is in [PARTIAL_BANDS.csv](PARTIAL_BANDS.csv).
+It sorts the 105 Partial rows into four bands, then sets the order for closing them. The 17 Gap rows come last. The same data is in [PARTIAL_BANDS.csv](PARTIAL_BANDS.csv).
 
 ## How the percentage is worked out
 
@@ -25,24 +25,24 @@ Each row gets up to 25 points on each of four tests: 0 for no, 12.5 for in part 
 | Band | Range | Rows | Can close with the founder and Claude | Needs another person | Needs records over time |
 |---|---|---|---|---|---|
 | D | Above 75% | 6 | 5 | 1 | 0 |
-| C | Above 50%, up to 75% | 25 | 21 | 3 | 1 |
-| B | Above 25%, up to 50% | 49 | 35 | 9 | 5 |
+| C | Above 50%, up to 75% | 24 | 20 | 3 | 1 |
+| B | Above 25%, up to 50% | 43 | 29 | 9 | 5 |
 | A | Up to 25% | 32 | 22 | 4 | 6 |
-| **All** | | **112** | **83** | **17** | **12** |
+| **All** | | **105** | **76** | **17** | **12** |
 
-The average across the 112 rows is 46%.
+The average across the 105 rows is 46%.
 
 ## Order of work
 
 | Stage | Close | Work on at the same time | Move on when | Met rows if all close |
 |---|---|---|---|---|
-| 1 | D | C | Every D row that does not need another person is Met | 26 |
-| 2 | C | B | The same for C | 47 |
+| 1 | D | C | Every D row that does not need another person is Met | 33 |
+| 2 | C | B | The same for C | 53 |
 | 3 | B | A | The same for B | 82 |
 | 4 | As much of A as possible | Rows waiting on people or time | No A row is left that the founder and Claude can close | 104 |
 | 5 | Turn the 17 gaps into Partial | Rows waiting on people or time | Each gap has a real first record | 104 |
 
-The last column starts from 21 Met. It is a ceiling, not a forecast: it assumes every founder step is done and every record passes its check. No target dates are set yet. The founder sets them.
+The last column starts from 28 Met. It is a ceiling, not a forecast: it assumes every founder step is done and every record passes its check. No target dates are set yet. The founder sets them.
 
 ## Rules
 
@@ -79,7 +79,6 @@ The last column starts from 21 Met. It is a ceiling, not a forecast: it assumes 
 | CC6.8 | Unwanted or malicious software | 75% | 25 | 12.5 | 25 | 12.5 | Close or accept the open dependency weaknesses | Founder and Claude |
 | GOVERN 1.3 | Effort scaled to risk | 62.5% | 25 | 12.5 | 12.5 | 12.5 | Finish the first High risk treatment and record the effort against its band | Founder and Claude |
 | MEASURE 2.7 | Security and resilience evaluated | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Test hostile instructions against a live model | Founder and Claude |
-| MANAGE 1.2 | Treatment ranked by risk | 62.5% | 25 | 12.5 | 12.5 | 12.5 | Set target dates for the four Medium risks being treated | Founder and Claude |
 | MANAGE 4.2 | Continual improvement | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Decide on the newer retrieval in production and record why | Founder and Claude |
 | Clause 10 | Corrective action and improvement | 62.5% | 12.5 | 12.5 | 12.5 | 25 | Review the corrective action log once and record the result | Founder and Claude |
 | A.6.2.8 | AI event logs | 62.5% | 12.5 | 25 | 25 | 0 | Check a sample of live AI logs for completeness | Founder and Claude |
@@ -96,10 +95,7 @@ The last column starts from 21 Met. It is a ceiling, not a forecast: it assumes 
 
 | Ref | Topic | % | Written | Coverage | Checked | Used | What closes it | Depends on |
 |---|---|---|---|---|---|---|---|---|
-| GOVERN 1.6 | AI system inventory | 50% | 12.5 | 25 | 12.5 | 0 | Confirm purpose, users, owner and decision for all 9 AI uses | Founder and Claude |
 | GOVERN 4.1 | Critical, safety-first practice | 50% | 12.5 | 12.5 | 12.5 | 12.5 | Repeat the self red-team and claims check with dated results | Founder and Claude |
-| MAP 1.1 | Purpose, users and context | 50% | 12.5 | 25 | 12.5 | 0 | Confirm purpose, users and context in the AI use-case register | Founder and Claude |
-| MAP 2.1 | Tasks and methods defined | 50% | 12.5 | 25 | 12.5 | 0 | Confirm the task and method for each of the 9 AI uses | Founder and Claude |
 | MEASURE 2.6 | Safety evaluated | 50% | 12.5 | 12.5 | 12.5 | 12.5 | Set a target for declining unsupported answers and meet it | Founder and Claude |
 | MEASURE 2.10 | Privacy risk examined | 50% | 12.5 | 12.5 | 25 | 0 | Complete one test privacy request from start to finish | Founder and Claude |
 | MANAGE 2.2 | Value of live systems sustained | 50% | 12.5 | 12.5 | 12.5 | 12.5 | Finish the hosting move and record a successful production deploy | Founder and Claude |
@@ -116,15 +112,12 @@ The last column starts from 21 Met. It is a ceiling, not a forecast: it assumes 
 | MAP 2.2 | Limits and oversight documented | 37.5% | 12.5 | 12.5 | 12.5 | 0 | Publish limits and oversight for every live AI feature | Founder and Claude |
 | MAP 3.3 | Scope of use limited | 37.5% | 12.5 | 12.5 | 12.5 | 0 | State what each AI feature must not be used for | Founder and Claude |
 | MEASURE 3.3 | Users can report and appeal | 37.5% | 0 | 12.5 | 25 | 0 | Write an appeal route and test it once | Founder and Claude |
-| MANAGE 1.1 | Decision to proceed or stop | 37.5% | 12.5 | 12.5 | 0 | 12.5 | Record a proceed or stop decision for each AI use | Founder and Claude |
-| MANAGE 1.4 | Remaining risk documented | 37.5% | 12.5 | 12.5 | 0 | 12.5 | Record the remaining risk for each AI use | Founder and Claude |
+| MANAGE 1.4 | Remaining risk documented | 37.5% | 12.5 | 12.5 | 0 | 12.5 | Accept or treat the remaining risk for the three uses without a decision | Founder and Claude |
 | MANAGE 3.1 | Third-party AI monitored | 37.5% | 12.5 | 12.5 | 12.5 | 0 | Complete the first supplier risk review | Founder and Claude |
 | Clause 5 | Leadership, policy and roles | 37.5% | 12.5 | 12.5 | 0 | 12.5 | Approve the AI policy and communicate it | Founder and Claude |
 | Clause 6 | Planning: risk, impact and objectives | 37.5% | 12.5 | 12.5 | 0 | 12.5 | Approve objectives and a statement of applicability | Founder and Claude |
 | Clause 7 | Resources, skills, awareness, documents | 37.5% | 12.5 | 12.5 | 0 | 12.5 | Record the skills needed, skills held and training taken | Founder and Claude |
-| A.4.2 | AI resources documented | 37.5% | 12.5 | 12.5 | 12.5 | 0 | Same confirmation: agree that the resource list is complete | Founder and Claude |
 | A.4.3 | Data resources documented | 37.5% | 12.5 | 12.5 | 12.5 | 0 | List the data each live AI feature uses | Founder and Claude |
-| A.4.5 | Computing resources documented | 37.5% | 12.5 | 12.5 | 12.5 | 0 | Confirm the hosting list in the resource inventory | Founder and Claude |
 | A.6.2.3 | AI design documented | 37.5% | 25 | 12.5 | 0 | 0 | Refresh the August design record and check it against the code | Founder and Claude |
 | A.6.2.7 | Technical documentation | 37.5% | 12.5 | 12.5 | 12.5 | 0 | Write technical notes for each live AI feature | Founder and Claude |
 | A.7.3 | Data acquisition | 37.5% | 12.5 | 12.5 | 0 | 12.5 | Record where the product's data comes from | Founder and Claude |
