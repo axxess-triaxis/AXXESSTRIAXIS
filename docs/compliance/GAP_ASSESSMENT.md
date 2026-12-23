@@ -14,6 +14,8 @@ This is a **self-assessment**, drafted with Claude Code for the person who built
 | SOC 2 Security | 3 | 27 | 3 | 0 | 33 |
 | **All** | **12** | **120** | **18** | **0** | **150** |
 
+These counts are the [baseline of 24 December 2026](BASELINE_2026_12_24.md). Later results are compared with it.
+
 NIST AI RMF by function:
 
 | Function | Met | Partial | Gap | Total |

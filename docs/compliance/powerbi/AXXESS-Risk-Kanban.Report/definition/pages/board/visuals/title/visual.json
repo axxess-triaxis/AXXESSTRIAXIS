@@ -22,7 +22,8 @@
                     "value": "AXXESS AI risk board",
                     "textStyle": {
                       "fontSize": "20pt",
-                      "fontWeight": "bold"
+                      "fontWeight": "bold",
+                      "color": "#B71C1C"
                     }
                   }
                 ]

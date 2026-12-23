@@ -12,7 +12,7 @@ If an older version of Power BI Desktop refuses the file, update it, or turn on 
 
 ## Pages
 
-- **Kanban board:** four lanes, with filters for band, source and test case.
+- **Kanban board:** four lanes, with filters for band, source and test case. The whole board is red by choice. The colour is not a rating, so read the band on each card.
 - **Five test cases:** low, medium, high, edge case and asynchronous edge case.
 - **Heat map and detail:** likelihood against impact, and every risk with its evidence and next action.
 
