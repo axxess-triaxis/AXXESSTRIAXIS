@@ -1,6 +1,6 @@
 # 24-hour roadmap
 
-Version 1.0, first issue. Date: 2026-12-24. Built from [GAP_ASSESSMENT.md](GAP_ASSESSMENT.md) at commit `0a5ac22`.
+Version 1.1, counts refreshed 2026-12-24. Built from [GAP_ASSESSMENT.md](GAP_ASSESSMENT.md) at commit `0a5ac22`.
 
 The aim is to move as many **Partial** rows as possible to Met in one day, without counting a new document as a working control.
 
@@ -10,11 +10,11 @@ Today:
 
 | Framework | Met | Partial | Gap | Not applicable | Total |
 |---|---|---|---|---|---|
-| NIST AI RMF 1.0 | 7 | 52 | 13 | 0 | 72 |
+| NIST AI RMF 1.0 | 7 | 56 | 9 | 0 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 0 | 7 |
-| ISO/IEC 42001 Annex A | 2 | 26 | 10 | 0 | 38 |
-| SOC 2 Security | 3 | 25 | 5 | 0 | 33 |
-| **All** | **12** | **109** | **29** | **0** | **150** |
+| ISO/IEC 42001 Annex A | 2 | 31 | 5 | 0 | 38 |
+| SOC 2 Security | 3 | 27 | 3 | 0 | 33 |
+| **All** | **12** | **120** | **18** | **0** | **150** |
 
 After 24 hours, **only if** every item is finished, every founder step is done and each record exists:
 
@@ -26,7 +26,9 @@ After 24 hours, **only if** every item is finished, every founder step is done a
 | SOC 2 Security | 13 | 18 | 2 | 0 | 33 |
 | **All** | **59** | **83** | **8** | **0** | **150** |
 
-This is a ceiling, not a forecast. 38 rows could move from Partial to Met, 9 from Gap to Met and 12 from Gap to Partial. No status changes until its record is checked.
+This is a ceiling, not a forecast. 47 rows could move from Partial to Met, 0 from Gap to Met and 10 from Gap to Partial. No status changes until its record is checked.
+
+Drafts for R02 to R05 now exist, which moved 11 rows from Gap to Partial. Their founder steps are still open, so none has reached Met.
 
 ## Rules
 
@@ -39,10 +41,10 @@ This is a ceiling, not a forecast. 38 rows could move from Partial to Met, 9 fro
 
 | Item | What | Founder step | Done when | Partial to Met | Gap to Met | Gap to Partial |
 |---|---|---|---|---|---|---|
-| R03 | Risk criteria and re-scored register | Founder sets tolerance | Every July risk has likelihood, impact, owner, decision and today's status; fraud and hard-to-measure risks are covered | 9 | 2 | 1 |
-| R02 | AI use-case register | Founder confirms purpose and users | One real entry per live AI feature found in code, with risk tier, scope and a proceed or stop decision | 8 | 1 | 0 |
-| R04 | Impact assessment for the highest-risk use | Founder reviews and signs | One completed assessment: people, society, cost of errors, non-AI option, remaining risk | 5 | 4 | 1 |
-| R05 | Supplier inventory and review | Founder supplies account list | Every supplier in code is listed with data, duties and a dated review of its public assurance page | 5 | 2 | 0 |
+| R03 | Risk criteria and re-scored register | Founder sets tolerance | Every July risk has likelihood, impact, owner, decision and today's status; fraud and hard-to-measure risks are covered | 11 | 0 | 0 |
+| R02 | AI use-case register | Founder confirms purpose and users | One real entry per live AI feature found in code, with risk tier, scope and a proceed or stop decision | 9 | 0 | 0 |
+| R04 | Impact assessment for the highest-risk use | Founder reviews and signs | One completed assessment: people, society, cost of errors, non-AI option, remaining risk | 9 | 0 | 0 |
+| R05 | Supplier inventory and review | Founder supplies account list | Every supplier in code is listed with data, duties and a dated review of its public assurance page | 7 | 0 | 0 |
 | R06 | Correct overstated documents | None | Wording in the mismatch table is applied, and each statement is checked against code | 4 | 0 | 0 |
 | R07 | Incident exercise and first review | Founder takes part, about an hour | A dated tabletop record with decisions, times, a user-notice template and lessons | 3 | 0 | 1 |
 | R15 | User notice and system card | Founder approves wording | One system card for the main AI feature; notice text ready beside AI answers | 2 | 0 | 0 |
@@ -80,10 +82,10 @@ If time runs short, drop work from the bottom of the item table. R02 to R07 give
 
 | Item | Rows |
 |---|---|
-| R03 | GOVERN 1.3, GOVERN 1.4, MAP 5.1, MEASURE 3.1, MANAGE 1.2, MANAGE 1.3, CC3.2, CC3.4, CC5.1 |
-| R02 | MAP 1.1, MAP 1.4, MAP 2.1, MAP 3.3, MANAGE 1.1, A.4.2, A.4.3, A.9.4 |
-| R04 | GOVERN 4.2, MAP 3.1, MAP 3.2, MANAGE 1.4, MANAGE 2.1 |
-| R05 | MAP 4.1, MAP 4.2, A.4.4, A.4.5, A.10.3 |
+| R03 | GOVERN 1.3, GOVERN 1.4, MAP 1.5, MAP 5.1, MEASURE 3.1, MANAGE 1.2, MANAGE 1.3, CC3.2, CC3.3, CC3.4, CC5.1 |
+| R02 | GOVERN 1.6, MAP 1.1, MAP 1.4, MAP 2.1, MAP 3.3, MANAGE 1.1, A.4.2, A.4.3, A.9.4 |
+| R04 | GOVERN 4.2, MAP 3.1, MAP 3.2, MANAGE 1.4, MANAGE 2.1, A.5.2, A.5.3, A.5.4, A.5.5 |
+| R05 | MAP 4.1, MAP 4.2, A.4.4, A.4.5, A.10.2, A.10.3, CC9.2 |
 | R06 | MEASURE 2.8, A.8.5, CC2.1, CC2.3 |
 | R07 | MANAGE 2.3, CC7.3, CC7.4 |
 | R15 | MAP 2.2, A.6.2.7 |
