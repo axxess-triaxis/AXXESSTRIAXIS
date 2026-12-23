@@ -104,13 +104,17 @@ def write_results_md(results: dict[str, Any], targets: dict[str, Any], failures:
         "",
         f"Model scored: {results['encoder'].get('variant', 'frozen e5 + logistic regression (baseline 2)')}.",
         "",
-        f"Targets v{targets['version']} (fixed {targets['fixed_on']}, before measuring). "
-        f"Restricted threshold {results['threshold']:.2f} and temperature {results['temperature']:.3f} "
-        "were chosen on validation before the test split was read.",
+        (
+            f"Targets v{targets['version']} (fixed {targets['fixed_on']}, before measuring). "
+            f"Restricted threshold {results['threshold']:.2f} and temperature {results['temperature']:.3f} "
+            "were chosen on validation before the test split was read."
+        ),
         "",
-        "| Lang | Gate | n | n restricted | Restricted recall: rules | Restricted recall: model "
-        "[Wilson 95%] [family-cluster 95%] | Restricted precision: rules | model | Macro F1: rules | model "
-        "| Category macro F1: rules | model |",
+        (
+            "| Lang | Gate | n | n restricted | Restricted recall: rules | Restricted recall: model "
+            "[Wilson 95%] [family-cluster 95%] | Restricted precision: rules | model | Macro F1: rules "
+            "| model | Category macro F1: rules | model |"
+        ),
         "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for lang in LANGUAGES:
@@ -129,9 +133,11 @@ def write_results_md(results: dict[str, Any], targets: dict[str, Any], failures:
     lat = results["latency_ms"]
     lines += [
         "",
-        f"Latency, one prompt at a time ({lat['includes']}, {lat['n']} prompts, {lat['cpu_count']} CPUs, "
-        f"onnxruntime {lat['onnxruntime']}): p50 {lat['p50']:.1f} ms, p95 {lat['p95']:.1f} ms, "
-        f"max {lat['max']:.1f} ms. Target: p95 under {targets['latency_p95_ms_max']} ms.",
+        (
+            f"Latency, one prompt at a time ({lat['includes']}, {lat['n']} prompts, {lat['cpu_count']} CPUs, "
+            f"onnxruntime {lat['onnxruntime']}): p50 {lat['p50']:.1f} ms, p95 {lat['p95']:.1f} ms, "
+            f"max {lat['max']:.1f} ms. Target: p95 under {targets['latency_p95_ms_max']} ms."
+        ),
         "",
         "## Gate",
         "",

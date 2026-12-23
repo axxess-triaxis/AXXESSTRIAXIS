@@ -13,7 +13,13 @@ Version 1.0, first issue. 24 December 2026. Done after #715 was merged. Self-ass
 | Second factor is not enforced at sign-in | A flag and routes exist; nothing requires it | Matches |
 | No rate limiting on API routes | None found | Matches |
 | Browser security headers are set | Five are set in `next.config.mjs` | Matches |
-| `dependency-review` reports without blocking | `continue-on-error` is set | Matches until #724 is merged |
+| `dependency-review` reports without blocking | `continue-on-error` is set | Matched at the time. #724 has since made it block, and `SECURITY.md` says so |
 | Isolation tests are advisory | `continue-on-error` is set | Matches |
 
-**One mismatch remains.** The admin Audit Logs panel lists an action that does not exist. #725 removes it. Rows CC2.1, A.8.5 and MEASURE 2.8 stay Partial until then.
+## Second recheck, same day
+
+The first version of this page said one admin screen was wrong. **That was incomplete.** After #725, ten more admin pages were found with buttons that did nothing and a note saying they were wired. #728 disabled the buttons and labelled them "Not connected yet". Its two tests failed on the old code and pass now.
+
+All product screens were then searched for claims about tamper evidence, certification, encryption, second factors and prompt approval. The only claims about missing controls are on the admin pages that now say they are not connected.
+
+This was a search by keyword. The live screens were not viewed.

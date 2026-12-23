@@ -9,6 +9,9 @@ import type {
   AiTaskCategory,
 } from "./types";
 
+// Lowest to highest.
+export const aiSensitivityLevels: AiSensitivity[] = ["public", "internal", "confidential", "restricted"];
+
 const categoryRules: Array<{ category: AiTaskCategory; terms: string[] }> = [
   { category: "executive_summary", terms: ["executive summary", "briefing", "board", "secretariat", "summary"] },
   { category: "rag_answer", terms: ["source", "citation", "document", "knowledge", "evidence", "rag"] },
@@ -34,13 +37,19 @@ function inferCategory(prompt: string, explicit?: AiTaskCategory): AiTaskCategor
   return match && match.score > 0 ? match.category : "general_chat";
 }
 
-function inferSensitivity(prompt: string, requested?: AiSensitivity): AiSensitivity {
-  if (requested) return requested;
+function inferSensitivity(prompt: string): AiSensitivity {
   const normalized = prompt.toLowerCase();
   if (sensitiveTerms.some((term) => normalized.includes(term))) return "restricted";
   if (["budget", "vendor", "procurement", "contract"].some((term) => normalized.includes(term))) return "confidential";
   if (["internal", "project", "approval"].some((term) => normalized.includes(term))) return "internal";
   return "public";
+}
+
+// A caller can raise the level and cannot lower it.
+function resolveSensitivity(prompt: string, requested?: AiSensitivity): AiSensitivity {
+  const inferred = inferSensitivity(prompt);
+  if (!requested) return inferred;
+  return aiSensitivityLevels.indexOf(requested) > aiSensitivityLevels.indexOf(inferred) ? requested : inferred;
 }
 
 function inferReasoning(category: AiTaskCategory): AiReasoningLevel {
@@ -51,7 +60,7 @@ function inferReasoning(category: AiTaskCategory): AiReasoningLevel {
 
 export function classifyAiPrompt(request: AiPromptRequest): AiPromptClassification {
   const category = inferCategory(request.prompt, request.task);
-  const sensitivity = inferSensitivity(request.prompt, request.context.sensitivity);
+  const sensitivity = resolveSensitivity(request.prompt, request.context.sensitivity);
   const requiredReasoning = inferReasoning(category);
   const keywords = extractKeywords(request.prompt, 10);
   const requiresCitation = Boolean(

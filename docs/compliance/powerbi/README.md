@@ -50,6 +50,17 @@ Each refresh reads the current data:
 - `data/controls.csv` and `data/risks.csv`, from the `docs/governance-portfolio` branch. They change when the assessment changes. If that branch is deleted, change the path in the two queries.
 - Browser test runs, straight from GitHub.
 
+## UI tests and the Excel workbook
+
+The UI tests run every hour on `main` and on every pull request. GitHub can start a scheduled run late, and it pauses the schedule after 60 days without repository activity.
+
+- **Power BI:** the UI tests sheet reads the runs from GitHub at each refresh.
+- **Excel:** each scheduled run rebuilds [the governance workbook](https://github.com/axxess-triaxis/AXXESSTRIAXIS/releases/download/governance-workbook/AXXESS_Governance_Workbook.xlsx) at the same link. It holds the controls, risks, the latest 100 runs and every test in the latest report. Download it again for newer results; an open copy does not update itself. The link works after the first scheduled run.
+
+**About half the tests are skipped.** They need a signed-in test account, so these runs cover public and demo pages only. The Excel file lists each skipped test.
+
+The tests use demo mode in a test browser. A pass does not show that the live service is working.
+
 ## Checked, and not checked
 
 The report files pass Microsoft's published schemas, and every field on a page exists in the data. **It has not been opened in Power BI Desktop yet**, so the queries have not been run there either.

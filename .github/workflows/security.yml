@@ -68,9 +68,7 @@ jobs:
       - name: Review dependencies
         if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-        # Dependency Review requires GitHub Dependency Graph to be enabled in repository settings.
-        # Keep pnpm audit, CodeQL, and secret scanning blocking while this repository setting is off.
-        continue-on-error: true
+        # Needs GitHub Dependency Graph in repository settings. It was on when this became blocking (2026-12-24).
         with:
           fail-on-severity: critical
 

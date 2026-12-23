@@ -284,10 +284,11 @@ function AiGovernanceActions() {
 function StaticActions({ staticActions }: { staticActions: string[] }) {
   return (
     <Card className="p-5">
-      <h2 className="text-sm font-semibold text-[#0F1117]">Admin actions</h2>
+      <h2 className="text-sm font-semibold text-[#0F1117]">Planned actions</h2>
+      <p className="mt-2 text-xs text-[#5F6B73]">Not connected yet. These buttons do nothing.</p>
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         {staticActions.map((action) => (
-          <button key={action} type="button" className="rounded-lg border border-[rgba(139,30,45,0.22)] bg-white px-3 py-2 text-left text-xs font-semibold text-[#8B1E2D]">
+          <button key={action} type="button" disabled className={buttonClassName}>
             {action}
           </button>
         ))}

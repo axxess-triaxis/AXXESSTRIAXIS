@@ -78,7 +78,8 @@ describe("Copilot turn tracing", () => {
       { openAiAdapter: adapter(callTool("list_documents"), { text: "You have the Zebra merger." }), env: {} as NodeJS.ProcessEnv },
     );
     await tracing!.flush();
-    expect(runsFrom(sent)).toHaveLength(4);
+    // The turn, one model call and the tool: the turn stops before a second model call.
+    expect(runsFrom(sent)).toHaveLength(3);
     expect(JSON.stringify(sent)).not.toMatch(/zebra/i);
   });
 
