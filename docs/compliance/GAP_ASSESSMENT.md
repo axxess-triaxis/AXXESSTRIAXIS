@@ -1,6 +1,6 @@
 # Gap assessment
 
-Version 1.4, updated 2026-12-24. Versions 1.0 to 1.3 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
+Version 1.5, updated 2026-12-24. Versions 1.0 to 1.4 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
 
 This is a **self-assessment**, drafted with Claude Code for the person who built the system. It is not independent, it is not an audit, and it makes no claim of conformity with any framework. Every status is a claim to be tested again in the control matrix.
 
@@ -11,8 +11,8 @@ This is a **self-assessment**, drafted with Claude Code for the person who built
 | NIST AI RMF 1.0 | 9 | 54 | 9 | 0 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 0 | 7 |
 | ISO/IEC 42001 Annex A | 3 | 31 | 4 | 0 | 38 |
-| SOC 2 Security | 4 | 26 | 3 | 0 | 33 |
-| **All** | **16** | **117** | **17** | **0** | **150** |
+| SOC 2 Security | 5 | 25 | 3 | 0 | 33 |
+| **All** | **17** | **116** | **17** | **0** | **150** |
 
 The [baseline of 24 December 2026](BASELINE_2026_12_24.md) was 12 Met, 120 Partial and 18 Gap. Results are compared with it.
 
@@ -24,6 +24,13 @@ NIST AI RMF by function:
 | Map | 1 | 15 | 2 | 18 |
 | Measure | 5 | 13 | 4 | 22 |
 | Manage | 0 | 13 | 0 | 13 |
+
+## What changed in version 1.5
+
+- **CC5.2 moved from Partial to Met.** The earlier note was wrong: it said the tenant isolation tests do not block. They also run inside a required check that does.
+- CC6.7 has its first dated check. It stays Partial because the check found settings to tighten.
+- A.6.2.4 and MEASURE 2.7 have new tests. They stay Partial because no live model was tested.
+- A new [Partial to Met roadmap](ROADMAP_TO_MET.md) puts the closest rows first.
 
 ## What changed in version 1.4
 
@@ -62,6 +69,7 @@ NIST AI RMF by function:
 | Version 1.2 | 13 | 120 | 17 |
 | Version 1.3 | 16 | 117 | 17 |
 | Version 1.4 | 16 | 117 | 17 |
+| Version 1.5 | 17 | 116 | 17 |
 
 Rows moved: GOVERN 1.6, MAP 1.5, MEASURE 2.12, MEASURE 3.2, A.5.2, A.5.3, A.5.4, A.5.5, A.10.2, CC3.3, CC9.2.
 
@@ -200,7 +208,7 @@ Also found:
 | MEASURE 2.4 | Behaviour monitored in production | **Partial** | production | [SENTRY_SETUP_2026_08_20.md](/docs/readiness/SENTRY_SETUP_2026_08_20.md)<br>[FARO_OBSERVABILITY_CLOSEOUT_2026_11_26.md](/docs/readiness/FARO_OBSERVABILITY_CLOSEOUT_2026_11_26.md) | Error tracking is wired. AI output quality is not monitored. | R10 |
 | MEASURE 2.5 | Validity and reliability shown | **Partial** | CI | [RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[results.md](/workers/nlp-classifier/reports/results.md)<br>[T5](#third-party-and-platform-records)<br>[AI_MEASURES.md](AI_MEASURES.md) | The founder approved the published limits on 2026-12-24. The classifier that missed its targets is not deployed and has not been retested. | R12 |
 | MEASURE 2.6 | Safety evaluated | **Partial** | CI | [RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[T5](#third-party-and-platform-records) | Abstention is measured and often weak on unanswerable questions; no wider safety tests. | R11 |
-| MEASURE 2.7 | Security and resilience evaluated | **Partial** | production | [TWO_TENANT_ISOLATION_HARNESS_EXECUTION_2026_08_12.md](/docs/readiness/TWO_TENANT_ISOLATION_HARNESS_EXECUTION_2026_08_12.md)<br>[16_RED_TEAM.md](/docs/audit/16_RED_TEAM.md)<br>[SECURITY.md](/SECURITY.md)<br>[T2](#third-party-and-platform-records), [T3](#third-party-and-platform-records), [T6](#third-party-and-platform-records) | A live two-tenant test passed on 12 August. No dedicated prompt-injection suite and no outside penetration test were found. | R11 |
+| MEASURE 2.7 | Security and resilience evaluated | **Partial** | production | [TWO_TENANT_ISOLATION_HARNESS_EXECUTION_2026_08_12.md](/docs/readiness/TWO_TENANT_ISOLATION_HARNESS_EXECUTION_2026_08_12.md)<br>[16_RED_TEAM.md](/docs/audit/16_RED_TEAM.md)<br>[SECURITY.md](/SECURITY.md)<br>[T2](#third-party-and-platform-records), [T3](#third-party-and-platform-records), [T6](#third-party-and-platform-records)<br>[sourceText.ts](/src/services/ai/sourceText.ts) | A live two-tenant test passed on 12 August. Tests now show that document text is kept apart from instructions (#733). No live-model test or outside penetration test was found. | R11 |
 | MEASURE 2.8 | Transparency risks examined | **Met** | repository | [14_CLAIMS_REGISTER.md](/docs/audit/14_CLAIMS_REGISTER.md)<br>[UNSUPPORTED_OR_PARTIAL_CLAIMS.md](/docs/UNSUPPORTED_OR_PARTIAL_CLAIMS.md)<br>[SECURITY_WORDING_RECHECK_2026_12_24.md](SECURITY_WORDING_RECHECK_2026_12_24.md) | Claims were examined, corrected and rechecked against the code, including every product screen. Records are dated. | R06 |
 | MEASURE 2.9 | Outputs explained | **Partial** | CI | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[route.ts](/src/app/api/rag/review/route.ts)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[SYSTEM_CARD_KNOWLEDGE_ANSWERS.md](SYSTEM_CARD_KNOWLEDGE_ANSWERS.md) | An approved system card explains answers, confidence and limits for one use. It is not shown to users yet. | R15 |
 | MEASURE 2.10 | Privacy risk examined | **Partial** | CI | [PRIVACY_DATA_MAP.md](/docs/PRIVACY_DATA_MAP.md)<br>[privacyEngine.ts](/src/privacy/privacyEngine.ts)<br>[route.ts](/src/app/api/account/deletion-request/route.ts) | Requests are recorded and planned; carrying them out is manual. | R04 |
@@ -261,7 +269,7 @@ Also found:
 | A.6.1.3 | Responsible design and development process | **Met** | CI | [CLAUDE.md](/CLAUDE.md)<br>[TEST_GOVERNANCE.md](/docs/readiness/TEST_GOVERNANCE.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[GAP_CLOSURE_CLOSEOUT_2026_12_16.md](/docs/readiness/GAP_CLOSURE_CLOSEOUT_2026_12_16.md)<br>[T1](#third-party-and-platform-records), [T9](#third-party-and-platform-records) | Plan, test, review of evidence and closeout are defined, and recent work shows them being followed. Limit: no second person approves. |  |
 | A.6.2.2 | AI requirements and specification | **Partial** | repository | [RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md](/docs/readiness/RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md) | Acceptance criteria exist for retrieval; not for every AI feature. | R02 |
 | A.6.2.3 | AI design documented | **Partial** | design | [03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md) | Detailed, but dated August. | R15 |
-| A.6.2.4 | Verification and validation | **Partial** | CI | [RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md](/docs/readiness/RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[results.md](/workers/nlp-classifier/reports/results.md)<br>[T5](#third-party-and-platform-records) | Retrieval is tested; generated answers are not. | R10 |
+| A.6.2.4 | Verification and validation | **Partial** | CI | [RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md](/docs/readiness/RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[results.md](/workers/nlp-classifier/reports/results.md)<br>[T5](#third-party-and-platform-records)<br>[answerSupport.ts](/src/services/rag/answerSupport.ts) | Retrieval is tested, and figures in generated answers are now checked against their sources (#734). Other kinds of wrong claim are not, and no live model was tested. | R10 |
 | A.6.2.5 | AI deployment | **Partial** | production | [PRODUCTION_DEPLOY_EXCEPTION_POLICY.md](/docs/readiness/PRODUCTION_DEPLOY_EXCEPTION_POLICY.md)<br>[CLAUDE.md](/CLAUDE.md)<br>[T8](#third-party-and-platform-records) | A process and exception form exist; the latest production deploy run failed. | Not in 24h |
 | A.6.2.6 | AI operation and monitoring | **Partial** | production | [SENTRY_SETUP_2026_08_20.md](/docs/readiness/SENTRY_SETUP_2026_08_20.md)<br>[FARO_OBSERVABILITY_CLOSEOUT_2026_11_26.md](/docs/readiness/FARO_OBSERVABILITY_CLOSEOUT_2026_11_26.md) | Errors are tracked, not AI quality. | R10 |
 | A.6.2.7 | Technical documentation | **Partial** | repository | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md) | One model card; none for the live AI features. | R15 |
@@ -301,7 +309,7 @@ Also found:
 | CC4.1 | Controls checked on an ongoing basis | **Met** | CI | [security.yml](/.github/workflows/security.yml)<br>[05_ENTERPRISE_READINESS.md](/docs/audit/05_ENTERPRISE_READINESS.md)<br>[SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md](/docs/readiness/SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md)<br>[T2](#third-party-and-platform-records), [T3](#third-party-and-platform-records) | Scans ran on 23 December, and a self-audit was made in August. |  |
 | CC4.2 | Weaknesses reported and corrected | **Met** | repository | [SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md](/docs/readiness/SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md)<br>[GAP_CLOSURE_CLOSEOUT_2026_12_16.md](/docs/readiness/GAP_CLOSURE_CLOSEOUT_2026_12_16.md)<br>[NEXT_16_3_5_RCE_ALERT_FIX_CLOSEOUT_2026_09_27.md](/docs/readiness/NEXT_16_3_5_RCE_ALERT_FIX_CLOSEOUT_2026_09_27.md)<br>[T3](#third-party-and-platform-records) | Findings have recorded decisions, fixes and tests. Some findings remain open. |  |
 | CC5.1 | Controls chosen to reduce risk | **Partial** | repository | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[CLAUDE.md](/CLAUDE.md) | Controls exist without a full risk-to-control map. | R03 |
-| CC5.2 | Technology controls | **Partial** | CI | [security.yml](/.github/workflows/security.yml)<br>[CLAUDE.md](/CLAUDE.md)<br>[T2](#third-party-and-platform-records), [T10](#third-party-and-platform-records) | All six required checks can now block a merge. The tenant isolation tests still report without blocking. | R17 |
+| CC5.2 | Technology controls | **Met** | CI | [security.yml](/.github/workflows/security.yml)<br>[CLAUDE.md](/CLAUDE.md)<br>[T2](#third-party-and-platform-records), [T10](#third-party-and-platform-records)<br>[ci.yml](/.github/workflows/ci.yml)<br>[blocked run 1](https://github.com/axxess-triaxis/AXXESSTRIAXIS/actions/runs/51423774777)<br>[blocked run 2](https://github.com/axxess-triaxis/AXXESSTRIAXIS/actions/runs/51428938003) | All six required checks block a merge. One of them runs the full test suite, including the tenant isolation tests, and it failed on two real pull requests when tests failed. The last 25 merges all passed it. The separate isolation job is an extra signal that does not block. One automation app is allowed to bypass the rules. | R17 |
 | CC5.3 | Policies put into practice | **Partial** | repository | [CLAUDE.md](/CLAUDE.md)<br>[TEST_GOVERNANCE.md](/docs/readiness/TEST_GOVERNANCE.md)<br>[SECURITY_POLICY.md](SECURITY_POLICY.md) | Strong for engineering. The founder approved a short security policy on 2026-12-24. Not all of it is practised yet. | R01 |
 | CC6.1 | Logical access | **Partial** | production | [TWO_TENANT_ISOLATION_HARNESS_EXECUTION_2026_08_12.md](/docs/readiness/TWO_TENANT_ISOLATION_HARNESS_EXECUTION_2026_08_12.md)<br>[ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md](/docs/readiness/ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md)<br>[API_ROLE_CHECKS_CLOSEOUT_2026_11_06.md](/docs/readiness/API_ROLE_CHECKS_CLOSEOUT_2026_11_06.md)<br>[T4](#third-party-and-platform-records), [T6](#third-party-and-platform-records) | A live isolation test passed on 12 August. The 6 November fixes are founder-stated as applied to production; source artifact needed. | R19 |
 | CC6.2 | Adding and removing users | **Partial** | local | [ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md](/docs/readiness/ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md) | Built and tested locally. Founder-stated as applied to production; source artifact needed. | R19 |
@@ -309,7 +317,7 @@ Also found:
 | CC6.4 | Physical access | **Partial** | inherited | [SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md](/docs/readiness/SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md)<br>[V1](#third-party-and-platform-records), [V2](#third-party-and-platform-records), [V3](#third-party-and-platform-records) | Left to hosting providers, who publish assurance pages. Their reports have not been obtained or reviewed. | R05 |
 | CC6.5 | Disposal of data and assets | **Gap** | design | [route.ts](/src/app/api/account/deletion-request/route.ts)<br>[FOUNDER_QUESTIONS.md](/docs/audit/FOUNDER_QUESTIONS.md) | Requests are recorded and planned. No completed disposal record was found. | R14 |
 | CC6.6 | Protection from outside threats | **Partial** | production | [SECURITY.md](/SECURITY.md) | Several controls exist. Known gaps are listed in the security page. | R17 |
-| CC6.7 | Protection of data in transit | **Partial** | production | [SECURITY.md](/SECURITY.md)<br>[05_ENTERPRISE_READINESS.md](/docs/audit/05_ENTERPRISE_READINESS.md)<br>[V1](#third-party-and-platform-records), [V2](#third-party-and-platform-records) | Relies on hosting defaults; no dated check was found. | R17 |
+| CC6.7 | Protection of data in transit | **Partial** | production | [SECURITY.md](/SECURITY.md)<br>[05_ENTERPRISE_READINESS.md](/docs/audit/05_ENTERPRISE_READINESS.md)<br>[V1](#third-party-and-platform-records), [V2](#third-party-and-platform-records) | A dated check on 2026-12-24 covered five public addresses. All have valid certificates and support current encryption. Some settings need tightening; detail withheld. | R17 |
 | CC6.8 | Unwanted or malicious software | **Partial** | CI | [security.yml](/.github/workflows/security.yml)<br>[DEPENDENCY_POLICY.md](/docs/readiness/DEPENDENCY_POLICY.md)<br>[T2](#third-party-and-platform-records) | Dependency, code and secret scans run and block. A test package with a critical flaw was refused. Known weaknesses are still open; detail withheld. | R17 |
 | CC7.1 | Weaknesses detected | **Met** | CI | [security.yml](/.github/workflows/security.yml)<br>[SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md](/docs/readiness/SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md)<br>[NEXT_16_3_5_RCE_ALERT_FIX_CLOSEOUT_2026_09_27.md](/docs/readiness/NEXT_16_3_5_RCE_ALERT_FIX_CLOSEOUT_2026_09_27.md)<br>[T2](#third-party-and-platform-records), [T3](#third-party-and-platform-records) | Scans run on changes and have led to recorded fixes. Open findings remain; detail withheld. |  |
 | CC7.2 | Unusual activity monitored | **Partial** | production | [SENTRY_SETUP_2026_08_20.md](/docs/readiness/SENTRY_SETUP_2026_08_20.md)<br>[FARO_OBSERVABILITY_CLOSEOUT_2026_11_26.md](/docs/readiness/FARO_OBSERVABILITY_CLOSEOUT_2026_11_26.md) | Error tracking only; no security alerting record found. | R10 |
