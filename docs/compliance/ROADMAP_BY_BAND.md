@@ -1,8 +1,8 @@
 # Roadmap by completion band
 
-Version 1.5, 24 December 2026. Updated for version 1.6 of the gap assessment. Self-assessed, with AI help. Not independent.
+Version 1.6, 24 December 2026. Updated for version 1.7 of the gap assessment. Self-assessed, with AI help. Not independent.
 
-It sorts the 115 Partial rows into four bands, then sets the order for closing them. The 17 Gap rows come last. The same data is in [PARTIAL_BANDS.csv](PARTIAL_BANDS.csv).
+It sorts the 114 Partial rows into four bands, then sets the order for closing them. The 17 Gap rows come last. The same data is in [PARTIAL_BANDS.csv](PARTIAL_BANDS.csv).
 
 ## How the percentage is worked out
 
@@ -26,23 +26,23 @@ Each row gets up to 25 points on each of four tests: 0 for no, 12.5 for in part 
 |---|---|---|---|---|---|
 | D | Above 75% | 6 | 5 | 1 | 0 |
 | C | Above 50%, up to 75% | 25 | 21 | 3 | 1 |
-| B | Above 25%, up to 50% | 51 | 37 | 9 | 5 |
+| B | Above 25%, up to 50% | 50 | 36 | 9 | 5 |
 | A | Up to 25% | 33 | 23 | 4 | 6 |
-| **All** | | **115** | **86** | **17** | **12** |
+| **All** | | **114** | **85** | **17** | **12** |
 
-The average across the 115 rows is 46%.
+The average across the 114 rows is 46%.
 
 ## Order of work
 
 | Stage | Close | Work on at the same time | Move on when | Met rows if all close |
 |---|---|---|---|---|
-| 1 | D | C | Every D row that does not need another person is Met | 23 |
-| 2 | C | B | The same for C | 44 |
+| 1 | D | C | Every D row that does not need another person is Met | 24 |
+| 2 | C | B | The same for C | 45 |
 | 3 | B | A | The same for B | 81 |
 | 4 | As much of A as possible | Rows waiting on people or time | No A row is left that the founder and Claude can close | 104 |
 | 5 | Turn the 17 gaps into Partial | Rows waiting on people or time | Each gap has a real first record | 104 |
 
-The last column starts from 18 Met. It is a ceiling, not a forecast: it assumes every founder step is done and every record passes its check. No target dates are set yet. The founder sets them.
+The last column starts from 19 Met. It is a ceiling, not a forecast: it assumes every founder step is done and every record passes its check. No target dates are set yet. The founder sets them.
 
 ## Rules
 
@@ -55,7 +55,7 @@ The last column starts from 18 Met. It is a ceiling, not a forecast: it assumes 
 
 | Ref | Topic | % | Written | Coverage | Checked | Used | What closes it | Depends on |
 |---|---|---|---|---|---|---|---|---|
-| MAP 1.5 | Risk tolerance set | 87.5% | 25 | 25 | 25 | 12.5 | Set target dates for the 12 High risks | Founder and Claude |
+| MAP 1.5 | Risk tolerance set | 87.5% | 25 | 25 | 25 | 12.5 | Finish treating the first High risk and record the result | Founder and Claude |
 | MAP 5.1 | Likelihood and size of impact | 87.5% | 25 | 25 | 25 | 12.5 | Sign the impact assessment for knowledge answers | Founder and Claude |
 | MEASURE 1.1 | Metrics chosen for main risks | 87.5% | 25 | 25 | 25 | 12.5 | Take a first reading of the unmeasured targets | Founder and Claude |
 | CC2.3 | External communication | 87.5% | 25 | 25 | 25 | 12.5 | Record the dated customer notice, without customer details | Founder and Claude |
@@ -79,7 +79,7 @@ The last column starts from 18 Met. It is a ceiling, not a forecast: it assumes 
 | CC6.8 | Unwanted or malicious software | 75% | 25 | 12.5 | 25 | 12.5 | Close or accept the open dependency weaknesses | Founder and Claude |
 | GOVERN 1.3 | Effort scaled to risk | 62.5% | 25 | 12.5 | 12.5 | 12.5 | Finish the first High risk treatment and record the effort against its band | Founder and Claude |
 | MEASURE 2.7 | Security and resilience evaluated | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Test hostile instructions against a live model | Founder and Claude |
-| MANAGE 1.3 | Response to high risks planned | 62.5% | 25 | 25 | 0 | 12.5 | Set target dates in the treatment plan | Founder and Claude |
+| MANAGE 1.2 | Treatment ranked by risk | 62.5% | 25 | 12.5 | 12.5 | 12.5 | Set target dates for the four Medium risks being treated | Founder and Claude |
 | MANAGE 4.2 | Continual improvement | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Decide on the newer retrieval in production and record why | Founder and Claude |
 | Clause 10 | Corrective action and improvement | 62.5% | 12.5 | 12.5 | 12.5 | 25 | Review the corrective action log once and record the result | Founder and Claude |
 | A.6.2.8 | AI event logs | 62.5% | 12.5 | 25 | 25 | 0 | Check a sample of live AI logs for completeness | Founder and Claude |
@@ -102,7 +102,6 @@ The last column starts from 18 Met. It is a ceiling, not a forecast: it assumes 
 | MAP 2.1 | Tasks and methods defined | 50% | 12.5 | 25 | 12.5 | 0 | Confirm the task and method for each of the 9 AI uses | Founder and Claude |
 | MEASURE 2.6 | Safety evaluated | 50% | 12.5 | 12.5 | 12.5 | 12.5 | Set a target for declining unsupported answers and meet it | Founder and Claude |
 | MEASURE 2.10 | Privacy risk examined | 50% | 12.5 | 12.5 | 25 | 0 | Complete one test privacy request from start to finish | Founder and Claude |
-| MANAGE 1.2 | Treatment ranked by risk | 50% | 25 | 12.5 | 0 | 12.5 | Add target dates and rank the treatments | Founder and Claude |
 | MANAGE 2.2 | Value of live systems sustained | 50% | 12.5 | 12.5 | 12.5 | 12.5 | Finish the hosting move and record a successful production deploy | Founder and Claude |
 | MANAGE 2.3 | Response to unknown risks | 50% | 12.5 | 12.5 | 0 | 25 | Extend the incident procedure and rehearse it once | Founder and Claude |
 | MANAGE 2.4 | Ability to switch AI off | 50% | 12.5 | 12.5 | 25 | 0 | Build one switch that stops all agents and test it | Founder and Claude |

@@ -22,7 +22,7 @@ MAP 1.1,"Purpose, users and context",NIST AI RMF,MAP,Partial,B,50.0,12.5,25.0,12
 MAP 1.2,Varied expertise in context setting,NIST AI RMF,MAP,Gap,Gap,0,0,0,0,0,Record outside expertise used when setting the context of one AI use,Another person,5,37.5
 MAP 1.3,Mission and AI goals,NIST AI RMF,MAP,Partial,A,25.0,12.5,12.5,0.0,0.0,Approve responsible AI goals with an owner,Founder and Claude,4,
 MAP 1.4,Business value defined,NIST AI RMF,MAP,Partial,A,25.0,12.5,12.5,0.0,0.0,State the value expected from each AI use and how it is measured,Founder and Claude,4,
-MAP 1.5,Risk tolerance set,NIST AI RMF,MAP,Partial,D,87.5,25.0,25.0,25.0,12.5,Set target dates for the 12 High risks,Founder and Claude,1,
+MAP 1.5,Risk tolerance set,NIST AI RMF,MAP,Partial,D,87.5,25.0,25.0,25.0,12.5,Finish treating the first High risk and record the result,Founder and Claude,1,
 MAP 1.6,Requirements drawn from users,NIST AI RMF,MAP,Partial,B,37.5,12.5,12.5,0.0,12.5,Add social effects to the requirements for each high-tier use,Founder and Claude,3,
 MAP 2.1,Tasks and methods defined,NIST AI RMF,MAP,Partial,B,50.0,12.5,25.0,12.5,0.0,Confirm the task and method for each of the 9 AI uses,Founder and Claude,3,
 MAP 2.2,Limits and oversight documented,NIST AI RMF,MAP,Partial,B,37.5,12.5,12.5,12.5,0.0,Publish limits and oversight for every live AI feature,Founder and Claude,3,
@@ -59,8 +59,8 @@ MEASURE 4.1,Measurement tied to context with experts,NIST AI RMF,MEASURE,Gap,Gap
 MEASURE 4.2,Results checked by domain experts,NIST AI RMF,MEASURE,Gap,Gap,0,0,0,0,0,Have a native speaker check a sample of results,Another person,5,50.0
 MEASURE 4.3,Improvement or decline measured,NIST AI RMF,MEASURE,Met,Met,,,,,,,,,
 MANAGE 1.1,Decision to proceed or stop,NIST AI RMF,MANAGE,Partial,B,37.5,12.5,12.5,0.0,12.5,Record a proceed or stop decision for each AI use,Founder and Claude,3,
-MANAGE 1.2,Treatment ranked by risk,NIST AI RMF,MANAGE,Partial,B,50.0,25.0,12.5,0.0,12.5,Add target dates and rank the treatments,Founder and Claude,3,
-MANAGE 1.3,Response to high risks planned,NIST AI RMF,MANAGE,Partial,C,62.5,25.0,25.0,0.0,12.5,Set target dates in the treatment plan,Founder and Claude,2,
+MANAGE 1.2,Treatment ranked by risk,NIST AI RMF,MANAGE,Partial,C,62.5,25.0,12.5,12.5,12.5,Set target dates for the four Medium risks being treated,Founder and Claude,2,
+MANAGE 1.3,Response to high risks planned,NIST AI RMF,MANAGE,Met,Met,,,,,,,,,
 MANAGE 1.4,Remaining risk documented,NIST AI RMF,MANAGE,Partial,B,37.5,12.5,12.5,0.0,12.5,Record the remaining risk for each AI use,Founder and Claude,3,
 MANAGE 2.1,Resources and non-AI options considered,NIST AI RMF,MANAGE,Partial,A,25.0,12.5,12.5,0.0,0.0,Compare a non-AI option for each high-tier use,Founder and Claude,4,
 MANAGE 2.2,Value of live systems sustained,NIST AI RMF,MANAGE,Partial,B,50.0,12.5,12.5,12.5,12.5,Finish the hosting move and record a successful production deploy,Founder and Claude,3,
