@@ -1,6 +1,6 @@
 # Risk criteria
 
-Version 2.0, 24 December 2026. Adds decisions for the 8 Medium and Low risks, so all 20 now have one. Records the founder's approval of the risk tolerance, the likelihood and impact scales, and the scoring rules. Self-assessed by the person who built the system, with AI help. Not independent.
+Version 2.1, 24 December 2026. Adds target dates for the 12 High risks. All 20 risks have a decision. Records the founder's approval of the risk tolerance, the likelihood and impact scales, and the scoring rules. Self-assessed by the person who built the system, with AI help. Not independent.
 
 **Status: tolerance, scales and scoring rules approved by the founder on 24 December 2026.** All 20 risks have a founder decision. Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
 
@@ -15,6 +15,7 @@ Version 2.0, 24 December 2026. Adds decisions for the 8 Medium and Low risks, so
 | The five scoring rules | Approved by the founder, 24 December 2026 |
 | Owner and decision for the 12 High risks | Decided by the founder, 24 December 2026 |
 | Owner and decision for the 8 Medium and Low risks | Decided by the founder, 24 December 2026 |
+| Target dates for the 12 High risks | Approved by the founder, 24 December 2026 |
 
 These approvals were given in the working session that produced this document. When the tolerance took effect, no risk was scored Critical, so no feature had to stop or be restricted. No code enforces these rules; people apply them.
 
@@ -81,18 +82,18 @@ July used labels with no numbers, so a change of band may come from the new scal
 
 | Date | Risk | Score | Decision | Owner | What it means now | Target date |
 |---|---|---|---|---|---|---|
-| 24 December 2026 | J11: Sensitive text reaches an outside model or a log | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Stage 1 of 3 was merged the same day and is tested in CI only. The lane is now Treating and the score is unchanged | Not set |
-| 24 December 2026 | N01: The assistant answers when the documents do not hold the answer | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. No target for declining to answer is set yet, so the score and lane are unchanged | Not set |
-| 24 December 2026 | J04: Permission is withdrawn while an approved action is still waiting | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The fix is deployed, but no live test with a withdrawn key is recorded, so the score and lane are unchanged | Not set |
-| 24 December 2026 | N05: The service stops because hosting or a model is on a free tier | 15 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The hosting move is not finished, so the score and lane are unchanged | Not set |
-| 24 December 2026 | J05b: One customer sees another's data through an agent | 15 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Outside agents have not been tested live with two companies, so the score and lane are unchanged | Not set |
-| 24 December 2026 | J02: Agent is given more access than it needs | 12 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a recorded live refusal of a disabled tool, so the score and lane are unchanged | Not set |
-| 24 December 2026 | J09: AI acts without the user's consent | 12 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The founder still has to decide whether creating a task needs confirmation, so the score and lane are unchanged | Not set |
-| 24 December 2026 | N02: Protection is weaker in Indian languages than in English | 12 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs the bias report and native-speaker review, so the score and lane are unchanged | Not set |
-| 24 December 2026 | N06: Hard to measure: people trust AI answers too much | 12 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a monthly reading of the proxy measure, so the score and lane are unchanged | Not set |
-| 24 December 2026 | J12: A connection looks live but its credentials have failed | 10 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a scheduled settings check, so the score and lane are unchanged | Not set |
-| 24 December 2026 | N04: Fraud: one person can both request and approve | 10 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a second person to sample approvals. None has been found yet, so the score and lane are unchanged | Not set |
-| 24 December 2026 | J05a: One customer sees another's data in the web app | 5 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The control is proven live. Needs the test repeated after the hosting move, so the score and lane are unchanged | Not set |
+| 24 December 2026 | J11: Sensitive text reaches an outside model or a log | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Stage 1 of 3 was merged the same day and is tested in CI only. The lane is now Treating and the score is unchanged | 2027-02-12 |
+| 24 December 2026 | N01: The assistant answers when the documents do not hold the answer | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. No target for declining to answer is set yet, so the score and lane are unchanged | 2027-01-29 |
+| 24 December 2026 | J04: Permission is withdrawn while an approved action is still waiting | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The fix is deployed, but no live test with a withdrawn key is recorded, so the score and lane are unchanged | 2027-01-22 |
+| 24 December 2026 | N05: The service stops because hosting or a model is on a free tier | 15 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The hosting move is not finished, so the score and lane are unchanged | 2027-01-15 |
+| 24 December 2026 | J05b: One customer sees another's data through an agent | 15 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Outside agents have not been tested live with two companies, so the score and lane are unchanged | 2027-01-22 |
+| 24 December 2026 | J02: Agent is given more access than it needs | 12 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a recorded live refusal of a disabled tool, so the score and lane are unchanged | 2027-01-22 |
+| 24 December 2026 | J09: AI acts without the user's consent | 12 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The founder still has to decide whether creating a task needs confirmation, so the score and lane are unchanged | 2027-01-08 |
+| 24 December 2026 | N02: Protection is weaker in Indian languages than in English | 12 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs the bias report and native-speaker review, so the score and lane are unchanged | 2027-03-31 |
+| 24 December 2026 | N06: Hard to measure: people trust AI answers too much | 12 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a monthly reading of the proxy measure, so the score and lane are unchanged | 2027-02-26 |
+| 24 December 2026 | J12: A connection looks live but its credentials have failed | 10 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a scheduled settings check, so the score and lane are unchanged | 2027-01-29 |
+| 24 December 2026 | N04: Fraud: one person can both request and approve | 10 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Needs a second person to sample approvals. None has been found yet, so the score and lane are unchanged | 2027-03-31 |
+| 24 December 2026 | J05a: One customer sees another's data in the web app | 5 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The control is proven live. Needs the test repeated after the hosting move, so the score and lane are unchanged | 2027-01-29 |
 | 24 December 2026 | J01: Agent key is leaked | 8 Medium | Treat | Founder | Needs a real test key revoked live. The score and lane are unchanged | Not set |
 | 24 December 2026 | J03: Agent action leaves no audit record | 9 Medium | Treat | Founder | Needs the live audit rows for one agent run. The score and lane are unchanged | Not set |
 | 24 December 2026 | J06: Outside assistants do not work as described | 6 Medium | Treat | Founder | Needs a test with one real assistant, or the claim removed. The score and lane are unchanged | Not set |

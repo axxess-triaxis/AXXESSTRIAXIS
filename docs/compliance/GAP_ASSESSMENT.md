@@ -1,6 +1,6 @@
 # Gap assessment
 
-Version 1.6, updated 2026-12-24. Versions 1.0 to 1.5 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
+Version 1.7, updated 2026-12-24. Versions 1.0 to 1.6 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
 
 This is a **self-assessment**, drafted with Claude Code for the person who built the system. It is not independent, it is not an audit, and it makes no claim of conformity with any framework. Every status is a claim to be tested again in the control matrix.
 
@@ -8,11 +8,11 @@ This is a **self-assessment**, drafted with Claude Code for the person who built
 
 | Framework | Met | Partial | Gap | Not applicable | Total |
 |---|---|---|---|---|---|
-| NIST AI RMF 1.0 | 9 | 54 | 9 | 0 | 72 |
+| NIST AI RMF 1.0 | 10 | 53 | 9 | 0 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 0 | 7 |
 | ISO/IEC 42001 Annex A | 3 | 31 | 4 | 0 | 38 |
 | SOC 2 Security | 6 | 24 | 3 | 0 | 33 |
-| **All** | **18** | **115** | **17** | **0** | **150** |
+| **All** | **19** | **114** | **17** | **0** | **150** |
 
 The [baseline of 24 December 2026](BASELINE_2026_12_24.md) was 12 Met, 120 Partial and 18 Gap. Results are compared with it.
 
@@ -24,6 +24,12 @@ NIST AI RMF by function:
 | Map | 1 | 15 | 2 | 18 |
 | Measure | 5 | 13 | 4 | 22 |
 | Manage | 0 | 13 | 0 | 13 |
+
+## What changed in version 1.7
+
+- **MANAGE 1.3 moved from Partial to Met.** The founder approved a target date for each of the 12 High risks. The row is about planning the response, not finishing it.
+- MANAGE 1.2 stays Partial until the four Medium risks being treated have dates.
+- MAP 1.5 stays Partial until the first High risk treatment is finished.
 
 ## What changed in version 1.6
 
@@ -77,6 +83,7 @@ NIST AI RMF by function:
 | Version 1.4 | 16 | 117 | 17 |
 | Version 1.5 | 17 | 116 | 17 |
 | Version 1.6 | 18 | 115 | 17 |
+| Version 1.7 | 19 | 114 | 17 |
 
 Rows moved: GOVERN 1.6, MAP 1.5, MEASURE 2.12, MEASURE 3.2, A.5.2, A.5.3, A.5.4, A.5.5, A.10.2, CC3.3, CC9.2.
 
@@ -192,7 +199,7 @@ Also found:
 | MAP 1.2 | Varied expertise in context setting | **Gap** | none | None found | No evidence found. | Not in 24h |
 | MAP 1.3 | Mission and AI goals | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Product goals are stated; goals for responsible AI are not. | R01 |
 | MAP 1.4 | Business value defined | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Tiers and positioning are defined, not value per AI use. | R02 |
-| MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](RISK_CRITERIA.md) | The founder approved the scales, scoring rules and a response for each score band on 2026-12-24, and used them to decide all 20 risks. Partial, because the High risk decisions have no target dates and no treatment has been completed. | R03 |
+| MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](RISK_CRITERIA.md) | The founder approved the scales, scoring rules and a response for each score band on 2026-12-24, and used them to decide all 20 risks. The High risks have target dates. Partial, because no High risk treatment has been completed. | R03 |
 | MAP 1.6 | Requirements drawn from users | **Partial** | repository | [EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md](/docs/readiness/EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md) | Pilot feedback became logged requirements; social effects were not considered. | R04 |
 | MAP 2.1 | Tasks and methods defined | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md) | Defined for retrieval, routing and the classifier; there is no complete list. | R02 |
 | MAP 2.2 | Limits and oversight documented | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[AI_GOVERNANCE.md](/docs/AI_GOVERNANCE.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md) | Limits are stated for the classifier and retrieval, not for every AI feature. | R15 |
@@ -229,8 +236,8 @@ Also found:
 | MEASURE 4.2 | Results checked by domain experts | **Gap** | none | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md) | The model card says native-speaker review is still awaited. | Not in 24h |
 | MEASURE 4.3 | Improvement or decline measured | **Met** | CI | [RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[T13](#third-party-and-platform-records) | Before and after figures are recorded for each change, including the ones that made results worse. |  |
 | MANAGE 1.1 | Decision to proceed or stop | **Partial** | CI | [RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md) | One weak change was dropped on the evidence; there is no go or no-go record per AI use. | R02 |
-| MANAGE 1.2 | Treatment ranked by risk | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md) | Severity is listed; actions are not ranked or dated. | R03 |
-| MANAGE 1.3 | Response to high risks planned | **Partial** | CI | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md](/docs/readiness/REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md)<br>[RISK_TREATMENT_PLAN.md](RISK_TREATMENT_PLAN.md) | Each of the 12 High risks has an action, a person and a finish test. No target dates are set. | R03 |
+| MANAGE 1.2 | Treatment ranked by risk | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[RISK_TREATMENT_PLAN.md](RISK_TREATMENT_PLAN.md) | The 12 High risks are scored, dated and ordered. Four Medium risks are also being treated and have no dates yet. | R03 |
+| MANAGE 1.3 | Response to high risks planned | **Met** | CI | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md](/docs/readiness/REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md)<br>[RISK_TREATMENT_PLAN.md](RISK_TREATMENT_PLAN.md)<br>[RISK_REGISTER.csv](RISK_REGISTER.csv) | Each of the 12 High risks has a response, an action, a person, a finish test and a target date the founder approved on 2026-12-24. Finishing the treatments is a separate step, and none is finished. | R03 |
 | MANAGE 1.4 | Remaining risk documented | **Partial** | repository | [ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md](/docs/readiness/ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md)<br>[REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md](/docs/readiness/REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md) | Recorded per change, not per AI system. | R04 |
 | MANAGE 2.1 | Resources and non-AI options considered | **Partial** | design | [MODEL_ROUTING.md](/docs/MODEL_ROUTING.md) | A rules-based fallback exists; alternatives are not assessed. | R04 |
 | MANAGE 2.2 | Value of live systems sustained | **Partial** | production | [LOCKFILE_DEPLOY_PIPELINE_INCIDENT_CLOSEOUT_2026_08_06.md](/docs/readiness/LOCKFILE_DEPLOY_PIPELINE_INCIDENT_CLOSEOUT_2026_08_06.md)<br>[SENTRY_SETUP_2026_08_20.md](/docs/readiness/SENTRY_SETUP_2026_08_20.md)<br>[T8](#third-party-and-platform-records) | Maintained until recently; the latest production deploy run failed. | Not in 24h |
