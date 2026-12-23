@@ -1,6 +1,6 @@
 # Gap assessment
 
-Version 1.5, updated 2026-12-24. Versions 1.0 to 1.4 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
+Version 1.6, updated 2026-12-24. Versions 1.0 to 1.5 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
 
 This is a **self-assessment**, drafted with Claude Code for the person who built the system. It is not independent, it is not an audit, and it makes no claim of conformity with any framework. Every status is a claim to be tested again in the control matrix.
 
@@ -11,8 +11,8 @@ This is a **self-assessment**, drafted with Claude Code for the person who built
 | NIST AI RMF 1.0 | 9 | 54 | 9 | 0 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 0 | 7 |
 | ISO/IEC 42001 Annex A | 3 | 31 | 4 | 0 | 38 |
-| SOC 2 Security | 5 | 25 | 3 | 0 | 33 |
-| **All** | **17** | **116** | **17** | **0** | **150** |
+| SOC 2 Security | 6 | 24 | 3 | 0 | 33 |
+| **All** | **18** | **115** | **17** | **0** | **150** |
 
 The [baseline of 24 December 2026](BASELINE_2026_12_24.md) was 12 Met, 120 Partial and 18 Gap. Results are compared with it.
 
@@ -24,6 +24,12 @@ NIST AI RMF by function:
 | Map | 1 | 15 | 2 | 18 |
 | Measure | 5 | 13 | 4 | 22 |
 | Manage | 0 | 13 | 0 | 13 |
+
+## What changed in version 1.6
+
+- **CC3.2 moved from Partial to Met.** The founder decided the last eight risks: treat J01, J03, J06 and N03, and accept J07, J08, J10 and N07. All 20 now have a decision and an owner.
+- MAP 1.5 stays Partial until the 12 High risks have target dates.
+- MEASURE 2.9 now has a link beside each answer in the code. It stays Partial until users can see it.
 
 ## What changed in version 1.5
 
@@ -70,6 +76,7 @@ NIST AI RMF by function:
 | Version 1.3 | 16 | 117 | 17 |
 | Version 1.4 | 16 | 117 | 17 |
 | Version 1.5 | 17 | 116 | 17 |
+| Version 1.6 | 18 | 115 | 17 |
 
 Rows moved: GOVERN 1.6, MAP 1.5, MEASURE 2.12, MEASURE 3.2, A.5.2, A.5.3, A.5.4, A.5.5, A.10.2, CC3.3, CC9.2.
 
@@ -185,7 +192,7 @@ Also found:
 | MAP 1.2 | Varied expertise in context setting | **Gap** | none | None found | No evidence found. | Not in 24h |
 | MAP 1.3 | Mission and AI goals | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Product goals are stated; goals for responsible AI are not. | R01 |
 | MAP 1.4 | Business value defined | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Tiers and positioning are defined, not value per AI use. | R02 |
-| MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](RISK_CRITERIA.md) | The founder approved the scales, scoring rules and a response for each score band on 2026-12-24. The founder has decided to treat all 12 High risks. Partial, because the decisions have no target dates and no treatment has been completed. | R03 |
+| MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](RISK_CRITERIA.md) | The founder approved the scales, scoring rules and a response for each score band on 2026-12-24, and used them to decide all 20 risks. Partial, because the High risk decisions have no target dates and no treatment has been completed. | R03 |
 | MAP 1.6 | Requirements drawn from users | **Partial** | repository | [EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md](/docs/readiness/EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md) | Pilot feedback became logged requirements; social effects were not considered. | R04 |
 | MAP 2.1 | Tasks and methods defined | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md) | Defined for retrieval, routing and the classifier; there is no complete list. | R02 |
 | MAP 2.2 | Limits and oversight documented | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[AI_GOVERNANCE.md](/docs/AI_GOVERNANCE.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md) | Limits are stated for the classifier and retrieval, not for every AI feature. | R15 |
@@ -210,7 +217,7 @@ Also found:
 | MEASURE 2.6 | Safety evaluated | **Partial** | CI | [RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[T5](#third-party-and-platform-records) | Abstention is measured and often weak on unanswerable questions; no wider safety tests. | R11 |
 | MEASURE 2.7 | Security and resilience evaluated | **Partial** | production | [TWO_TENANT_ISOLATION_HARNESS_EXECUTION_2026_08_12.md](/docs/readiness/TWO_TENANT_ISOLATION_HARNESS_EXECUTION_2026_08_12.md)<br>[16_RED_TEAM.md](/docs/audit/16_RED_TEAM.md)<br>[SECURITY.md](/SECURITY.md)<br>[T2](#third-party-and-platform-records), [T3](#third-party-and-platform-records), [T6](#third-party-and-platform-records)<br>[sourceText.ts](/src/services/ai/sourceText.ts) | A live two-tenant test passed on 12 August. Tests now show that document text is kept apart from instructions (#733). No live-model test or outside penetration test was found. | R11 |
 | MEASURE 2.8 | Transparency risks examined | **Met** | repository | [14_CLAIMS_REGISTER.md](/docs/audit/14_CLAIMS_REGISTER.md)<br>[UNSUPPORTED_OR_PARTIAL_CLAIMS.md](/docs/UNSUPPORTED_OR_PARTIAL_CLAIMS.md)<br>[SECURITY_WORDING_RECHECK_2026_12_24.md](SECURITY_WORDING_RECHECK_2026_12_24.md) | Claims were examined, corrected and rechecked against the code, including every product screen. Records are dated. | R06 |
-| MEASURE 2.9 | Outputs explained | **Partial** | CI | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[route.ts](/src/app/api/rag/review/route.ts)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[SYSTEM_CARD_KNOWLEDGE_ANSWERS.md](SYSTEM_CARD_KNOWLEDGE_ANSWERS.md) | An approved system card explains answers, confidence and limits for one use. It is not shown to users yet. | R15 |
+| MEASURE 2.9 | Outputs explained | **Partial** | CI | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[route.ts](/src/app/api/rag/review/route.ts)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[SYSTEM_CARD_KNOWLEDGE_ANSWERS.md](SYSTEM_CARD_KNOWLEDGE_ANSWERS.md) | An approved system card explains answers, confidence and limits for one use. A link beside each answer was merged in #735. It is not deployed yet. | R15 |
 | MEASURE 2.10 | Privacy risk examined | **Partial** | CI | [PRIVACY_DATA_MAP.md](/docs/PRIVACY_DATA_MAP.md)<br>[privacyEngine.ts](/src/privacy/privacyEngine.ts)<br>[route.ts](/src/app/api/account/deletion-request/route.ts) | Requests are recorded and planned; carrying them out is manual. | R04 |
 | MEASURE 2.11 | Fairness and bias evaluated | **Partial** | CI | [results.md](/workers/nlp-classifier/reports/results.md)<br>[MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md) | Results by language show weaker recall for Assamese (0.750) and Bengali (0.833) than English (1.000). Synthetic data, not a full bias test. | R12 |
 | MEASURE 2.12 | Environmental impact assessed | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md) | Sources of energy use and existing limits are described for one use. Nothing has been measured. | R04 |
@@ -303,7 +310,7 @@ Also found:
 | CC2.2 | Internal communication | **Partial** | repository | [CLAUDE.md](/CLAUDE.md)<br>[DECISION_OUTCOME_LEDGER.md](/docs/readiness/DECISION_OUTCOME_LEDGER.md) | Rules and decisions are recorded; there is no team to test it with. | Not in 24h |
 | CC2.3 | External communication | **Partial** | production | [SECURITY.md](/SECURITY.md)<br>[page.tsx](/src/app/privacy/page.tsx)<br>[SECURITY_WORDING_RECHECK_2026_12_24.md](SECURITY_WORDING_RECHECK_2026_12_24.md) | The security page is published and now matches the code. Notices to customers are founder-stated, with no record in the repository. | R06 |
 | CC3.1 | Clear objectives | **Partial** | design | [SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md](/docs/readiness/SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md) | Security criteria are named; objectives are not approved. | R03 |
-| CC3.2 | Risks identified and analysed | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[16_RED_TEAM.md](/docs/audit/16_RED_TEAM.md)<br>[RISK_REGISTER.csv](RISK_REGISTER.csv) | 20 risks, including fraud, are scored with approved likelihood and impact scales. Eight still need a decision. | R03 |
+| CC3.2 | Risks identified and analysed | **Met** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[16_RED_TEAM.md](/docs/audit/16_RED_TEAM.md)<br>[RISK_REGISTER.csv](RISK_REGISTER.csv)<br>[RISK_CRITERIA.md](RISK_CRITERIA.md) | 20 risks, including fraud, are scored with approved likelihood and impact scales. The founder has now recorded a decision and an owner for every one. Treatment is tracked under MANAGE 1.3. | R03 |
 | CC3.3 | Fraud risk considered | **Partial** | design | [RISK_REGISTER.csv](RISK_REGISTER.csv) | One fraud risk is scored: the same person can request and approve. The founder decided on 2026-12-24 to treat it, but nobody has been found to sample approvals. Other kinds of fraud are not covered. | R03 |
 | CC3.4 | Significant change assessed | **Partial** | repository | [DECISION_OUTCOME_LEDGER.md](/docs/readiness/DECISION_OUTCOME_LEDGER.md)<br>[CLAUDE.md](/CLAUDE.md) | Technical changes are recorded; their effect on risk is not rescored. | R03 |
 | CC4.1 | Controls checked on an ongoing basis | **Met** | CI | [security.yml](/.github/workflows/security.yml)<br>[05_ENTERPRISE_READINESS.md](/docs/audit/05_ENTERPRISE_READINESS.md)<br>[SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md](/docs/readiness/SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md)<br>[T2](#third-party-and-platform-records), [T3](#third-party-and-platform-records) | Scans ran on 23 December, and a self-audit was made in August. |  |

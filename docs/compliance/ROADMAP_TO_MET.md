@@ -1,6 +1,6 @@
 # Roadmap: Partial to Met
 
-Version 1.0, first issue. 24 December 2026. Self-assessed, with AI help. Not independent.
+Version 1.1, 24 December 2026. Self-assessed, with AI help. Not independent.
 
 This plan takes the Partial rows that are closest to Met first. It orders them by the smallest real record each one needs, not by percentage. The [band roadmap](ROADMAP_BY_BAND.md) covers every other row.
 
@@ -14,13 +14,13 @@ This plan takes the Partial rows that are closest to Met first. It orders them b
 
 | Step | What it needs | Who | Rows | Met if every row passes |
 |---|---|---|---|---|
-| 1 | Decisions only the founder can make | Founder | 13 | 30 |
+| 1 | Decisions only the founder can make | Founder | 12 | 30 |
 | 2 | One live check each | Founder runs, Claude records | 8 | 38 |
 | 3 | One exercise each | Claude prepares, founder takes part | 9 | 47 |
 | 4 | After the hosting move | Founder and Claude | 4 | 51 |
 | 5 | Needs time or another person | Second person, or a later review | 5 | 56 |
 
-Today: 17 Met, 116 Partial, 17 Gap. These 39 rows are the shortest route. The last column is a ceiling, not a forecast.
+Today: 18 Met, 115 Partial, 17 Gap. These 38 rows are the shortest route. The last column is a ceiling, not a forecast.
 
 ## Step 1: Decisions only the founder can make
 
@@ -28,8 +28,7 @@ Who: Founder.
 
 | Row | Record that would finish it |
 |---|---|
-| CC3.2 | Decide the 8 Medium and Low risks |
-| MAP 1.5 | Decide those 8 risks and set target dates for the 12 High risks |
+| MAP 1.5 | Set target dates for the 12 High risks |
 | MANAGE 1.3 | Set the 12 target dates in the treatment plan |
 | MANAGE 1.2 | Rank the treatments by score and date |
 | MAP 5.1 | Review and sign the impact assessment for knowledge answers |
