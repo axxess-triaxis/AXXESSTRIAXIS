@@ -1,6 +1,6 @@
-# Gap assessment: first pass
+# Gap assessment
 
-Version 1.0, first issue. Date: 2026-12-24. Evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
+Version 1.1, re-scored 2026-12-24. Version 1.0 was the first pass on the same day. Evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
 
 This is a **self-assessment**, drafted with Claude Code for the person who built the system. It is not independent, it is not an audit, and it makes no claim of conformity with any framework. Every status is a claim to be tested again in the control matrix.
 
@@ -8,20 +8,33 @@ This is a **self-assessment**, drafted with Claude Code for the person who built
 
 | Framework | Met | Partial | Gap | Not applicable | Total |
 |---|---|---|---|---|---|
-| NIST AI RMF 1.0 | 7 | 52 | 13 | 0 | 72 |
+| NIST AI RMF 1.0 | 7 | 56 | 9 | 0 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 0 | 7 |
-| ISO/IEC 42001 Annex A | 2 | 26 | 10 | 0 | 38 |
-| SOC 2 Security | 3 | 25 | 5 | 0 | 33 |
-| **All** | **12** | **109** | **29** | **0** | **150** |
+| ISO/IEC 42001 Annex A | 2 | 31 | 5 | 0 | 38 |
+| SOC 2 Security | 3 | 27 | 3 | 0 | 33 |
+| **All** | **12** | **120** | **18** | **0** | **150** |
 
 NIST AI RMF by function:
 
 | Function | Met | Partial | Gap | Total |
 |---|---|---|---|---|
-| Govern | 2 | 13 | 4 | 19 |
-| Map | 1 | 14 | 3 | 18 |
-| Measure | 4 | 12 | 6 | 22 |
+| Govern | 2 | 14 | 3 | 19 |
+| Map | 1 | 15 | 2 | 18 |
+| Measure | 4 | 14 | 4 | 22 |
 | Manage | 0 | 13 | 0 | 13 |
+
+## What changed in version 1.1
+
+11 rows moved from Gap to Partial, because draft documents now exist for them. **No row became Met.** The drafts are in pull requests that have not been merged, and the founder has not confirmed them.
+
+| | Met | Partial | Gap |
+|---|---|---|---|
+| Version 1.0 | 12 | 109 | 29 |
+| Version 1.1 | 12 | 120 | 18 |
+
+Rows moved: GOVERN 1.6, MAP 1.5, MEASURE 2.12, MEASURE 3.2, A.5.2, A.5.3, A.5.4, A.5.5, A.10.2, CC3.3, CC9.2.
+
+If a draft is rejected, its rows return to Gap. Rows that were already Partial keep their first-pass notes, even where a new draft adds to them.
 
 ## Risk board in Power BI
 
@@ -76,7 +89,7 @@ Framework sources: [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-fra
 
 | | Finding | Result | Proposed wording |
 |---|---|---|---|
-| a | AI use-case register | **Confirmed.** It appears only as an evidence label in `complianceEngine.ts` and in `docs/COMPLIANCE_ENGINE.md`. The engine itself is imported only by its test. | `docs/COMPLIANCE_ENGINE.md`: "The catalogue names the evidence each control would need. It is not connected to a live route, and not every item it names exists yet. There is no AI use-case register." |
+| a | AI use-case register | **Confirmed.** At the first pass it appeared only as an evidence label in `complianceEngine.ts` and in `docs/COMPLIANCE_ENGINE.md`. The engine itself is imported only by its test. | `docs/COMPLIANCE_ENGINE.md`: "The catalogue names the evidence each control would need. It is not connected to a live route, and not every item it names exists yet. The AI use-case register is a draft." |
 | b | Hash-chained audit log | **Confirmed.** `auditIntegrity.ts` is imported only by its test, and nothing was found that writes the hash columns. `SECURITY.md` and `docs/SECURITY_ARCHITECTURE.md` overstate this. | Both: "No row-level policy lets a signed-in user edit or delete an audit entry. A SHA-256 hash-chain module exists and is unit-tested, but it is not connected to audit writes, so the live log is not tamper-evident." |
 | c | Prompt registry | **Confirmed.** `src/services/aiGovernance/promptRegistry.ts` is imported only by its test, and no import of `src/services/ai/prompt-registry.ts` was found. | `docs/AI_GOVERNANCE.md`: "A prompt registry module and tables exist. Live prompts do not use them yet, so prompt version and approver are not recorded." |
 | d | Erasure and export | **Confirmed.** The routes store a request and a computed plan. Carrying it out is manual. `SECURITY.md` calls this "a real execution engine". | `SECURITY.md`: "Export and deletion requests are recorded with a computed plan. Staff have to carry out the plan by hand; automated execution is not built." |
@@ -98,10 +111,10 @@ Also found:
 
 ## Biggest gaps
 
-1. No impact assessment for any AI use.
-2. No AI use-case register.
+1. The only impact assessment is an unsigned draft for one AI use.
+2. The AI use-case register is a draft, with no confirmed owners or decisions.
 3. No independent review: 0 of the last 40 merged pull requests had an approval (T11).
-4. No supplier inventory or supplier risk review.
+4. The supplier inventory is a draft, and no assurance report has been read.
 5. Generated answers are not monitored for quality in production.
 
 ## NIST AI RMF 1.0
@@ -113,7 +126,7 @@ Also found:
 | GOVERN 1.3 | Effort scaled to risk | **Partial** | local | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md](/docs/readiness/AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md) | Critical agent tools need approval, but there are no written risk tolerance levels. | R03 |
 | GOVERN 1.4 | Risk process set out openly | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[CLAUDE.md](/CLAUDE.md) | A register and rules exist without a defined scoring method. | R03 |
 | GOVERN 1.5 | Monitoring and review planned | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[DECISION_OUTCOME_LEDGER.md](/docs/readiness/DECISION_OUTCOME_LEDGER.md) | The July risk register shows no later review. | R03 |
-| GOVERN 1.6 | AI system inventory | **Gap** | none | [COMPLIANCE_ENGINE.md](/docs/COMPLIANCE_ENGINE.md)<br>[complianceEngine.ts](/src/compliance/complianceEngine.ts) | "AI use-case register" appears only as an evidence label. No register was found. | R02 |
+| GOVERN 1.6 | AI system inventory | **Partial** | design | [AI_USE_CASE_REGISTER.csv](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/716) | A draft register lists 9 AI uses traced to code. Purpose, users, owners and decisions are not confirmed. | R02 |
 | GOVERN 1.7 | Safe decommissioning | **Gap** | none | None found | No procedure or record found. | R14 |
 | GOVERN 2.1 | Roles and lines of communication | **Partial** | design | [CLAUDE.md](/CLAUDE.md)<br>[HITL_AUDIT_PRS_353_365_2026_09_27.md](/docs/readiness/HITL_AUDIT_PRS_353_365_2026_09_27.md) | Roles are written down and one sample was checked, but one person holds every accountable role. | R01 |
 | GOVERN 2.2 | AI risk training | **Gap** | none | None found | No training record found. | Not in 24h |
@@ -131,7 +144,7 @@ Also found:
 | MAP 1.2 | Varied expertise in context setting | **Gap** | none | None found | No evidence found. | Not in 24h |
 | MAP 1.3 | Mission and AI goals | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Product goals are stated; goals for responsible AI are not. | R01 |
 | MAP 1.4 | Business value defined | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Tiers and positioning are defined, not value per AI use. | R02 |
-| MAP 1.5 | Risk tolerance set | **Gap** | none | [OPENAI_ADAPTER_AND_SPEND_GUARD_CLOSEOUT_2026_07_31.md](/docs/readiness/OPENAI_ADAPTER_AND_SPEND_GUARD_CLOSEOUT_2026_07_31.md) | Only a spend ceiling exists. There is no risk tolerance. | R03 |
+| MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/717) | Score bands and a response to each are proposed. The founder has not approved them. | R03 |
 | MAP 1.6 | Requirements drawn from users | **Partial** | repository | [EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md](/docs/readiness/EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md) | Pilot feedback became logged requirements; social effects were not considered. | R04 |
 | MAP 2.1 | Tasks and methods defined | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md) | Defined for retrieval, routing and the classifier; there is no complete list. | R02 |
 | MAP 2.2 | Limits and oversight documented | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[AI_GOVERNANCE.md](/docs/AI_GOVERNANCE.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md) | Limits are stated for the classifier and retrieval, not for every AI feature. | R15 |
@@ -159,10 +172,10 @@ Also found:
 | MEASURE 2.9 | Outputs explained | **Partial** | CI | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[route.ts](/src/app/api/rag/review/route.ts)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md) | Sources and confidence are returned, and one model card exists. | R15 |
 | MEASURE 2.10 | Privacy risk examined | **Partial** | CI | [PRIVACY_DATA_MAP.md](/docs/PRIVACY_DATA_MAP.md)<br>[privacyEngine.ts](/src/privacy/privacyEngine.ts)<br>[route.ts](/src/app/api/account/deletion-request/route.ts) | Requests are recorded and planned; carrying them out is manual. | R04 |
 | MEASURE 2.11 | Fairness and bias evaluated | **Partial** | CI | [results.md](/workers/nlp-classifier/reports/results.md)<br>[MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md) | Results by language show weaker recall for Assamese (0.750) and Bengali (0.833) than English (1.000). Synthetic data, not a full bias test. | R12 |
-| MEASURE 2.12 | Environmental impact assessed | **Gap** | none | None found | No evidence found. | R04 |
+| MEASURE 2.12 | Environmental impact assessed | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/718) | Sources of energy use and existing limits are described for one use. Nothing has been measured. | R04 |
 | MEASURE 2.13 | Test methods themselves tested | **Met** | CI | [RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[T13](#third-party-and-platform-records) | Deliberate breakages: 16 of 16 were caught. |  |
 | MEASURE 3.1 | Existing and new risks tracked | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md) | Tracked once, in July. | R03 |
-| MEASURE 3.2 | Hard-to-measure risks tracked | **Gap** | none | None found | No approach found. | R03 |
+| MEASURE 3.2 | Hard-to-measure risks tracked | **Partial** | design | [RISK_CRITERIA.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/717)<br>[RISK_REGISTER.csv](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/717) | One hard-to-measure risk has a proposed proxy measure. No reading has been taken. | R03 |
 | MEASURE 3.3 | Users can report and appeal | **Partial** | CI | [route.ts](/src/app/api/agents/feedback/route.ts)<br>[route.ts](/src/app/api/rag/review/route.ts) | Feedback and review routes exist; no appeal process and no record of use was found. | R08 |
 | MEASURE 4.1 | Measurement tied to context with experts | **Gap** | none | None found | No expert input found. | Not in 24h |
 | MEASURE 4.2 | Results checked by domain experts | **Gap** | none | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md) | The model card says native-speaker review is still awaited. | Not in 24h |
@@ -207,10 +220,10 @@ Also found:
 | A.4.4 | Tools documented | **Partial** | design | [DEPENDENCY_POLICY.md](/docs/readiness/DEPENDENCY_POLICY.md)<br>[LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md](/docs/readiness/LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md) | Spread over several files. | R05 |
 | A.4.5 | Computing resources documented | **Partial** | design | [CLAUDE.md](/CLAUDE.md) | Hosting state is described; there is no single inventory. | R05 |
 | A.4.6 | Human resources and skills documented | **Gap** | none | None found | No evidence found. | R13 |
-| A.5.2 | Impact assessment process | **Gap** | none | [SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md](/docs/readiness/SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md) | Named only as future work. | R04 |
-| A.5.3 | Impact assessments kept | **Gap** | none | None found | None found. | R04 |
-| A.5.4 | Impact on individuals and groups | **Gap** | none | None found | Not assessed. | R04 |
-| A.5.5 | Impact on society | **Gap** | none | None found | Not assessed. | R04 |
+| A.5.2 | Impact assessment process | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/718) | One draft shows the method and says when to repeat it. There is no approved process for all AI uses. | R04 |
+| A.5.3 | Impact assessments kept | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/718) | One draft is kept under version control. It is unsigned, and it covers one of 9 uses. | R04 |
+| A.5.4 | Impact on individuals and groups | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/718) | Benefits and harms by group are drafted for one use. No affected person has been consulted. | R04 |
+| A.5.5 | Impact on society | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/718) | Effects on society are drafted briefly for one use, without outside input. | R04 |
 | A.6.1.2 | Responsible development objectives | **Partial** | design | [AI_GOVERNANCE.md](/docs/AI_GOVERNANCE.md) | Goals are listed without measures or owners. | R01 |
 | A.6.1.3 | Responsible design and development process | **Met** | CI | [CLAUDE.md](/CLAUDE.md)<br>[TEST_GOVERNANCE.md](/docs/readiness/TEST_GOVERNANCE.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[GAP_CLOSURE_CLOSEOUT_2026_12_16.md](/docs/readiness/GAP_CLOSURE_CLOSEOUT_2026_12_16.md)<br>[T1](#third-party-and-platform-records), [T9](#third-party-and-platform-records) | Plan, test, review of evidence and closeout are defined, and recent work shows them being followed. Limit: no second person approves. |  |
 | A.6.2.2 | AI requirements and specification | **Partial** | repository | [RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md](/docs/readiness/RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md) | Acceptance criteria exist for retrieval; not for every AI feature. | R02 |
@@ -232,7 +245,7 @@ Also found:
 | A.9.2 | Responsible use process | **Partial** | CI | [AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md](/docs/readiness/AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md)<br>[REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md](/docs/readiness/REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md) | Agent approvals are defined; there are no rules for staff use. | R01 |
 | A.9.3 | Responsible use objectives | **Gap** | none | None found | None found. | R01 |
 | A.9.4 | Intended use | **Partial** | CI | [AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md](/docs/readiness/AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md)<br>[MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[prompt-classifier.ts](/src/services/ai/prompt-classifier.ts) | Tool limits are enforced in code; intended use is not stated per feature. | R02 |
-| A.10.2 | Responsibilities split with others | **Gap** | none | None found | No split of duties with model or hosting suppliers found. | R05 |
+| A.10.2 | Responsibilities split with others | **Partial** | design | [VENDOR_INVENTORY.csv](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/719) | A draft splits duties for 27 suppliers and services. Contracts and accounts were not checked. | R05 |
 | A.10.3 | Suppliers | **Partial** | design | [DEPENDENCY_POLICY.md](/docs/readiness/DEPENDENCY_POLICY.md)<br>[SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md](/docs/readiness/SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md)<br>[V1](#third-party-and-platform-records), [V2](#third-party-and-platform-records), [V3](#third-party-and-platform-records) | A supplier list is an open action in the September roadmap. | R05 |
 | A.10.4 | Customers | **Partial** | repository | [EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md](/docs/readiness/EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md)<br>[BETA_DISCLAIMER.md](/docs/BETA_DISCLAIMER.md) | Feedback is handled; customer duties are not set out. | R15 |
 
@@ -250,7 +263,7 @@ Also found:
 | CC2.3 | External communication | **Partial** | production | [SECURITY.md](/SECURITY.md)<br>[page.tsx](/src/app/privacy/page.tsx) | Published; the security page overstates two controls. | R06 |
 | CC3.1 | Clear objectives | **Partial** | design | [SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md](/docs/readiness/SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md) | Security criteria are named; objectives are not approved. | R03 |
 | CC3.2 | Risks identified and analysed | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[16_RED_TEAM.md](/docs/audit/16_RED_TEAM.md) | Useful, but without likelihood and out of date. | R03 |
-| CC3.3 | Fraud risk considered | **Gap** | none | None found | No fraud risk assessment found. | R03 |
+| CC3.3 | Fraud risk considered | **Partial** | design | [RISK_REGISTER.csv](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/717) | One fraud risk is scored: the same person can request and approve. There is no treatment decision, and other kinds of fraud are not covered. | R03 |
 | CC3.4 | Significant change assessed | **Partial** | repository | [DECISION_OUTCOME_LEDGER.md](/docs/readiness/DECISION_OUTCOME_LEDGER.md)<br>[CLAUDE.md](/CLAUDE.md) | Technical changes are recorded; their effect on risk is not rescored. | R03 |
 | CC4.1 | Controls checked on an ongoing basis | **Met** | CI | [security.yml](/.github/workflows/security.yml)<br>[05_ENTERPRISE_READINESS.md](/docs/audit/05_ENTERPRISE_READINESS.md)<br>[SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md](/docs/readiness/SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md)<br>[T2](#third-party-and-platform-records), [T3](#third-party-and-platform-records) | Scans ran on 23 December, and a self-audit was made in August. |  |
 | CC4.2 | Weaknesses reported and corrected | **Met** | repository | [SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md](/docs/readiness/SONARCLOUD_FINDINGS_REVIEW_2026_12_16.md)<br>[GAP_CLOSURE_CLOSEOUT_2026_12_16.md](/docs/readiness/GAP_CLOSURE_CLOSEOUT_2026_12_16.md)<br>[NEXT_16_3_5_RCE_ALERT_FIX_CLOSEOUT_2026_09_27.md](/docs/readiness/NEXT_16_3_5_RCE_ALERT_FIX_CLOSEOUT_2026_09_27.md)<br>[T3](#third-party-and-platform-records) | Findings have recorded decisions, fixes and tests. Some findings remain open. |  |
@@ -272,4 +285,4 @@ Also found:
 | CC7.5 | Recovery | **Partial** | design | [BACKUP_DR.md](/docs/BACKUP_DR.md)<br>[BACKUP_RESTORE_DRILL.md](/docs/BACKUP_RESTORE_DRILL.md) | Scripts exist. No completed restore drill was found. | R18 |
 | CC8.1 | Change management | **Partial** | CI | [CLAUDE.md](/CLAUDE.md)<br>[REPOSITORY_POLICY.md](/docs/REPOSITORY_POLICY.md)<br>[PRODUCTION_DEPLOY_EXCEPTION_POLICY.md](/docs/readiness/PRODUCTION_DEPLOY_EXCEPTION_POLICY.md)<br>[T1](#third-party-and-platform-records), [T10](#third-party-and-platform-records), [T11](#third-party-and-platform-records) | Pull requests and required checks are enforced; none of the last 40 merged pull requests had an approval. | R16 |
 | CC9.1 | Business disruption | **Partial** | design | [BACKUP_DR.md](/docs/BACKUP_DR.md) | Targets are proposed, not tested. | R18 |
-| CC9.2 | Supplier risk | **Gap** | none | [SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md](/docs/readiness/SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md) | Supplier list is still an open action. | R05 |
+| CC9.2 | Supplier risk | **Partial** | design | [VENDOR_INVENTORY.csv](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/719) | Suppliers are listed and 17 public pages were searched by script. No assurance report was read. | R05 |
