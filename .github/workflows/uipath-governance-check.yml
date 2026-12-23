@@ -1,0 +1,73 @@
+name: UiPath Governance Check
+
+# Runs the UiPath coded function in automation/uipath-governance-check with the free UiPath Python
+# SDK. It reads public files, changes nothing, and uses no UiPath account, secret or paid service.
+
+on:
+  pull_request:
+    paths:
+      - "automation/uipath-governance-check/**"
+      - ".github/workflows/uipath-governance-check.yml"
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: UiPath end-to-end run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: automation/uipath-governance-check
+    env:
+      UIPATH_TELEMETRY_ENABLED: "false"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install
+        run: uv sync --locked --no-build --no-install-project --python 3.12
+
+      - name: Tests
+        run: uv run --no-sync python -m unittest -v
+
+      - name: Run the bot through UiPath
+        run: uv run --no-sync uipath run main '{}' --output-file result.json
+
+      - name: Fail if the bot found a problem
+        run: |
+          python3 - <<'PY'
+          import json, os
+          result = json.load(open("result.json"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("```json\n" + json.dumps(result, indent=2) + "\n```\n")
+          print(json.dumps(result, indent=2))
+          raise SystemExit(0 if result["passed"] is True else 1)
+          PY
+
+      - name: Build the UiPath package
+        run: uv run --no-sync uipath pack
+
+      - name: Keep the result and package
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uipath-governance-check
+          path: |
+            automation/uipath-governance-check/result.json
+            automation/uipath-governance-check/.uipath/*.nupkg
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,6 @@
+.venv/
+.uipath/
+.env
+__pycache__/
+__uipath/
+result.json
