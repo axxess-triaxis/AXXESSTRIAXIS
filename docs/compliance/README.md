@@ -16,6 +16,8 @@ A self-assessment of AXXESS, an AI platform built and maintained by one person, 
 | **All** | **21** | **112** | **17** | **150** |
 
 **Last checked:** 2026-12-23 (UTC), by the [UiPath bot](/automation/uipath-governance-check/README.md). The records are complete and consistent, and nothing is overdue.
+
+**Next target date:** 2027-01-08, for J09 in the [treatment plan](RISK_TREATMENT_PLAN.md).
 <!-- gaps:end -->
 
 Where two statuses were arguable, the lower one was used. Twelve rows are Partial only because draft documents now exist. The first pass was 12 Met, 109 Partial and 29 Gap, and the baseline was 12, 120 and 18.
