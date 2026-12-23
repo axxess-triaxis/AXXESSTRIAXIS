@@ -1,5 +1,6 @@
 "use client";
 
+import { AnswerLimitsLink } from "../../../components/ai/AnswerLimitsLink";
 import { useState } from "react";
 import { AlertTriangle, Send } from "lucide-react";
 import { LoadingState } from "../../../components/feedback/LoadingState";
@@ -107,6 +108,7 @@ export function MobileAskAiScreen({ onCreateTaskFromAnswer }: MobileAskAiScreenP
             )}
           </div>
           <p className="text-xs text-[#5F6B73]">{answer.rationale}</p>
+          <AnswerLimitsLink />
 
           {answer.sources.length > 0 && (
             <div>

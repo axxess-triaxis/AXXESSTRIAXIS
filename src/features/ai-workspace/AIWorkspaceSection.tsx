@@ -36,6 +36,7 @@ import { tenantScopeFromUser } from "../../repositories/supabaseEnterpriseReposi
 import { useAnalytics } from "../../services/analytics";
 import { languageCoverage } from "../../services/nlp/modelRegistry";
 import { answerWithGovernedRag, type RagAnswer } from "../../services/rag/governedRag";
+import { AnswerLimitsLink } from "../../components/ai/AnswerLimitsLink";
 import { summarizeConfidenceExplanation } from "../../services/rag/confidenceExplanation";
 import {
   CalendarDays,
@@ -635,6 +636,7 @@ export const AIWorkspaceSection = () => {
                           Why this score: {summarizeConfidenceExplanation(ragAnswer.confidenceExplanation)}
                         </p>
                       )}
+                      <AnswerLimitsLink />
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <button onClick={() => void reviewAnswer("approved")} disabled={reviewing || !ragAnswer.aiOutputAuditId} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
                           {reviewing ? "Recording..." : "Approve action"}

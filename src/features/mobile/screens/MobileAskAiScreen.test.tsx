@@ -39,6 +39,7 @@ describe("MobileAskAiScreen (MN-2)", () => {
     await waitFor(() => expect(screen.getByText("Your pilot MOU with NE Health Mission is active through Q4.")).toBeInTheDocument());
     expect(screen.getByText("82% confidence")).toBeInTheDocument();
     expect(screen.getByText("MOU draft.pdf")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "How to read this answer" })).toHaveAttribute("href", expect.stringContaining("SYSTEM_CARD_KNOWLEDGE_ANSWERS.md"));
     expect(fetchMock).toHaveBeenCalledWith("/api/rag/query", expect.objectContaining({ method: "POST", credentials: "include" }));
   });
 
