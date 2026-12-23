@@ -147,8 +147,8 @@ const panelContent: Record<AdminPanelId, { title: string; description: string; a
   "audit-logs": {
     title: "Audit Logs",
     description: "Review and export tenant security, auth, document, workflow, and AI events.",
-    actions: ["Export CSV", "Verify hash chain", "Filter by category"],
-    evidence: ["security_audit_events", "integrity hash", "request id"],
+    actions: ["Export CSV", "Filter by category"],
+    evidence: ["audit_logs", "request id"],
   },
 };
 
