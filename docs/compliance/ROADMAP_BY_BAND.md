@@ -1,6 +1,6 @@
 # Roadmap by completion band
 
-Version 1.2, 24 December 2026. Updated for version 1.3 of the gap assessment. Self-assessed, with AI help. Not independent.
+Version 1.3, 24 December 2026. Updated for version 1.4 of the gap assessment. Self-assessed, with AI help. Not independent.
 
 It sorts the 117 Partial rows into four bands, then sets the order for closing them. The 17 Gap rows come last. The same data is in [PARTIAL_BANDS.csv](PARTIAL_BANDS.csv).
 
@@ -24,21 +24,21 @@ Each row gets up to 25 points on each of four tests: 0 for no, 12.5 for in part 
 
 | Band | Range | Rows | Can close with the founder and Claude | Needs another person | Needs records over time |
 |---|---|---|---|---|---|
-| D | Above 75% | 5 | 4 | 1 | 0 |
-| C | Above 50%, up to 75% | 27 | 23 | 3 | 1 |
-| B | Above 25%, up to 50% | 51 | 37 | 9 | 5 |
-| A | Up to 25% | 34 | 24 | 4 | 6 |
+| D | Above 75% | 7 | 6 | 1 | 0 |
+| C | Above 50%, up to 75% | 25 | 21 | 3 | 1 |
+| B | Above 25%, up to 50% | 52 | 38 | 9 | 5 |
+| A | Up to 25% | 33 | 23 | 4 | 6 |
 | **All** | | **117** | **88** | **17** | **12** |
 
-The average across the 117 rows is 45%.
+The average across the 117 rows is 46%.
 
 ## Order of work
 
 | Stage | Close | Work on at the same time | Move on when | Met rows if all close |
 |---|---|---|---|---|
-| 1 | D | C | Every D row that does not need another person is Met | 20 |
+| 1 | D | C | Every D row that does not need another person is Met | 22 |
 | 2 | C | B | The same for C | 43 |
-| 3 | B | A | The same for B | 80 |
+| 3 | B | A | The same for B | 81 |
 | 4 | As much of A as possible | Rows waiting on people or time | No A row is left that the founder and Claude can close | 104 |
 | 5 | Turn the 17 gaps into Partial | Rows waiting on people or time | Each gap has a real first record | 104 |
 
@@ -56,6 +56,8 @@ The last column starts from 16 Met. It is a ceiling, not a forecast: it assumes 
 | Ref | Topic | % | Written | Coverage | Checked | Used | What closes it | Depends on |
 |---|---|---|---|---|---|---|---|---|
 | MAP 1.5 | Risk tolerance set | 87.5% | 25 | 25 | 25 | 12.5 | Set target dates and decide the 8 Medium and Low risks | Founder and Claude |
+| MAP 5.1 | Likelihood and size of impact | 87.5% | 25 | 25 | 25 | 12.5 | Sign the impact assessment for knowledge answers | Founder and Claude |
+| MEASURE 1.1 | Metrics chosen for main risks | 87.5% | 25 | 25 | 25 | 12.5 | Take a first reading of the unmeasured targets | Founder and Claude |
 | CC2.3 | External communication | 87.5% | 25 | 25 | 25 | 12.5 | Record the dated customer notice, without customer details | Founder and Claude |
 | CC5.2 | Technology controls | 87.5% | 25 | 12.5 | 25 | 25 | Make the isolation tests block, or record why not | Founder and Claude |
 | CC6.1 | Logical access | 87.5% | 25 | 25 | 25 | 12.5 | Run the read-only production check and record the result | Founder and Claude |
@@ -68,30 +70,28 @@ The last column starts from 16 Met. It is a ceiling, not a forecast: it assumes 
 | GOVERN 3.2 | Human and AI roles defined | 75% | 25 | 25 | 25 | 0 | Complete the pending live walkthrough of the approval screen | Founder and Claude |
 | MAP 3.5 | Human oversight process defined | 75% | 25 | 25 | 25 | 0 | Record reviews of real AI answers in the review inbox | Founder and Claude |
 | MAP 4.2 | Controls on third-party parts | 75% | 12.5 | 12.5 | 25 | 25 | Check each supplier account's data settings and close the spending-limit gap | Founder and Claude |
-| MAP 5.1 | Likelihood and size of impact | 75% | 25 | 25 | 12.5 | 12.5 | Confirm the three proposed scores | Founder and Claude |
-| MEASURE 1.1 | Metrics chosen for main risks | 75% | 12.5 | 25 | 25 | 12.5 | Approve the targets and take a first reading | Founder and Claude |
-| MEASURE 2.5 | Validity and reliability shown | 75% | 25 | 25 | 12.5 | 12.5 | Approve the published limits, then retest with checked data | Founder and Claude |
+| MEASURE 2.5 | Validity and reliability shown | 75% | 25 | 25 | 12.5 | 12.5 | Retest with checked data | Founder and Claude |
+| MEASURE 2.9 | Outputs explained | 75% | 25 | 12.5 | 25 | 12.5 | Link the approved system card beside answers | Founder and Claude |
+| MANAGE 4.3 | Incidents tracked and communicated | 75% | 25 | 12.5 | 12.5 | 25 | Name the contacts and practise once | Founder and Claude |
 | A.6.2.4 | Verification and validation | 75% | 25 | 12.5 | 25 | 12.5 | Add tests for generated answers | Founder and Claude |
 | A.6.2.5 | AI deployment | 75% | 25 | 25 | 12.5 | 12.5 | Complete one successful production deploy with its record | Founder and Claude |
+| A.7.2 | Data for development | 75% | 25 | 12.5 | 25 | 12.5 | Decide the lawful basis and retention for lead discovery | Founder and Claude |
 | CC3.2 | Risks identified and analysed | 75% | 25 | 25 | 12.5 | 12.5 | Decide the 8 Medium and Low risks | Founder and Claude |
+| CC5.3 | Policies put into practice | 75% | 25 | 12.5 | 12.5 | 25 | Complete the first quarterly access review | Founder and Claude |
 | CC6.8 | Unwanted or malicious software | 75% | 25 | 12.5 | 25 | 12.5 | Close or accept the open dependency weaknesses | Founder and Claude |
 | GOVERN 1.3 | Effort scaled to risk | 62.5% | 25 | 12.5 | 12.5 | 12.5 | Finish the first High risk treatment and record the effort against its band | Founder and Claude |
 | MEASURE 2.7 | Security and resilience evaluated | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Add a prompt-injection test suite and record the result | Founder and Claude |
-| MEASURE 2.9 | Outputs explained | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Approve the system card and link it beside answers | Founder and Claude |
 | MANAGE 1.3 | Response to high risks planned | 62.5% | 25 | 25 | 0 | 12.5 | Set target dates in the treatment plan | Founder and Claude |
 | MANAGE 4.2 | Continual improvement | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Decide on the newer retrieval in production and record why | Founder and Claude |
-| MANAGE 4.3 | Incidents tracked and communicated | 62.5% | 12.5 | 12.5 | 12.5 | 25 | Approve the notice plan and name the contacts | Founder and Claude |
 | Clause 10 | Corrective action and improvement | 62.5% | 12.5 | 12.5 | 12.5 | 25 | Review the corrective action log once and record the result | Founder and Claude |
 | A.6.2.8 | AI event logs | 62.5% | 12.5 | 25 | 25 | 0 | Check a sample of live AI logs for completeness | Founder and Claude |
-| A.7.2 | Data for development | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Approve the data rules | Founder and Claude |
-| CC5.3 | Policies put into practice | 62.5% | 12.5 | 12.5 | 12.5 | 25 | Approve the drafted security policy | Founder and Claude |
 | CC6.2 | Adding and removing users | 62.5% | 12.5 | 25 | 25 | 0 | Record the production check and one add-and-remove test | Founder and Claude |
 | CC6.3 | Role-based access | 62.5% | 12.5 | 25 | 25 | 0 | Complete the first dated access review | Founder and Claude |
 | CC6.6 | Protection from outside threats | 62.5% | 12.5 | 12.5 | 12.5 | 25 | Close or accept the known gaps. Detail withheld | Founder and Claude |
 | GOVERN 2.1 | Roles and lines of communication | 62.5% | 25 | 12.5 | 12.5 | 12.5 | Name a second person for at least one accountable role | Another person |
 | A.7.4 | Data quality | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Get native-speaker review of the test sets | Another person |
 | CC2.2 | Internal communication | 62.5% | 25 | 12.5 | 0 | 25 | Test internal communication with a second person | Another person |
-| MEASURE 3.1 | Existing and new risks tracked | 62.5% | 25 | 25 | 0 | 12.5 | Review the register once more and record what changed | Repeated records over time |
+| MEASURE 3.1 | Existing and new risks tracked | 75% | 25 | 25 | 12.5 | 12.5 | Review the register again and record what changed | Repeated records over time |
 
 ## Stage 3: close B
 
@@ -133,6 +133,7 @@ The last column starts from 16 Met. It is a ceiling, not a forecast: it assumes 
 | A.6.2.7 | Technical documentation | 37.5% | 12.5 | 12.5 | 12.5 | 0 | Write technical notes for each live AI feature | Founder and Claude |
 | A.7.3 | Data acquisition | 37.5% | 12.5 | 12.5 | 0 | 12.5 | Record where the product's data comes from | Founder and Claude |
 | A.8.2 | Information for users | 37.5% | 12.5 | 12.5 | 0 | 12.5 | Show a clear AI notice beside every answer | Founder and Claude |
+| A.8.4 | Telling users about incidents | 37.5% | 25 | 12.5 | 0 | 0 | Name contacts and practise once | Founder and Claude |
 | A.10.3 | Suppliers | 37.5% | 12.5 | 25 | 0 | 0 | Confirm the supplier list and review the main suppliers | Founder and Claude |
 | MEASURE 2.11 | Fairness and bias evaluated | 50% | 12.5 | 12.5 | 12.5 | 12.5 | Publish the language bias report with native-speaker review | Another person |
 | A.3.2 | AI roles and responsibilities | 50% | 25 | 12.5 | 0 | 12.5 | Share at least one AI role with a second person | Another person |
@@ -168,7 +169,6 @@ The last column starts from 16 Met. It is a ceiling, not a forecast: it assumes 
 | A.5.3 | Impact assessments kept | 25% | 12.5 | 12.5 | 0 | 0 | Sign the first assessment and schedule the others | Founder and Claude |
 | A.6.1.2 | Responsible development objectives | 25% | 12.5 | 12.5 | 0 | 0 | Give each responsible AI goal a measure and an owner | Founder and Claude |
 | A.8.3 | Outside reporting of problems | 25% | 12.5 | 12.5 | 0 | 0 | Open a public route for reporting AI problems | Founder and Claude |
-| A.8.4 | Telling users about incidents | 25% | 12.5 | 12.5 | 0 | 0 | Approve the notice plan, name contacts and practise once | Founder and Claude |
 | A.10.2 | Responsibilities split with others | 25% | 12.5 | 12.5 | 0 | 0 | Check contracts and confirm who is responsible for what | Founder and Claude |
 | A.10.4 | Customers | 25% | 0 | 12.5 | 0 | 12.5 | Set out what customers must do when using AI features | Founder and Claude |
 | CC3.1 | Clear objectives | 25% | 12.5 | 12.5 | 0 | 0 | Approve security objectives | Founder and Claude |

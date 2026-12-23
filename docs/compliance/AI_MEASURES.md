@@ -1,6 +1,6 @@
 # AI measures and published limits
 
-Version 1.0, first issue. 24 December 2026. Targets marked proposed need the founder's approval. Self-assessed, with AI help. Not independent.
+Version 1.1, 24 December 2026. The founder approved the targets and the limits on 24 December 2026. Self-assessed, with AI help. Not independent.
 
 ## Measures for the main risks
 
@@ -8,11 +8,11 @@ Version 1.0, first issue. 24 December 2026. Targets marked proposed need the fou
 |---|---|---|---|---|
 | Wrong document found | Correct source in the top five | CI minimum, already enforced | 74 of 75 | CI, synthetic |
 | Another tenant's content shown | Leaks in the retrieval test | 0, already enforced | 0 | CI, synthetic |
-| N01: answers without support | Declined or flagged when no answer exists | 95%, proposed | 14 of 16 (88%) | CI, synthetic |
-| N01: unsupported wording | Sampled answers where every claim is in the sources | 95%, proposed | Not measured | None |
-| J09: agent acts without consent | Critical actions run without a confirmation | 0, proposed | Tested in CI; no live count | CI |
-| J02: agent uses a disabled tool | Refused calls to disabled tools | 100%, proposed | Tested in CI; no live count | CI |
-| Agent misuse through hostile text | Hostile instructions that led to an action | 0, proposed | Not measured | None |
+| N01: answers without support | Declined or flagged when no answer exists | 95%, approved | 14 of 16 (88%) | CI, synthetic |
+| N01: unsupported wording | Sampled answers where every claim is in the sources | 95%, approved | Not measured | None |
+| J09: agent acts without consent | Critical actions run without a confirmation | 0, approved | Tested in CI; no live count | CI |
+| J02: agent uses a disabled tool | Refused calls to disabled tools | 100%, approved | Tested in CI; no live count | CI |
+| Agent misuse through hostile text | Hostile instructions that led to an action | 0, approved | Not measured | None |
 | N06: too much trust | Share of reviewed answers that were changed or rejected | Track the trend first | Not measured | None |
 
 "Not measured" is a gap, not a pass.

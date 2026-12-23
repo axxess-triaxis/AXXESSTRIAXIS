@@ -1,6 +1,6 @@
 # Telling people about an incident
 
-Version 1.0, first issue. 24 December 2026. Draft for the founder's approval. It has not been used. Self-assessed, with AI help. Not independent.
+Version 1.1, 24 December 2026. Approved by the founder on 24 December 2026. It has not been used. Self-assessed, with AI help. Not independent.
 
 It adds to [the incident procedure](../INCIDENT_RESPONSE.md).
 
@@ -14,7 +14,7 @@ It adds to [the incident procedure](../INCIDENT_RESPONSE.md).
 
 An AI incident counts even when no data leaked. Examples are a harmful answer that was acted on, an action nobody approved, or an AI message sent to someone who opted out.
 
-**Proposed times:** a first notice within 24 hours of confirming a SEV1, then an update every day until it is fixed. These are targets, not legal advice.
+**Times:** a first notice within 24 hours of confirming a SEV1, then an update every day until it is fixed. These are targets, not legal advice.
 
 ## Notice
 
@@ -50,4 +50,4 @@ Anyone can report a security weakness privately through the repository's Securit
 
 ## Still needed
 
-Founder approval, named contacts, legal advice on deadlines, and one practice run.
+Named contacts, legal advice on deadlines, and one practice run.
