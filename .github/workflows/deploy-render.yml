@@ -1,0 +1,93 @@
+name: Deploy Render (staging)
+
+# Step 1 of the hosted Render deploy (docs/readiness/RENDER_FIREBASE_MIGRATION_PLAN_2026_12_01.md).
+# Deploys the current main to the three staging services in render.yaml through the shared
+# render-deploy workflow: guard, deploy hook, then poll /api/version until the live service reports
+# this run's commit. A run is green only when the new code is really serving.
+#
+# Started by hand on purpose. Render's free workspace has 500 build minutes a month, each site is its
+# own build, and when they run out Render stops all builds until the next month. Read the build times
+# of the first runs before adding a push trigger.
+#
+# The hook deploys the tip of main. If main moves between starting this run and Render picking up the
+# hook, the commit check fails even though a newer commit is live: start the run again.
+#
+# Needs one repo secret per site, the deploy hook URL from Render (service > Settings > Deploy Hook):
+#   RENDER_DEPLOY_HOOK_LANDING_STAGING, RENDER_DEPLOY_HOOK_INVESTOR_STAGING,
+#   RENDER_DEPLOY_HOOK_LITE_STAGING
+# Without its secret a job stops at the guard and nothing is deployed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Which staging site to deploy
+        type: choice
+        default: all
+        options:
+          - all
+          - landing
+          - investor
+          - lite
+
+permissions:
+  contents: read
+
+jobs:
+  main-only:
+    name: Only from main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse any other branch
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Render builds main, so this must be started from main, not $REF"
+            exit 1
+          fi
+
+  landing:
+    needs: main-only
+    if: inputs.site == 'all' || inputs.site == 'landing'
+    uses: axxess-triaxis/axxess-workflows/.github/workflows/render-deploy.yml@d603bd25570e1593a2a835e8a3f42b3fbb468dba # v1.0.0
+    with:
+      stage: staging
+      service-url: https://axxess-landing-staging.onrender.com
+      health-path: /api/version
+      expect-text: '"commit":"${{ github.sha }}"'
+      timeout-minutes: 45
+      suite-ref: v0.6.3
+    secrets:
+      deploy-hook: ${{ secrets.RENDER_DEPLOY_HOOK_LANDING_STAGING }}
+      suite-token: ${{ secrets.GITHUB_TOKEN }}
+
+  investor:
+    needs: main-only
+    if: inputs.site == 'all' || inputs.site == 'investor'
+    uses: axxess-triaxis/axxess-workflows/.github/workflows/render-deploy.yml@d603bd25570e1593a2a835e8a3f42b3fbb468dba # v1.0.0
+    with:
+      stage: staging
+      service-url: https://axxess-investor-staging.onrender.com
+      health-path: /api/version
+      expect-text: '"commit":"${{ github.sha }}"'
+      timeout-minutes: 45
+      suite-ref: v0.6.3
+    secrets:
+      deploy-hook: ${{ secrets.RENDER_DEPLOY_HOOK_INVESTOR_STAGING }}
+      suite-token: ${{ secrets.GITHUB_TOKEN }}
+
+  lite:
+    needs: main-only
+    if: inputs.site == 'all' || inputs.site == 'lite'
+    uses: axxess-triaxis/axxess-workflows/.github/workflows/render-deploy.yml@d603bd25570e1593a2a835e8a3f42b3fbb468dba # v1.0.0
+    with:
+      stage: staging
+      service-url: https://axxess-lite-staging.onrender.com
+      health-path: /api/version
+      expect-text: '"commit":"${{ github.sha }}"'
+      timeout-minutes: 45
+      suite-ref: v0.6.3
+    secrets:
+      deploy-hook: ${{ secrets.RENDER_DEPLOY_HOOK_LITE_STAGING }}
+      suite-token: ${{ secrets.GITHUB_TOKEN }}

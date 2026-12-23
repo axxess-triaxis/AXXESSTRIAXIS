@@ -13,6 +13,11 @@ the source of truth for what each staging service gets; this table was generated
 - **secret**: entered in the Render dashboard (`sync: false` in `render.yaml`). Never committed.
 - **setting**: a plain value; fine in `render.yaml` when it is the same for every environment.
 
+GitHub repo secrets for `.github/workflows/deploy-render.yml`, one deploy hook URL per service (Render:
+service > Settings > Deploy Hook): `RENDER_DEPLOY_HOOK_LANDING_STAGING`,
+`RENDER_DEPLOY_HOOK_INVESTOR_STAGING`, `RENDER_DEPLOY_HOOK_LITE_STAGING`. Anyone holding a hook URL can
+start a deploy, so treat it as a secret.
+
 Kept off in staging on purpose: `OUTREACH_SENDING_ENABLED` is `false` in the shared group, so a
 staging tick never sends email. Production values, including that flag, come with the production
 services in a later PR.

@@ -92,6 +92,8 @@ const liteAllowedApiExactPaths = new Set([
   "/api/profile-media/avatar",
   "/api/organizations/logo",
   "/api/connectors/status",
+  // Which commit is live (public, no tenant data): deploy-render.yml polls it after a Lite deploy.
+  "/api/version",
 ]);
 
 // /api/connectors/oauth/ covers oauth/start and oauth/callback -- reused as-is for Lite's own
