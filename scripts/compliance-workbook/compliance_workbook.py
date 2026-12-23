@@ -23,6 +23,13 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 from openpyxl.worksheet.worksheet import Worksheet
 
+# Fixed locations, so no path comes from the command line.
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "docs" / "compliance" / "powerbi" / "data"
+RUNS = ROOT / "ui-runs.json"
+REPORT = ROOT / "ui-results.json"
+OUT = ROOT / "AXXESS_Governance_Workbook.xlsx"
+
 RED = "8B1E2D"
 RUN_HEADER = ["Run", "Started (UTC)", "Minutes", "Trigger", "Branch", "Result", "Link"]
 CASE_HEADER = ["File", "Test", "Result", "Attempts", "Seconds"]
@@ -175,19 +182,15 @@ def build(controls: list[list[Any]], risks: list[list[Any]], runs: list[list[Any
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--runs", type=Path, required=True)
-    parser.add_argument("--report", type=Path)
     parser.add_argument("--built", required=True)
     parser.add_argument("--run-id", type=int)
     parser.add_argument("--outcome")
-    parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    cases = case_rows(json.loads(args.report.read_text(encoding="utf-8"))) if args.report and args.report.exists() else None
-    payload = json.loads(args.runs.read_text(encoding="utf-8"))
+    cases = case_rows(json.loads(REPORT.read_text(encoding="utf-8"))) if REPORT.exists() else None
+    payload = json.loads(RUNS.read_text(encoding="utf-8"))
     if args.run_id and args.outcome:
         finish_current(payload, args.run_id, args.outcome, args.built)
-    build(read_csv(args.data / "controls.csv"), read_csv(args.data / "risks.csv"), run_rows(payload), cases, when(args.built)).save(args.out)
+    build(read_csv(DATA / "controls.csv"), read_csv(DATA / "risks.csv"), run_rows(payload), cases, when(args.built)).save(OUT)
 
 
 if __name__ == "__main__":

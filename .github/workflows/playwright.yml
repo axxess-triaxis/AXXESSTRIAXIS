@@ -9,12 +9,14 @@ on:
 
 permissions:
   contents: read
-  # Reads the run list for the workbook.
-  actions: read
 
 jobs:
   playwright:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Reads the run list for the workbook.
+      actions: read
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       NEXT_PUBLIC_AXXESS_AUTH_SHELL: "true"
@@ -49,13 +51,10 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/workbook"
           "$RUNNER_TEMP/workbook/bin/pip" install --quiet --require-hashes --only-binary :all: -r scripts/compliance-workbook/requirements.txt
-          cd scripts/compliance-workbook
-          "$RUNNER_TEMP/workbook/bin/python" -m unittest
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/playwright.yml/runs?per_page=100" > "$RUNNER_TEMP/runs.json"
-          "$RUNNER_TEMP/workbook/bin/python" compliance_workbook.py \
-            --data ../../docs/compliance/powerbi/data --runs "$RUNNER_TEMP/runs.json" --report ../../ui-results.json \
-            --run-id "$GITHUB_RUN_ID" --outcome "$OUTCOME" --built "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            --out ../../AXXESS_Governance_Workbook.xlsx
+          (cd scripts/compliance-workbook && "$RUNNER_TEMP/workbook/bin/python" -m unittest)
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/playwright.yml/runs?per_page=100" > ui-runs.json
+          "$RUNNER_TEMP/workbook/bin/python" scripts/compliance-workbook/compliance_workbook.py \
+            --run-id "$GITHUB_RUN_ID" --outcome "$OUTCOME" --built "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
