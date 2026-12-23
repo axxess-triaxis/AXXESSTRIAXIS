@@ -150,8 +150,10 @@ def write_calibration_md(cal: dict[str, Any]) -> str:
     lines = [
         "# Calibration (frozen test split)",
         "",
-        "Temperature scaling fitted on validation only (train.py). ECE uses 10 equal-width bins of the "
-        "top-class probability.",
+        (
+            "Temperature scaling fitted on validation only (train.py). ECE uses 10 equal-width bins of the "
+            "top-class probability."
+        ),
         "",
         f"- Temperature: {cal['temperature']:.3f}",
         f"- ECE before temperature scaling: {cal['ece_raw']:.4f}",
