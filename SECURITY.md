@@ -46,7 +46,7 @@ This section is updated as the actual implementation changes, not written once a
   - CodeQL (`security-extended`, `security-and-quality`) — blocking.
   - Gitleaks secret scanning — blocking.
   - `pnpm audit --prod --audit-level critical` — blocking, production dependencies, critical severity.
-  - `dependency-review` — currently informational only (`continue-on-error: true`); the workflow's own comment attributes this to GitHub's Dependency Graph setting, which needs re-verifying against current repo settings rather than assumed correct.
+  - `dependency-review` — blocking on pull requests, critical severity.
   - Security Isolation Tests (tenant-boundary, `tenantGuard`, approval audit-log coverage) — currently informational only, an intentional advisory rollout window pending a reliability re-check before being made required.
 
 ## Known, honest gaps
