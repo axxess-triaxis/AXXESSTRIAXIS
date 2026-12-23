@@ -1,6 +1,6 @@
 # Compliance Engine
 
-> **Status, 2026-12-24:** the control catalogue is unit-tested but is not connected to a live route. It names the evidence each control would need; not every item exists. In particular, there is no AI use-case register, the audit chain is not connected to audit writes, and erasure certificates are not generated.
+> **Status, 2026-12-24:** the control catalogue is unit-tested but is not connected to a live route. It names the evidence each control would need; not every item exists. In particular, the AI use-case register is only an unconfirmed draft, the audit chain is not connected to audit writes, and erasure certificates are not generated.
 
 Sprint 12 introduces a configurable compliance control layer for regulated pilots. This is not legal advice. It is an engineering foundation for evidence capture, review workflow, and jurisdiction-specific control mapping.
 
@@ -41,7 +41,7 @@ Compliance controls map to the evidence artifacts they would need, such as:
 - Confidence score
 - Human review status
 - Immutable audit chain (module exists, not connected)
-- AI use-case register (does not exist yet)
+- AI use-case register (draft, not confirmed)
 
 ## Database Foundation
 
