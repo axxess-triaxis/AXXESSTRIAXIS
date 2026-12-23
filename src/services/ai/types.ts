@@ -26,9 +26,7 @@ export type AiTaskCategory =
   | "code_or_structured_generation"
   | "general_chat";
 
-// Lowest to highest.
-export const aiSensitivityLevels = ["public", "internal", "confidential", "restricted"] as const;
-export type AiSensitivity = (typeof aiSensitivityLevels)[number];
+export type AiSensitivity = "public" | "internal" | "confidential" | "restricted";
 export type AiReasoningLevel = "low" | "medium" | "high";
 export type AiCostPreference = "low" | "balanced" | "premium";
 export type AiLatencyPreference = "instant" | "balanced" | "thorough";

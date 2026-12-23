@@ -1,5 +1,4 @@
-import { classifyAiPrompt } from "./prompt-classifier";
-import { aiSensitivityLevels } from "./types";
+import { aiSensitivityLevels, classifyAiPrompt } from "./prompt-classifier";
 import type { AiCostPreference, AiLatencyPreference, AiPromptRequest, AiProviderName, AiRoutingContext, AiTaskCategory } from "./types";
 
 const costPreferences: AiCostPreference[] = ["low", "balanced", "premium"];
@@ -10,7 +9,7 @@ function text(value: unknown) {
   return typeof value === "string" && value ? value : undefined;
 }
 
-function oneOf<T extends string>(allowed: readonly T[], value: unknown) {
+function oneOf<T extends string>(allowed: T[], value: unknown) {
   return allowed.find((item) => item === value);
 }
 

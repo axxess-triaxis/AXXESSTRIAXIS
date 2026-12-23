@@ -1,5 +1,4 @@
 import { detectLanguage, extractKeywords } from "../nlp/localNlp";
-import { aiSensitivityLevels } from "./types";
 import type {
   AiCostPreference,
   AiLatencyPreference,
@@ -9,6 +8,9 @@ import type {
   AiSensitivity,
   AiTaskCategory,
 } from "./types";
+
+// Lowest to highest.
+export const aiSensitivityLevels: AiSensitivity[] = ["public", "internal", "confidential", "restricted"];
 
 const categoryRules: Array<{ category: AiTaskCategory; terms: string[] }> = [
   { category: "executive_summary", terms: ["executive summary", "briefing", "board", "secretariat", "summary"] },
