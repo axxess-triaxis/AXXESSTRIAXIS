@@ -8,13 +8,13 @@ A self-assessment of AXXESS, an AI platform built and maintained by one person, 
 
 | Framework | Met | Partial | Gap | Total |
 |---|---|---|---|---|
-| NIST AI RMF 1.0 | 7 | 52 | 13 | 72 |
+| NIST AI RMF 1.0 | 7 | 56 | 9 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 7 |
-| ISO/IEC 42001 Annex A | 2 | 26 | 10 | 38 |
-| SOC 2 Security | 3 | 25 | 5 | 33 |
-| **All** | **12** | **109** | **29** | **150** |
+| ISO/IEC 42001 Annex A | 2 | 31 | 5 | 38 |
+| SOC 2 Security | 3 | 27 | 3 | 33 |
+| **All** | **12** | **120** | **18** | **150** |
 
-Where two statuses were arguable, the lower one was used.
+Where two statuses were arguable, the lower one was used. Eleven rows are Partial only because draft documents now exist; the first pass was 12 Met, 109 Partial and 29 Gap.
 
 ## Documents
 
