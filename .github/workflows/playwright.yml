@@ -3,9 +3,14 @@ name: Playwright E2E
 on:
   pull_request:
   workflow_dispatch:
+  # Every hour. GitHub can start scheduled runs late, and pauses them after 60 days without repository activity.
+  schedule:
+    - cron: "17 * * * *"
 
 permissions:
   contents: read
+  # Reads the run list for the workbook.
+  actions: read
 
 jobs:
   playwright:
@@ -26,9 +31,55 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run test:e2e
+      - name: Run the UI tests
+        id: tests
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ui-results.json
+        run: pnpm run test:e2e --reporter=list,html,json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: playwright-report
           path: playwright-report
+      - name: Build the governance workbook
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/workbook"
+          "$RUNNER_TEMP/workbook/bin/pip" install --quiet --require-hashes --only-binary :all: -r scripts/compliance-workbook/requirements.txt
+          cd scripts/compliance-workbook
+          "$RUNNER_TEMP/workbook/bin/python" -m unittest
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/playwright.yml/runs?per_page=100" > "$RUNNER_TEMP/runs.json"
+          "$RUNNER_TEMP/workbook/bin/python" compliance_workbook.py \
+            --data ../../docs/compliance/powerbi/data --runs "$RUNNER_TEMP/runs.json" --report ../../ui-results.json \
+            --run-id "$GITHUB_RUN_ID" --outcome "$OUTCOME" --built "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --out ../../AXXESS_Governance_Workbook.xlsx
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: governance-workbook
+          path: AXXESS_Governance_Workbook.xlsx
+          if-no-files-found: error
+          retention-days: 7
+
+  # Replaces the workbook at one fixed link. A failed test run is published too, so failures are not hidden.
+  publish-workbook:
+    needs: playwright
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    concurrency: governance-workbook
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish the workbook
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name governance-workbook
+          gh release view governance-workbook > /dev/null 2>&1 || gh release create governance-workbook --prerelease --latest=false \
+            --title "Governance workbook" --notes "Rebuilt after each scheduled UI test run. Self-assessed, not independent. This is not a product release."
+          gh release upload governance-workbook AXXESS_Governance_Workbook.xlsx --clobber
