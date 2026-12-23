@@ -5,3 +5,7 @@ description = "Checks the published AXXESS governance self-assessment"
 authors = [{ name = "AXXESS" }]
 requires-python = ">=3.12"
 dependencies = ["uipath==2.16.10"]
+
+[tool.uv]
+# orjson has a critical flaw (GHSA-x24x-6cph-g679) with no fixed release, and this bot does not use it.
+exclude-dependencies = ["orjson"]

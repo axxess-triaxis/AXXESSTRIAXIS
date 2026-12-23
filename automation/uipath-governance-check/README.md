@@ -25,6 +25,8 @@ uv run --no-sync uipath run main '{}'
 
 To see it fail on overdue dates, use `'{"today": "2027-06-01"}'`.
 
+`orjson`, a package UiPath normally installs, is left out because it has a critical flaw with no fixed release. This bot does not use it.
+
 ## Not included
 
 - It is not connected to UiPath Automation Cloud. `uipath pack` builds a package, and publishing it needs a UiPath account.
