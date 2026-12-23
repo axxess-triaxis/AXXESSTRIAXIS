@@ -11,9 +11,9 @@ A self-assessment of AXXESS, an AI platform built and maintained by one person, 
 |---|---|---|---|---|
 | NIST AI RMF 1.0 | 10 | 53 | 9 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 7 |
-| ISO/IEC 42001 Annex A | 3 | 31 | 4 | 38 |
-| SOC 2 Security | 6 | 24 | 3 | 33 |
-| **All** | **19** | **114** | **17** | **150** |
+| ISO/IEC 42001 Annex A | 4 | 30 | 4 | 38 |
+| SOC 2 Security | 7 | 23 | 3 | 33 |
+| **All** | **21** | **112** | **17** | **150** |
 
 **Last checked:** 2026-12-23 (UTC), by the [UiPath bot](/automation/uipath-governance-check/README.md). The records are complete and consistent, and nothing is overdue.
 
@@ -36,6 +36,8 @@ Where two statuses were arguable, the lower one was used. Twelve rows are Partia
 | [Risk treatment plan](RISK_TREATMENT_PLAN.md) | Actions and target dates for the 12 High risks |
 | [Incident notice plan](INCIDENT_NOTICE.md) | Approved: who is told, and when. No contact named yet |
 | [Security policy](SECURITY_POLICY.md) | In force from 24 December 2026 |
+| [Security event triage](SECURITY_EVENT_TRIAGE.md) | Every open alert, assessed, with a decision |
+| [AI resource inventory](AI_RESOURCE_INVENTORY.md) | Tools, hosting, data and people behind the AI |
 | [Corrective actions](CORRECTIVE_ACTIONS.md) | Problems, causes, fixes and checks |
 | [AI data management](AI_DATA_MANAGEMENT.md) | Data used to build and test AI |
 | [Security wording recheck](SECURITY_WORDING_RECHECK_2026_12_24.md) | Public statements compared with the code |
