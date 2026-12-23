@@ -92,6 +92,7 @@ export function createOpenRouterProvider(
           body: JSON.stringify({
             model: modelSlug,
             messages: [
+              ...(request.systemPrompt ? [{ role: "system", content: request.systemPrompt }] : []),
               { role: "user", content: request.prompt },
               ...(request.priorMessages ?? []).map((message) =>
                 message.role === "assistant"

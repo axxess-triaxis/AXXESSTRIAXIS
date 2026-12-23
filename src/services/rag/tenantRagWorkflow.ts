@@ -13,12 +13,14 @@ import { isSupabaseAdminConfigured, supabaseAdminRest } from "../../repositories
 import { appendConversationMessage, createConversation, listConversationMessages } from "../../repositories/aiConversationsRepository";
 import { classifyAiPrompt } from "../ai/prompt-classifier";
 import { routeAiRequest } from "../ai/router/aiRouter";
+import { SOURCE_TEXT_RULES, wrapSourceText } from "../ai/sourceText";
 import type { AiPromptRequest } from "../ai/types";
 import { liveModelProviders } from "../ai/providers";
 import { isAiTracingActive, traceAi } from "../ai/tracing/aiTracing";
 import { extractKeywords, summarizeText } from "../nlp/localNlp";
 import { answerWithGovernedRag, canRetrieveDocument, type RagAnswer, type RagCitation, type RagRetrievalMode } from "./governedRag";
 import { evidenceDecision, type EvidenceDecision } from "./abstention";
+import { unsupportedFigures } from "./answerSupport";
 import { searchChunksFullText, type ChunkFullTextHit } from "./chunkFullText";
 import { buildConfidenceExplanation } from "./confidenceExplanation";
 import { fullTextEvidence, semanticEvidence, type RetrievalEvidence } from "./retrievalEvidence";
@@ -651,7 +653,8 @@ export async function answerTenantQuestion(
 
   const sourceSensitivity = baseAnswer.humanReviewRequired ? "confidential" : "internal";
   const aiRequest: AiPromptRequest = {
-    prompt: `${conversationTranscript}${question}\n\nAuthorized source summary:\n${baseAnswer.sources.map((source) => `${source.title}: ${source.excerpt}`).join("\n")}`,
+    prompt: `${conversationTranscript}${question}\n\nAuthorized source summary:\n${baseAnswer.sources.map((source) => wrapSourceText(`${source.title}: ${source.excerpt}`)).join("\n")}`,
+    systemPrompt: SOURCE_TEXT_RULES,
     task: "rag_answer",
     context: {
       organizationId: scope.organizationId,
@@ -686,16 +689,22 @@ export async function answerTenantQuestion(
   const isLiveModelAnswer = baseAnswer.sources.length > 0
     && liveModelProviders.has(routeResult.providerUsed)
     && Boolean(routeResult.answer?.trim());
+  const unsupported = isLiveModelAnswer
+    ? unsupportedFigures(routeResult.answer, [question, ...baseAnswer.sources.flatMap((source) => [source.title, source.excerpt])])
+    : [];
+  const humanReviewRequired = baseAnswer.humanReviewRequired || routeResult.humanReviewRequired || unsupported.length > 0;
   const answer = {
     ...baseAnswer,
     answer: isLiveModelAnswer ? routeResult.answer : baseAnswer.answer,
     rationale: restricted && !isLiveModelAnswer && baseAnswer.sources.length > 0
       ? `${baseAnswer.rationale} No outside AI model was used, because this question or its sources may be restricted.`
-      : baseAnswer.rationale,
+      : unsupported.length > 0
+        ? `${baseAnswer.rationale} Check this answer: it states figures not found in its sources: ${unsupported.join(", ")}.`
+        : baseAnswer.rationale,
     confidence: Math.min(baseAnswer.confidence, routeResult.confidence),
-    humanReviewRequired: baseAnswer.humanReviewRequired || routeResult.humanReviewRequired,
+    humanReviewRequired,
     confidenceExplanation: isLiveModelAnswer
-      ? { ...baseAnswer.confidenceExplanation, answerMode: "model_synthesis" as const }
+      ? { ...baseAnswer.confidenceExplanation, answerMode: "model_synthesis" as const, humanReviewRequired }
       : baseAnswer.confidenceExplanation,
   };
 

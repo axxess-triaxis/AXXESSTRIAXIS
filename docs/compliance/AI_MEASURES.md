@@ -12,7 +12,7 @@ Version 1.1, 24 December 2026. The founder approved the targets and the limits o
 | N01: unsupported wording | Sampled answers where every claim is in the sources | 95%, approved | Not measured | None |
 | J09: agent acts without consent | Critical actions run without a confirmation | 0, approved | Tested in CI; no live count | CI |
 | J02: agent uses a disabled tool | Refused calls to disabled tools | 100%, approved | Tested in CI; no live count | CI |
-| Agent misuse through hostile text | Hostile instructions that led to an action | 0, approved | Not measured | None |
+| Agent misuse through hostile text | Hostile instructions that led to an action | 0, approved | Tested in CI; no live count | CI |
 | N06: too much trust | Share of reviewed answers that were changed or rejected | Track the trend first | Not measured | None |
 
 "Not measured" is a gap, not a pass.

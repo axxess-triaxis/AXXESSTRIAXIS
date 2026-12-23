@@ -77,6 +77,7 @@ export function createOpenAiProvider(
           body: JSON.stringify({
             model: OPENAI_MODEL,
             messages: [
+              ...(request.systemPrompt ? [{ role: "system", content: request.systemPrompt }] : []),
               { role: "user", content: request.prompt },
               ...(request.priorMessages ?? []).map((message) =>
                 message.role === "assistant"
