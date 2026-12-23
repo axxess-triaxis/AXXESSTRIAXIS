@@ -81,7 +81,7 @@ July used labels with no numbers, so a change of band may come from the new scal
 
 | Date | Risk | Score | Decision | Owner | What it means now | Target date |
 |---|---|---|---|---|---|---|
-| 24 December 2026 | J11: Sensitive text reaches an outside model or a log | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The fix has not started, so the score and lane are unchanged | Not set |
+| 24 December 2026 | J11: Sensitive text reaches an outside model or a log | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. Stage 1 of 3 was merged the same day and is tested in CI only. The lane is now Treating and the score is unchanged | Not set |
 | 24 December 2026 | N01: The assistant answers when the documents do not hold the answer | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. No target for declining to answer is set yet, so the score and lane are unchanged | Not set |
 | 24 December 2026 | J04: Permission is withdrawn while an approved action is still waiting | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The fix is deployed, but no live test with a withdrawn key is recorded, so the score and lane are unchanged | Not set |
 | 24 December 2026 | N05: The service stops because hosting or a model is on a free tier | 15 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The hosting move is not finished, so the score and lane are unchanged | Not set |
