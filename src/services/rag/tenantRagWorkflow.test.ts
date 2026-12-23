@@ -268,7 +268,7 @@ describe("tenant RAG workflow -- Sprint 4 conversation memory (2026-08-16)", () 
     expect(answer.conversationId).toBeUndefined();
   });
 
-  it("folds prior turns into the next prompt as plain text, not through AiPromptRequest.priorMessages (see tenantRagWorkflow.ts comment for why)", async () => {
+  it("folds prior questions into the next prompt as plain text, not through AiPromptRequest.priorMessages (see tenantRagWorkflow.ts comment for why)", async () => {
     supabaseAdminState.isConfigured = true;
     supabaseAdminState.rows.ai_conversation_messages = [
       { id: "m1", conversation_id: "conv-1", role: "user", content: "What is the Cachar maternal referral risk?", ai_output_audit_id: null, citations: [], created_at: "2026-08-16T08:00:00.000Z" },
@@ -285,7 +285,8 @@ describe("tenant RAG workflow -- Sprint 4 conversation memory (2026-08-16)", () 
     const sentPrompt = mockRouteAiRequest.mock.calls[0][0].prompt as string;
     expect(sentPrompt).toContain("Conversation so far:");
     expect(sentPrompt).toContain("Q: What is the Cachar maternal referral risk?");
-    expect(sentPrompt).toContain("A: Referral handoff shows a coordination gap.");
+    // J11 Stage 1: the sources behind an earlier answer are not known here, so the answer is not sent again.
+    expect(sentPrompt).not.toContain("Referral handoff shows a coordination gap.");
     expect(mockRouteAiRequest.mock.calls[0][0].priorMessages).toBeUndefined();
   });
 
