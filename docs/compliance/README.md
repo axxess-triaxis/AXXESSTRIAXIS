@@ -8,11 +8,11 @@ A self-assessment of AXXESS, an AI platform built and maintained by one person, 
 
 | Framework | Met | Partial | Gap | Total |
 |---|---|---|---|---|
-| NIST AI RMF 1.0 | 9 | 54 | 9 | 72 |
+| NIST AI RMF 1.0 | 10 | 53 | 9 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 7 |
 | ISO/IEC 42001 Annex A | 3 | 31 | 4 | 38 |
 | SOC 2 Security | 6 | 24 | 3 | 33 |
-| **All** | **18** | **115** | **17** | **150** |
+| **All** | **19** | **114** | **17** | **150** |
 
 Where two statuses were arguable, the lower one was used. Twelve rows are Partial only because draft documents now exist. The first pass was 12 Met, 109 Partial and 29 Gap, and the baseline was 12, 120 and 18.
 
@@ -27,7 +27,7 @@ Where two statuses were arguable, the lower one was used. Twelve rows are Partia
 | [AI measures and limits](AI_MEASURES.md) | What is measured, targets and missed targets |
 | [Impact by AI use](AI_USE_IMPACT.md) | Who could be harmed by each of 9 uses |
 | [AI supplier controls](AI_SUPPLIER_CONTROLS.md) | What limits each AI supplier |
-| [Risk treatment plan](RISK_TREATMENT_PLAN.md) | Actions for the 12 High risks |
+| [Risk treatment plan](RISK_TREATMENT_PLAN.md) | Actions and target dates for the 12 High risks |
 | [Incident notice plan](INCIDENT_NOTICE.md) | Approved: who is told, and when. No contact named yet |
 | [Security policy](SECURITY_POLICY.md) | In force from 24 December 2026 |
 | [Corrective actions](CORRECTIVE_ACTIONS.md) | Problems, causes, fixes and checks |
