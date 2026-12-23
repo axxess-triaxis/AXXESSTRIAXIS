@@ -3,6 +3,7 @@
   "pageOrder": [
     "controls",
     "bands",
+    "gaps",
     "board",
     "cases",
     "matrix"
