@@ -2,8 +2,9 @@
 name: Feature Request
 about: Propose an enterprise product improvement
 title: "[Feature]: "
-labels: enhancement, product
-assignees: ""
+labels: enhancement
+assignees: ''
+
 ---
 
 ## Problem
