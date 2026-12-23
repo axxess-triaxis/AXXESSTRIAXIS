@@ -28,8 +28,8 @@ Where two statuses were arguable, the lower one was used. Twelve rows are Partia
 | [Impact by AI use](AI_USE_IMPACT.md) | Who could be harmed by each of 9 uses |
 | [AI supplier controls](AI_SUPPLIER_CONTROLS.md) | What limits each AI supplier |
 | [Risk treatment plan](RISK_TREATMENT_PLAN.md) | Actions for the 12 High risks |
-| [Incident notice plan](INCIDENT_NOTICE.md) | Draft: who is told, and when |
-| [Security policy](SECURITY_POLICY.md) | Draft, not in force |
+| [Incident notice plan](INCIDENT_NOTICE.md) | Approved: who is told, and when. No contact named yet |
+| [Security policy](SECURITY_POLICY.md) | In force from 24 December 2026 |
 | [Corrective actions](CORRECTIVE_ACTIONS.md) | Problems, causes, fixes and checks |
 | [AI data management](AI_DATA_MANAGEMENT.md) | Data used to build and test AI |
 | [Security wording recheck](SECURITY_WORDING_RECHECK_2026_12_24.md) | Public statements compared with the code |
