@@ -2,6 +2,8 @@
 
 > **Correction, 2026-11-24:** the RAG release gate cited here is not evidence of retrieval quality or tenant isolation. Until 2026-11-24 it scored observations built from its own two fixtures and ran no retrieval code, so it could not fail. The replacement runs real retrieval: see `docs/readiness/RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md`.
 
+> **Correction, 2026-12-24:** this closeout calls the audit log "hash-chained" and "tamper-evident", and describes a "real DSAR/privacy execution engine" and an 8-tier RBAC model as implemented. The hash-chain module and the 8-tier permission matrix are not connected to live code, and privacy requests are recorded and planned but carried out by hand. `SECURITY.md` has the corrected description. The original text below is unchanged.
+
 PR: [#292](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/292), branch `security/pnpm-overrides-audit-fixes` -> `main`. Merged 2026-08-22 09:28 UTC. Plus one repo-settings change (no PR -- see Tasks executed).
 
 ## Operation

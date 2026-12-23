@@ -2,6 +2,8 @@
 
 Sprint 12 extends the Sprint 11 governed RAG foundation with prompt and output governance.
 
+> **Status, 2026-12-24:** AI output audit and human review are used by the live retrieval path. The prompt registry is not: live prompts do not go through it, so prompt id, version and approver are not tracked.
+
 ## Goals
 
 Every AI answer should be traceable to:
@@ -20,7 +22,9 @@ Every AI answer should be traceable to:
 
 ## Prompt Registry
 
-Implementation:
+A module and tables exist, but only a unit test uses the module.
+
+Implementation (not connected to live prompts):
 
 - `src/services/aiGovernance/promptRegistry.ts`
 - `prompt_registry`
@@ -32,13 +36,13 @@ Prompt statuses:
 - Approved
 - Retired
 
-Only approved prompt versions should be used for production AI answers.
+Target rule, not enforced yet: only approved prompt versions should be used for production AI answers.
 
 ## AI Output Audit
 
 `ai_output_audit` records:
 
-- Prompt id and version
+- Prompt id and version (columns exist; the live path stores no prompt id and a fixed version of 1)
 - Model
 - Confidence score
 - Source document ids
@@ -61,7 +65,7 @@ The retrieval layer must preserve Sprint 11 rules:
 
 ## Prompt Change Control
 
-Prompt changes require:
+Target process, not enforced yet. Prompt changes should require:
 
 - Owner.
 - Change summary.
@@ -74,6 +78,7 @@ Prompt changes require:
 
 Before high-stakes production use:
 
+- Route live prompts through the prompt registry.
 - Add reviewer queue UI.
 - Add prompt approval UI.
 - Add automated prompt evaluation datasets.

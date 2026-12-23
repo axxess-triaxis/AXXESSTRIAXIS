@@ -206,7 +206,7 @@ The audit trail must record:
 | Missing consultant status | Incomplete clinical clearance | Mandatory approval status check |
 | Over-reliance on AI | Clinical or administrative error | AI is recommendation-only for discharge authority |
 | Poor family communication | Dispute escalation | Human-reviewed explanation |
-| Weak defensibility | Inability to prove process followed | Tamper-evident audit trail |
+| Weak defensibility | Inability to prove process followed | Audit trail of approvals and decisions |
 
 ## 17. Acceptance Criteria
 
