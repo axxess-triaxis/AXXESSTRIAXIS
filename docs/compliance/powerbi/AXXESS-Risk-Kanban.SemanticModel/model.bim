@@ -1,0 +1,235 @@
+{
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "Risks",
+        "lineageTag": "4de5c052-607e-5ce7-8df0-29d2f89cdf24",
+        "columns": [
+          {
+            "name": "ID",
+            "dataType": "string",
+            "sourceColumn": "ID",
+            "summarizeBy": "none",
+            "lineageTag": "9fd235e8-8503-574d-ab18-4ae6a562489c"
+          },
+          {
+            "name": "Risk",
+            "dataType": "string",
+            "sourceColumn": "Risk",
+            "summarizeBy": "none",
+            "lineageTag": "7a660769-af60-5cef-a8b5-ebbf9616f696"
+          },
+          {
+            "name": "Lane",
+            "dataType": "string",
+            "sourceColumn": "Lane",
+            "summarizeBy": "none",
+            "lineageTag": "6fc0f3b0-4e40-50da-ae64-69b0917311f0",
+            "sortByColumn": "Lane order"
+          },
+          {
+            "name": "Lane order",
+            "dataType": "int64",
+            "sourceColumn": "Lane order",
+            "summarizeBy": "none",
+            "lineageTag": "8aa70b2c-14d3-5c68-913a-c5fd020640fd",
+            "isHidden": true
+          },
+          {
+            "name": "Band",
+            "dataType": "string",
+            "sourceColumn": "Band",
+            "summarizeBy": "none",
+            "lineageTag": "4bc08d4a-9703-5ace-863f-094ed3061d44",
+            "sortByColumn": "Band order"
+          },
+          {
+            "name": "Band order",
+            "dataType": "int64",
+            "sourceColumn": "Band order",
+            "summarizeBy": "none",
+            "lineageTag": "5e5a66d0-c6b7-5f81-8bb3-1358db24f614",
+            "isHidden": true
+          },
+          {
+            "name": "Source",
+            "dataType": "string",
+            "sourceColumn": "Source",
+            "summarizeBy": "none",
+            "lineageTag": "762d12bd-fa2a-58e7-9477-db423fa73112"
+          },
+          {
+            "name": "July label",
+            "dataType": "string",
+            "sourceColumn": "July label",
+            "summarizeBy": "none",
+            "lineageTag": "e81e029f-f5a2-5124-a2b8-8aa591aeb36a"
+          },
+          {
+            "name": "Starting score",
+            "dataType": "int64",
+            "sourceColumn": "Starting score",
+            "summarizeBy": "none",
+            "lineageTag": "2852db01-9345-578f-b7f1-b6c3a52a8089"
+          },
+          {
+            "name": "Starting band",
+            "dataType": "string",
+            "sourceColumn": "Starting band",
+            "summarizeBy": "none",
+            "lineageTag": "b613be60-e515-5a9e-95ca-d67061a2d970"
+          },
+          {
+            "name": "Likelihood today",
+            "dataType": "int64",
+            "sourceColumn": "Likelihood today",
+            "summarizeBy": "none",
+            "lineageTag": "06867e7a-864c-5c77-94d8-1aa30bc3dfff"
+          },
+          {
+            "name": "Impact",
+            "dataType": "int64",
+            "sourceColumn": "Impact",
+            "summarizeBy": "none",
+            "lineageTag": "665d1cb5-83d7-5f65-a28c-d0c4ce170842"
+          },
+          {
+            "name": "Score today",
+            "dataType": "int64",
+            "sourceColumn": "Score today",
+            "summarizeBy": "none",
+            "lineageTag": "a751927d-8548-500b-86b6-e78693e01b1f"
+          },
+          {
+            "name": "Rule applied",
+            "dataType": "string",
+            "sourceColumn": "Rule applied",
+            "summarizeBy": "none",
+            "lineageTag": "caeab5ef-b8a8-564d-9d5c-c8e9a6e0580a"
+          },
+          {
+            "name": "Highest proof",
+            "dataType": "string",
+            "sourceColumn": "Highest proof",
+            "summarizeBy": "none",
+            "lineageTag": "cff64852-b75c-50bd-87b0-8c3d3667bf8e"
+          },
+          {
+            "name": "Test case",
+            "dataType": "string",
+            "sourceColumn": "Test case",
+            "summarizeBy": "none",
+            "lineageTag": "3e9b7abd-082e-5f23-9122-bbceeb1b59bb"
+          },
+          {
+            "name": "Evidence",
+            "dataType": "string",
+            "sourceColumn": "Evidence",
+            "summarizeBy": "none",
+            "lineageTag": "b8015a7b-9104-564f-b304-8eb9a34733e3"
+          },
+          {
+            "name": "Next action",
+            "dataType": "string",
+            "sourceColumn": "Next action",
+            "summarizeBy": "none",
+            "lineageTag": "08b312a9-b496-512a-863a-ba6878f70549"
+          },
+          {
+            "name": "Owner",
+            "dataType": "string",
+            "sourceColumn": "Owner",
+            "summarizeBy": "none",
+            "lineageTag": "e861a6c7-d525-5ab5-8e00-a2c2c325744f"
+          },
+          {
+            "name": "Card",
+            "dataType": "string",
+            "sourceColumn": "Card",
+            "summarizeBy": "none",
+            "lineageTag": "d81bd4bf-cfc5-5832-963f-25bb05c6fe9d"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Risk count",
+            "expression": "COUNTROWS(Risks)",
+            "formatString": "0",
+            "lineageTag": "44a974c8-72a2-58f6-a06e-7b0affdeed3c"
+          },
+          {
+            "name": "High or critical",
+            "expression": "CALCULATE(COUNTROWS(Risks), Risks[Band] IN {\"High\",\"Critical\"}) + 0",
+            "formatString": "0",
+            "lineageTag": "f3680d6a-b923-544c-9716-95c05ab19eef"
+          },
+          {
+            "name": "Awaiting proof",
+            "expression": "CALCULATE(COUNTROWS(Risks), Risks[Lane] = \"Awaiting live proof\") + 0",
+            "formatString": "0",
+            "lineageTag": "a93c6415-76c8-598d-900e-fdbf363fe136"
+          },
+          {
+            "name": "Highest score",
+            "expression": "MAX(Risks[Score today])",
+            "formatString": "0",
+            "lineageTag": "eedc9080-aa18-51fc-947d-01b9677dcd95"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Risks",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #table(",
+                "        type table [#\"ID\" = text, #\"Risk\" = text, #\"Lane\" = text, #\"Lane order\" = Int64.Type, #\"Band\" = text, #\"Band order\" = Int64.Type, #\"Source\" = text, #\"July label\" = text, #\"Starting score\" = Int64.Type, #\"Starting band\" = text, #\"Likelihood today\" = Int64.Type, #\"Impact\" = Int64.Type, #\"Score today\" = Int64.Type, #\"Rule applied\" = text, #\"Highest proof\" = text, #\"Test case\" = text, #\"Evidence\" = text, #\"Next action\" = text, #\"Owner\" = text, #\"Card\" = text],",
+                "        {",
+                "            {\"J01\", \"Agent key is leaked\", \"Awaiting live proof\", 3, \"Medium\", 3, \"July register\", \"High\", 12, \"High\", 2, 4, 8, \"none\", \"CI\", \"Medium risk\", \"Key shown once, only a hash stored, revoke supported and tested\", \"Revoke a real test key live and record the refusal\", \"Awaiting founder\", \"J01 | Medium 8\"},",
+                "            {\"J02\", \"Agent is given more access than it needs\", \"Awaiting live proof\", 3, \"High\", 2, \"July register\", \"High\", 16, \"High\", 3, 4, 12, \"none\", \"CI\", \"-\", \"Per-connection capability switches and a tested refusal of disabled tools\", \"Record a live refusal of a disabled tool\", \"Awaiting founder\", \"J02 | High 12\"},",
+                "            {\"J03\", \"Agent action leaves no audit record\", \"Awaiting live proof\", 3, \"Medium\", 3, \"July register\", \"High\", 12, \"High\", 3, 3, 9, \"none\", \"CI\", \"-\", \"Agent calls, key changes and refusals are logged and tested\", \"Open the live audit rows for one agent run\", \"Awaiting founder\", \"J03 | Medium 9\"},",
+                "            {\"J04\", \"Permission is withdrawn while an approved action is still waiting\", \"Awaiting live proof\", 3, \"High\", 2, \"July register\", \"High\", 20, \"Critical\", 4, 4, 16, \"async\", \"CI\", \"Async edge case\", \"The connection is checked again when the approved call runs. Tests failed on the old code and pass now. The change was deployed on 26 November\", \"Refuse a real revoked key live. Consider an expiry for waiting approvals and standing grants\", \"Awaiting founder\", \"J04 | High 16\"},",
+                "            {\"J05a\", \"One customer sees another's data in the web app\", \"Controlled\", 4, \"High\", 2, \"July register\", \"Critical\", 20, \"Critical\", 1, 5, 5, \"catastrophic floor\", \"production\", \"Edge case\", \"A live two-tenant test passed for 6 of 6 resource types on 12 August\", \"Repeat the test after the hosting move\", \"Awaiting founder\", \"J05a | High 5\"},",
+                "            {\"J05b\", \"One customer sees another's data through an agent\", \"Treating\", 2, \"High\", 2, \"July register\", \"Critical\", 20, \"Critical\", 3, 5, 15, \"none\", \"CI\", \"-\", \"Organisation filters are tested. No live two-tenant agent test was found\", \"Run a two-tenant agent test on staging\", \"Awaiting founder\", \"J05b | High 15\"},",
+                "            {\"J06\", \"Outside assistants do not work as described\", \"Untreated\", 1, \"Medium\", 3, \"July register\", \"Medium\", 6, \"Medium\", 3, 2, 6, \"none\", \"No proof\", \"-\", \"No live run with an outside assistant was found\", \"Test one real assistant, or remove the claim\", \"Awaiting founder\", \"J06 | Medium 6\"},",
+                "            {\"J07\", \"Sensitive content is written out to Notion\", \"Controlled\", 4, \"Low\", 4, \"July register\", \"Medium\", 9, \"Medium\", 1, 3, 3, \"switched off\", \"Switched off\", \"Low risk\", \"The option is disabled with a reason shown. No write flow was found in the code\", \"Score again before anyone builds or enables it\", \"Awaiting founder\", \"J07 | Low 3\"},",
+                "            {\"J08\", \"Data leaves through Docs, Sheets or Slides export\", \"Controlled\", 4, \"Low\", 4, \"July register\", \"Medium\", 9, \"Medium\", 1, 3, 3, \"switched off\", \"Switched off\", \"-\", \"The options are disabled. No creation flow was found in the code\", \"Score again before anyone builds or enables it\", \"Awaiting founder\", \"J08 | Low 3\"},",
+                "            {\"J09\", \"AI acts without the user's consent\", \"Treating\", 2, \"High\", 2, \"July register\", \"High\", 15, \"High\", 4, 3, 12, \"async\", \"CI\", \"-\", \"Critical tools pause for confirmation. Creating a task runs at once by design\", \"Decide whether creating a task needs confirmation\", \"Awaiting founder\", \"J09 | High 12\"},",
+                "            {\"J10\", \"A suggested action leads nowhere\", \"Controlled\", 4, \"Low\", 4, \"July register\", \"Medium\", 6, \"Medium\", 2, 2, 4, \"none\", \"CI\", \"-\", \"Unavailable options say so, and tests cover this\", \"Walk through the live screens once\", \"Awaiting founder\", \"J10 | Low 4\"},",
+                "            {\"J11\", \"Sensitive text reaches an outside model or a log\", \"Untreated\", 1, \"High\", 2, \"July register\", \"High\", 16, \"High\", 4, 4, 16, \"none\", \"No proof\", \"High risk\", \"Rule-based detection exists and is known to miss cases. Detail withheld\", \"Fix handling of restricted content before relying on it. Confirm supplier retention terms\", \"Awaiting founder\", \"J11 | High 16\"},",
+                "            {\"J12\", \"A connection looks live but its credentials have failed\", \"Untreated\", 1, \"High\", 2, \"July register\", \"Medium\", 10, \"High\", 5, 2, 10, \"none\", \"No proof\", \"-\", \"It has happened: three settings were lost on 21 November and later restored\", \"Add a scheduled settings check\", \"Awaiting founder\", \"J12 | High 10\"},",
+                "            {\"N01\", \"The assistant answers when the documents do not hold the answer\", \"Treating\", 2, \"High\", 2, \"Added December\", \"New\", 16, \"High\", 4, 4, 16, \"none\", \"No proof\", \"-\", \"In CI the assistant abstained on 5 of 16 such questions in one set and 10 of 33 in another\", \"Set a target, and warn users beside each answer\", \"Awaiting founder\", \"N01 | High 16\"},",
+                "            {\"N02\", \"Protection is weaker in Indian languages than in English\", \"Treating\", 2, \"High\", 2, \"Added December\", \"New\", 12, \"High\", 4, 3, 12, \"none\", \"No proof\", \"-\", \"An experimental classifier, not deployed, caught 0.750 of sensitive prompts in Assamese and 0.833 in Bengali, against 1.000 in English, on synthetic data\", \"Finish the bias report and get native-speaker review\", \"Awaiting founder\", \"N02 | High 12\"},",
+                "            {\"N03\", \"Lead discovery stores wrong or unwanted personal details\", \"Treating\", 2, \"Medium\", 3, \"Added December\", \"New\", 15, \"High\", 3, 3, 9, \"async\", \"staging\", \"-\", \"Leads are imported automatically and never contacted automatically. False names were found on staging and fixed\", \"Decide on lawful basis, notice and retention\", \"Awaiting founder\", \"N03 | Medium 9\"},",
+                "            {\"N04\", \"Fraud: one person can both request and approve\", \"Untreated\", 1, \"High\", 2, \"Added December\", \"New\", 10, \"High\", 2, 5, 10, \"none\", \"No proof\", \"-\", \"One person holds every senior role. 0 of the last 40 merged pull requests had an approval\", \"Have someone else sample approvals each quarter\", \"Awaiting founder\", \"N04 | High 10\"},",
+                "            {\"N05\", \"The service stops because hosting or a model is on a free tier\", \"Untreated\", 1, \"High\", 2, \"Added December\", \"New\", 15, \"High\", 5, 3, 15, \"none\", \"No proof\", \"-\", \"It has happened: production API calls have been refused by the host since 30 November\", \"Finish the hosting move and tell pilots what to expect\", \"Awaiting founder\", \"N05 | High 15\"},",
+                "            {\"N06\", \"Hard to measure: people trust AI answers too much\", \"Untreated\", 1, \"High\", 2, \"Added December\", \"New\", 12, \"High\", 3, 4, 12, \"none\", \"No proof\", \"-\", \"No usage evidence. Proxy measure: how often reviewers change or reject an answer\", \"Record the proxy measure monthly\", \"Awaiting founder\", \"N06 | High 12\"},",
+                "            {\"N07\", \"Voice agent calls someone without permission\", \"Controlled\", 4, \"Low\", 4, \"Added December\", \"New\", 12, \"High\", 1, 4, 4, \"switched off\", \"Switched off\", \"-\", \"Calls are off and the contact rules refuse every AI call until registration and legal sign-off are recorded\", \"Score again before switching it on\", \"Awaiting founder\", \"N07 | Low 4\"}",
+                "        }",
+                "    )",
+                "in",
+                "    Source"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Risks\"]"
+      }
+    ]
+  }
+}

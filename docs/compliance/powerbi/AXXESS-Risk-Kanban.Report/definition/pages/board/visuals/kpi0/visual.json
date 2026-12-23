@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "kpi0",
+  "position": {
+    "x": 16,
+    "y": 88,
+    "z": 10,
+    "width": 142,
+    "height": 76,
+    "tabOrder": 10
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "Risk count"
+                }
+              },
+              "queryRef": "Risks.Risk count",
+              "nativeQueryRef": "Risk count"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

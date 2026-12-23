@@ -1,0 +1,285 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "casetable",
+  "position": {
+    "x": 16,
+    "y": 60,
+    "z": 2,
+    "width": 1248,
+    "height": 330,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "Test case"
+                }
+              },
+              "queryRef": "Risks.Test case",
+              "nativeQueryRef": "Test case"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "ID"
+                }
+              },
+              "queryRef": "Risks.ID",
+              "nativeQueryRef": "ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "Risk"
+                }
+              },
+              "queryRef": "Risks.Risk",
+              "nativeQueryRef": "Risk"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "July label"
+                }
+              },
+              "queryRef": "Risks.July label",
+              "nativeQueryRef": "July label"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "Starting score"
+                }
+              },
+              "queryRef": "Risks.Starting score",
+              "nativeQueryRef": "Starting score"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "Starting band"
+                }
+              },
+              "queryRef": "Risks.Starting band",
+              "nativeQueryRef": "Starting band"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "Highest proof"
+                }
+              },
+              "queryRef": "Risks.Highest proof",
+              "nativeQueryRef": "Highest proof"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "Rule applied"
+                }
+              },
+              "queryRef": "Risks.Rule applied",
+              "nativeQueryRef": "Rule applied"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "Score today"
+                }
+              },
+              "queryRef": "Risks.Score today",
+              "nativeQueryRef": "Score today"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Risks"
+                    }
+                  },
+                  "Property": "Band"
+                }
+              },
+              "queryRef": "Risks.Band",
+              "nativeQueryRef": "Band"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'How each case was scored'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "fcasetable",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Risks"
+              }
+            },
+            "Property": "Test case"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "r",
+              "Entity": "Risks",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "r"
+                          }
+                        },
+                        "Property": "Test case"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Low risk'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Medium risk'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'High risk'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Edge case'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Async edge case'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
