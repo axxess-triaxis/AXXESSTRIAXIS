@@ -1,8 +1,22 @@
 # Risk criteria
 
-Version 1.0, first issue. 24 December 2026. Self-assessed by the person who built the system, with AI help. Not independent.
+Version 1.1, 24 December 2026. Records the founder's approval of the risk tolerance. Self-assessed by the person who built the system, with AI help. Not independent.
 
-**Status: proposed.** The founder has not yet approved the scales, tolerance or acceptance rules. Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
+**Status: tolerance approved by the founder on 24 December 2026.** Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
+
+## Approval record
+
+| Item | Status |
+|---|---|
+| Response for each band, in the table under "Score and bands" | Approved by the founder, 24 December 2026 |
+| Who can accept a High risk | Approved: only the founder |
+| Condition set by the founder | Nothing critical stops immediately because of this approval |
+| Likelihood and impact scales, and scoring rules | Proposed |
+| Score, owner and decision for each risk | Proposed, or awaiting the founder |
+
+The approval was given in the working session that produced this document. When it took effect, no risk was scored Critical, so no feature had to stop or be restricted. No code enforces these rules; people apply them.
+
+For High risks, "wider use" means new customers, new user groups or new features. Existing pilots can continue while the risk is treated. This reading is proposed.
 
 ## Likelihood
 
@@ -28,7 +42,7 @@ Version 1.0, first issue. 24 December 2026. Self-assessed by the person who buil
 
 Score is likelihood times impact.
 
-| Score | Band | Proposed response |
+| Score | Band | Approved response |
 |---|---|---|
 | 1 to 4 | Low | Accept and review yearly |
 | 5 to 9 | Medium | Treat, or accept with a written reason |
