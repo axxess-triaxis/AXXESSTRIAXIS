@@ -35,11 +35,8 @@ def postgres_admin_url() -> Iterator[str]:
         return
     if os.environ.get("CI"):
         pytest.fail("OPS_AGENT_TEST_DATABASE_URL must be set in CI; these tests must not be skipped there.")
-    try:
-        import pgserver
-    except ImportError:
-        pytest.skip("No OPS_AGENT_TEST_DATABASE_URL and pgserver is not installed.")
-    server = pgserver.get_server(tempfile.mkdtemp(prefix="ops-agent-pg-"), cleanup_mode="stop")  # type: ignore[attr-defined]
+    pgserver = pytest.importorskip("pgserver", reason="No OPS_AGENT_TEST_DATABASE_URL and pgserver is not installed.")
+    server = pgserver.get_server(tempfile.mkdtemp(prefix="ops-agent-pg-"), cleanup_mode="stop")
     yield server.get_uri()
 
 
