@@ -28,7 +28,7 @@ After 24 hours, **only if** every item is finished, every founder step is done a
 
 This is a ceiling, not a forecast. 47 rows could move from Partial to Met, 0 from Gap to Met and 10 from Gap to Partial. No status changes until its record is checked.
 
-Drafts for R02 to R05 now exist, which moved 11 rows from Gap to Partial. The founder approved the risk tolerance on 2026-12-24. The other founder steps are still open, so none has reached Met.
+Drafts for R02 to R05 now exist, which moved 11 rows from Gap to Partial. The founder approved the risk tolerance and scales on 2026-12-24. The other founder steps are still open, so none has reached Met.
 
 ## Rules
 
