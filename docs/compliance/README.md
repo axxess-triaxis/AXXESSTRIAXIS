@@ -11,8 +11,8 @@ A self-assessment of AXXESS, an AI platform built and maintained by one person, 
 | NIST AI RMF 1.0 | 9 | 54 | 9 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 7 |
 | ISO/IEC 42001 Annex A | 3 | 31 | 4 | 38 |
-| SOC 2 Security | 4 | 26 | 3 | 33 |
-| **All** | **16** | **117** | **17** | **150** |
+| SOC 2 Security | 5 | 25 | 3 | 33 |
+| **All** | **17** | **116** | **17** | **150** |
 
 Where two statuses were arguable, the lower one was used. Twelve rows are Partial only because draft documents now exist. The first pass was 12 Met, 109 Partial and 29 Gap, and the baseline was 12, 120 and 18.
 
@@ -33,6 +33,7 @@ Where two statuses were arguable, the lower one was used. Twelve rows are Partia
 | [Corrective actions](CORRECTIVE_ACTIONS.md) | Problems, causes, fixes and checks |
 | [AI data management](AI_DATA_MANAGEMENT.md) | Data used to build and test AI |
 | [Security wording recheck](SECURITY_WORDING_RECHECK_2026_12_24.md) | Public statements compared with the code |
+| [Partial to Met roadmap](ROADMAP_TO_MET.md) | Which rows can reach Met first, and the record each needs |
 | [24-hour roadmap](ROADMAP_24H.md) | The order for closing gaps |
 | [AI use-case register](AI_USE_CASE_REGISTER.csv) ([guide](AI_USE_CASE_REGISTER_GUIDE.md)) | 9 AI uses found in the code |
 | [Risk criteria](RISK_CRITERIA.md) and [risk register](RISK_REGISTER.csv) | Scoring rules, five test cases and 20 scored risks |
