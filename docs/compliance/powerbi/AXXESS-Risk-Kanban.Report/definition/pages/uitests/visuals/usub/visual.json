@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "The latest 50 completed Playwright runs, read from GitHub at each refresh. Tests run hourly and on every pull request, in demo mode, not on the live service.",
+                    "value": "The latest 50 completed Playwright runs, read from GitHub at each refresh. Tests run hourly and on every pull request, on public and demo pages. Signed-in tests are skipped, and the live service is not tested.",
                     "textStyle": {
                       "fontSize": "11pt",
                       "fontWeight": "normal"

@@ -1,8 +1,8 @@
 # Roadmap by completion band
 
-Version 1.1, 24 December 2026. Updated for version 1.2 of the gap assessment. Self-assessed, with AI help. Not independent.
+Version 1.2, 24 December 2026. Updated for version 1.3 of the gap assessment. Self-assessed, with AI help. Not independent.
 
-It sorts the 120 Partial rows into four bands, then sets the order for closing them. The 17 Gap rows come last. The same data is in [PARTIAL_BANDS.csv](PARTIAL_BANDS.csv).
+It sorts the 117 Partial rows into four bands, then sets the order for closing them. The 17 Gap rows come last. The same data is in [PARTIAL_BANDS.csv](PARTIAL_BANDS.csv).
 
 ## How the percentage is worked out
 
@@ -24,13 +24,13 @@ Each row gets up to 25 points on each of four tests: 0 for no, 12.5 for in part 
 
 | Band | Range | Rows | Can close with the founder and Claude | Needs another person | Needs records over time |
 |---|---|---|---|---|---|
-| D | Above 75% | 8 | 7 | 1 | 0 |
+| D | Above 75% | 5 | 4 | 1 | 0 |
 | C | Above 50%, up to 75% | 27 | 23 | 3 | 1 |
 | B | Above 25%, up to 50% | 51 | 37 | 9 | 5 |
 | A | Up to 25% | 34 | 24 | 4 | 6 |
-| **All** | | **120** | **91** | **17** | **12** |
+| **All** | | **117** | **88** | **17** | **12** |
 
-The average across the 120 rows is 46%.
+The average across the 117 rows is 45%.
 
 ## Order of work
 
@@ -42,7 +42,7 @@ The average across the 120 rows is 46%.
 | 4 | As much of A as possible | Rows waiting on people or time | No A row is left that the founder and Claude can close | 104 |
 | 5 | Turn the 17 gaps into Partial | Rows waiting on people or time | Each gap has a real first record | 104 |
 
-The last column starts from 13 Met. It is a ceiling, not a forecast: it assumes every founder step is done and every record passes its check. No target dates are set yet. The founder sets them.
+The last column starts from 16 Met. It is a ceiling, not a forecast: it assumes every founder step is done and every record passes its check. No target dates are set yet. The founder sets them.
 
 ## Rules
 
@@ -56,12 +56,9 @@ The last column starts from 13 Met. It is a ceiling, not a forecast: it assumes 
 | Ref | Topic | % | Written | Coverage | Checked | Used | What closes it | Depends on |
 |---|---|---|---|---|---|---|---|---|
 | MAP 1.5 | Risk tolerance set | 87.5% | 25 | 25 | 25 | 12.5 | Set target dates and decide the 8 Medium and Low risks | Founder and Claude |
-| A.8.5 | Information for other interested parties | 87.5% | 25 | 25 | 25 | 12.5 | Merge #725 and recheck the screen | Founder and Claude |
-| CC2.1 | Reliable information for controls | 87.5% | 25 | 25 | 25 | 12.5 | Merge #725 and recheck the screen | Founder and Claude |
 | CC2.3 | External communication | 87.5% | 25 | 25 | 25 | 12.5 | Record the dated customer notice, without customer details | Founder and Claude |
-| CC5.2 | Technology controls | 87.5% | 25 | 12.5 | 25 | 25 | Merge #724 and confirm the check can block | Founder and Claude |
+| CC5.2 | Technology controls | 87.5% | 25 | 12.5 | 25 | 25 | Make the isolation tests block, or record why not | Founder and Claude |
 | CC6.1 | Logical access | 87.5% | 25 | 25 | 25 | 12.5 | Run the read-only production check and record the result | Founder and Claude |
-| CC6.8 | Unwanted or malicious software | 87.5% | 25 | 12.5 | 25 | 25 | Merge #724 and confirm the check can block | Founder and Claude |
 | CC8.1 | Change management | 87.5% | 25 | 12.5 | 25 | 25 | Find a second person to approve changes | Another person |
 
 ## Stage 2: close C
@@ -74,10 +71,10 @@ The last column starts from 13 Met. It is a ceiling, not a forecast: it assumes 
 | MAP 5.1 | Likelihood and size of impact | 75% | 25 | 25 | 12.5 | 12.5 | Confirm the three proposed scores | Founder and Claude |
 | MEASURE 1.1 | Metrics chosen for main risks | 75% | 12.5 | 25 | 25 | 12.5 | Approve the targets and take a first reading | Founder and Claude |
 | MEASURE 2.5 | Validity and reliability shown | 75% | 25 | 25 | 12.5 | 12.5 | Approve the published limits, then retest with checked data | Founder and Claude |
-| MEASURE 2.8 | Transparency risks examined | 75% | 25 | 12.5 | 25 | 12.5 | Merge #725 and recheck the screen | Founder and Claude |
 | A.6.2.4 | Verification and validation | 75% | 25 | 12.5 | 25 | 12.5 | Add tests for generated answers | Founder and Claude |
 | A.6.2.5 | AI deployment | 75% | 25 | 25 | 12.5 | 12.5 | Complete one successful production deploy with its record | Founder and Claude |
 | CC3.2 | Risks identified and analysed | 75% | 25 | 25 | 12.5 | 12.5 | Decide the 8 Medium and Low risks | Founder and Claude |
+| CC6.8 | Unwanted or malicious software | 75% | 25 | 12.5 | 25 | 12.5 | Close or accept the open dependency weaknesses | Founder and Claude |
 | GOVERN 1.3 | Effort scaled to risk | 62.5% | 25 | 12.5 | 12.5 | 12.5 | Finish the first High risk treatment and record the effort against its band | Founder and Claude |
 | MEASURE 2.7 | Security and resilience evaluated | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Add a prompt-injection test suite and record the result | Founder and Claude |
 | MEASURE 2.9 | Outputs explained | 62.5% | 12.5 | 12.5 | 25 | 12.5 | Approve the system card and link it beside answers | Founder and Claude |

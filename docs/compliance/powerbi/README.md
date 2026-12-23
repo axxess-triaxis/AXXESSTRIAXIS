@@ -57,6 +57,8 @@ The UI tests run every hour on `main` and on every pull request. GitHub can star
 - **Power BI:** the UI tests sheet reads the runs from GitHub at each refresh.
 - **Excel:** each scheduled run rebuilds [the governance workbook](https://github.com/axxess-triaxis/AXXESSTRIAXIS/releases/download/governance-workbook/AXXESS_Governance_Workbook.xlsx) at the same link. It holds the controls, risks, the latest 100 runs and every test in the latest report. Download it again for newer results; an open copy does not update itself. The link works after the first scheduled run.
 
+**About half the tests are skipped.** They need a signed-in test account, so these runs cover public and demo pages only. The Excel file lists each skipped test.
+
 The tests use demo mode in a test browser. A pass does not show that the live service is working.
 
 ## Checked, and not checked
