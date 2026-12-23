@@ -1,6 +1,6 @@
 # Roadmap: Partial to Met
 
-Version 1.2, 24 December 2026. Self-assessed, with AI help. Not independent.
+Version 1.3, 24 December 2026. Self-assessed, with AI help. Not independent.
 
 This plan takes the Partial rows that are closest to Met first. It orders them by the smallest real record each one needs, not by percentage. The [band roadmap](ROADMAP_BY_BAND.md) covers every other row.
 
@@ -14,13 +14,13 @@ This plan takes the Partial rows that are closest to Met first. It orders them b
 
 | Step | What it needs | Who | Rows | Met if every row passes |
 |---|---|---|---|---|
-| 1 | Decisions only the founder can make | Founder | 11 | 30 |
-| 2 | One live check each | Founder runs, Claude records | 8 | 38 |
-| 3 | One exercise each | Claude prepares, founder takes part | 9 | 47 |
-| 4 | After the hosting move | Founder and Claude | 4 | 51 |
-| 5 | Needs time or another person | Second person, or a later review | 5 | 56 |
+| 1 | Decisions only the founder can make | Founder | 13 | 34 |
+| 2 | One live check each | Founder runs, Claude records | 8 | 42 |
+| 3 | One exercise each | Claude prepares, founder takes part | 9 | 51 |
+| 4 | After the hosting move | Founder and Claude | 4 | 55 |
+| 5 | Needs time or another person | Second person, or a later review | 5 | 60 |
 
-Today: 19 Met, 114 Partial, 17 Gap. These 37 rows are the shortest route. The last column is a ceiling, not a forecast.
+Today: 21 Met, 112 Partial, 17 Gap. These 39 rows are the shortest route. The last column is a ceiling, not a forecast.
 
 ## Step 1: Decisions only the founder can make
 
@@ -39,6 +39,8 @@ Who: Founder.
 | Clause 10 | Review the corrective action log once and record the result |
 | MANAGE 4.2 | Decide on the newer retrieval and record why |
 | CC2.3 | Record the date and channel of the customer notice, without customer details |
+| A.4.5 | Confirm the hosting list in the resource inventory |
+| A.4.2 | Same confirmation: agree that the resource list is complete |
 
 ## Step 2: One live check each
 
