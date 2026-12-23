@@ -25,7 +25,7 @@ NIST AI RMF by function:
 
 ## What changed in version 1.1
 
-11 rows moved from Gap to Partial, because draft documents now exist for them. **No row became Met.** The drafts are in pull requests that have not been merged. The founder approved the risk tolerance, scales and scoring rules on 2026-12-24 and has not confirmed the rest.
+11 rows moved from Gap to Partial, because draft documents now exist for them. **No row became Met.** The drafts are in pull requests that have not been merged. The founder approved the risk tolerance, scales and scoring rules on 2026-12-24 and decided on one of 20 risks. The rest is not confirmed.
 
 | | Met | Partial | Gap |
 |---|---|---|---|
@@ -123,7 +123,7 @@ Also found:
 |---|---|---|---|---|---|---|
 | GOVERN 1.1 | Legal and regulatory duties known | **Partial** | design | [SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md](/docs/readiness/SOC2_GDPR_EU_AI_ACT_COMPLIANCE_ROADMAP_2026_09_06.md)<br>[complianceEngine.ts](/src/compliance/complianceEngine.ts) | Roadmap and control catalogue exist, but no legal review and no EU AI Act classification. The catalogue module is imported only by its test. | R02 |
 | GOVERN 1.2 | Trustworthy AI built into policy | **Partial** | design | [AI_GOVERNANCE.md](/docs/AI_GOVERNANCE.md)<br>[CLAUDE.md](/CLAUDE.md) | AI governance document exists; its approval, prompt and model-policy steps are listed there as unfinished. | R01 |
-| GOVERN 1.3 | Effort scaled to risk | **Partial** | local | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md](/docs/readiness/AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md) | Critical agent tools need approval. Written tolerance levels were approved on 2026-12-24 (#717), but no decision has used them yet. | R03 |
+| GOVERN 1.3 | Effort scaled to risk | **Partial** | local | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md](/docs/readiness/AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md) | Critical agent tools need approval. Written tolerance levels were approved on 2026-12-24 (#717), and one risk decision has used them so far. | R03 |
 | GOVERN 1.4 | Risk process set out openly | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[CLAUDE.md](/CLAUDE.md) | A register and rules exist without a defined scoring method. | R03 |
 | GOVERN 1.5 | Monitoring and review planned | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[DECISION_OUTCOME_LEDGER.md](/docs/readiness/DECISION_OUTCOME_LEDGER.md) | The July risk register shows no later review. | R03 |
 | GOVERN 1.6 | AI system inventory | **Partial** | design | [AI_USE_CASE_REGISTER.csv](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/716) | A draft register lists 9 AI uses traced to code. Purpose, users, owners and decisions are not confirmed. | R02 |
@@ -144,7 +144,7 @@ Also found:
 | MAP 1.2 | Varied expertise in context setting | **Gap** | none | None found | No evidence found. | Not in 24h |
 | MAP 1.3 | Mission and AI goals | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Product goals are stated; goals for responsible AI are not. | R01 |
 | MAP 1.4 | Business value defined | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Tiers and positioning are defined, not value per AI use. | R02 |
-| MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/717) | The founder approved the scales, scoring rules and a response for each score band on 2026-12-24. Partial, because no risk decision has been recorded under them. | R03 |
+| MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/717) | The founder approved the scales, scoring rules and a response for each score band on 2026-12-24. Partial, because only one of 20 risks has a decision so far. | R03 |
 | MAP 1.6 | Requirements drawn from users | **Partial** | repository | [EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md](/docs/readiness/EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md) | Pilot feedback became logged requirements; social effects were not considered. | R04 |
 | MAP 2.1 | Tasks and methods defined | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md) | Defined for retrieval, routing and the classifier; there is no complete list. | R02 |
 | MAP 2.2 | Limits and oversight documented | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[AI_GOVERNANCE.md](/docs/AI_GOVERNANCE.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md) | Limits are stated for the classifier and retrieval, not for every AI feature. | R15 |
