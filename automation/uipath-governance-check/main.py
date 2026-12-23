@@ -18,8 +18,8 @@ FOLDER = "docs/compliance"
 STATUSES = ("Met", "Partial", "Gap")
 EXPECTED_ROWS = 150
 EXPECTED_RISKS = 20
-ROW = re.compile(r"^\| ([^|]+) \| ([^|]+) \| \*\*(Met|Partial|Gap)\*\* \| ([^|]*) \| (.*) \| ([^|]*) \| ([^|]*) \|$", re.M)
-TOTAL = re.compile(r"^\| \*\*All\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\*", re.M)
+ROW = re.compile(r"^\| ([^|]+) \| ([^|]+) \| \*\*(Met|Partial|Gap)\*\* \| ([^|]*) \| (.*) \| ([^|]*) \| ([^|]*) \|$", re.MULTILINE)
+TOTAL = re.compile(r"^\| \*\*All\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\*", re.MULTILINE)
 
 
 @dataclass
@@ -46,7 +46,7 @@ def raw_url(ref: str, path: str) -> str:
 
 
 def fetch(url: str) -> str:
-    with urllib.request.urlopen(url, timeout=20) as response:  # noqa: S310 - https URLs built above
+    with urllib.request.urlopen(url, timeout=20) as response:
         return response.read().decode("utf-8").replace("\r\n", "\n")
 
 
@@ -113,7 +113,7 @@ def link_problem(url: str) -> str | None:
     if not url.startswith(("https://github.com/", "https://raw.githubusercontent.com/")):
         return f"Unexpected link outside GitHub: {url}"
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20):  # noqa: S310
+        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20):
             return None
     except (urllib.error.URLError, TimeoutError) as error:
         return f"Link failed ({getattr(error, 'code', 'no reply')}): {url}"
@@ -122,7 +122,7 @@ def link_problem(url: str) -> str | None:
 def main(input: CheckInput) -> CheckOutput:
     if not re.fullmatch(r"[A-Za-z0-9._/-]{1,100}", input.ref) or ".." in input.ref:
         raise ValueError("ref must be a plain branch name or commit")
-    today = dt.date.fromisoformat(input.today) if input.today else dt.datetime.now(dt.timezone.utc).date()
+    today = dt.date.fromisoformat(input.today) if input.today else dt.datetime.now(dt.UTC).date()
 
     def read(name: str) -> str:
         return fetch(raw_url(input.ref, f"{FOLDER}/{name}"))
