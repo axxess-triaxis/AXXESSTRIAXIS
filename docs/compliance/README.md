@@ -22,6 +22,7 @@ Where two statuses were arguable, the lower one was used. Eleven rows are Partia
 |---|---|
 | [Baseline](BASELINE_2026_12_24.md) | The levels on 24 December 2026, for measuring progress |
 | [Gap assessment](GAP_ASSESSMENT.md) | All 150 rows, with evidence and links to outside records |
+| [Roadmap by completion band](ROADMAP_BY_BAND.md) ([data](PARTIAL_BANDS.csv)) | Partial rows scored and ordered for closing, then the gaps |
 | [24-hour roadmap](ROADMAP_24H.md) | The order for closing gaps |
 | [AI use-case register](AI_USE_CASE_REGISTER.csv) ([guide](AI_USE_CASE_REGISTER_GUIDE.md)) | 9 AI uses found in the code |
 | [Risk criteria](RISK_CRITERIA.md) and [risk register](RISK_REGISTER.csv) | Scoring rules, five test cases and 20 scored risks |
