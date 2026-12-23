@@ -1,6 +1,6 @@
 # Gap assessment
 
-Version 1.8, updated 2026-12-24. Versions 1.0 to 1.7 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
+Version 1.9, updated 2026-12-24. Versions 1.0 to 1.8 are from the same day. Code evidence read at commit [`0a5ac22`](https://github.com/axxess-triaxis/AXXESSTRIAXIS/commit/0a5ac2243de3564d4af0513771a1b1c45e33bd71).
 
 This is a **self-assessment**, drafted with Claude Code for the person who built the system. It is not independent, it is not an audit, and it makes no claim of conformity with any framework. Every status is a claim to be tested again in the control matrix.
 
@@ -8,11 +8,11 @@ This is a **self-assessment**, drafted with Claude Code for the person who built
 
 | Framework | Met | Partial | Gap | Not applicable | Total |
 |---|---|---|---|---|---|
-| NIST AI RMF 1.0 | 10 | 53 | 9 | 0 | 72 |
+| NIST AI RMF 1.0 | 15 | 48 | 9 | 0 | 72 |
 | ISO/IEC 42001 clauses | 0 | 6 | 1 | 0 | 7 |
-| ISO/IEC 42001 Annex A | 4 | 30 | 4 | 0 | 38 |
+| ISO/IEC 42001 Annex A | 6 | 28 | 4 | 0 | 38 |
 | SOC 2 Security | 7 | 23 | 3 | 0 | 33 |
-| **All** | **21** | **112** | **17** | **0** | **150** |
+| **All** | **28** | **105** | **17** | **0** | **150** |
 
 The [baseline of 24 December 2026](BASELINE_2026_12_24.md) was 12 Met, 120 Partial and 18 Gap. Results are compared with it.
 
@@ -24,6 +24,16 @@ NIST AI RMF by function:
 | Map | 1 | 15 | 2 | 18 |
 | Measure | 5 | 13 | 4 | 22 |
 | Manage | 0 | 13 | 0 | 13 |
+
+## What changed in version 1.9
+
+The founder reviewed the 9 AI uses, the hosting list and four target dates on 24 December 2026. Seven rows moved from Partial to Met:
+
+- **GOVERN 1.6, MAP 1.1, MAP 2.1 and MANAGE 1.1:** each AI use has a confirmed purpose, an owner, a decision and a review date.
+- **MANAGE 1.2:** all 16 risks being treated are now ordered and dated.
+- **A.4.2 and A.4.5:** the resource inventory is confirmed.
+
+MANAGE 1.4 was retested and stays Partial. Three uses have no decision on the remaining risk. The decisions were drafted with AI help and approved together by one person.
 
 ## What changed in version 1.8
 
@@ -91,6 +101,7 @@ NIST AI RMF by function:
 | Version 1.6 | 18 | 115 | 17 |
 | Version 1.7 | 19 | 114 | 17 |
 | Version 1.8 | 21 | 112 | 17 |
+| Version 1.9 | 28 | 105 | 17 |
 
 Rows moved: GOVERN 1.6, MAP 1.5, MEASURE 2.12, MEASURE 3.2, A.5.2, A.5.3, A.5.4, A.5.5, A.10.2, CC3.3, CC9.2.
 
@@ -174,7 +185,7 @@ Also found:
 ## Biggest gaps
 
 1. The only impact assessment is an unsigned draft for one AI use.
-2. The AI use-case register is a draft, with no confirmed owners or decisions.
+2. The founder owns all 9 AI uses, so no one independent checks those decisions.
 3. No independent review: 0 of the last 40 merged pull requests had an approval (T11).
 4. The supplier inventory is a draft, and no assurance report has been read.
 5. Generated answers are not monitored for quality in production.
@@ -188,7 +199,7 @@ Also found:
 | GOVERN 1.3 | Effort scaled to risk | **Partial** | local | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md](/docs/readiness/AGENTIC_INFRASTRUCTURE_PHASE1_POLICY_2026_07_30.md) | Critical agent tools need approval. Written tolerance levels were approved on 2026-12-24 (#717), and the 12 High risk decisions used them. No treatment has been completed yet. | R03 |
 | GOVERN 1.4 | Risk process set out openly | **Met** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[CLAUDE.md](/CLAUDE.md)<br>[RISK_CRITERIA.md](RISK_CRITERIA.md)<br>[RISK_REGISTER.csv](RISK_REGISTER.csv) | Scoring rules are approved and published. 20 risks were scored with them, and the 12 High risks have a dated decision. The July register now points to this method. | R03 |
 | GOVERN 1.5 | Monitoring and review planned | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[DECISION_OUTCOME_LEDGER.md](/docs/readiness/DECISION_OUTCOME_LEDGER.md) | The July risk register shows no later review. | R03 |
-| GOVERN 1.6 | AI system inventory | **Partial** | design | [AI_USE_CASE_REGISTER.csv](AI_USE_CASE_REGISTER.csv) | A draft register lists 9 AI uses traced to code. Purpose, users, owners and decisions are not confirmed. | R02 |
+| GOVERN 1.6 | AI system inventory | **Met** | design | [AI_USE_CASE_REGISTER.csv](AI_USE_CASE_REGISTER.csv) | The register lists all 9 AI uses found in the code. On 2026-12-24 the founder confirmed the purpose, users and method of each, took ownership, recorded a decision and set the next review. | R02 |
 | GOVERN 1.7 | Safe decommissioning | **Gap** | none | None found | No procedure or record found. | R14 |
 | GOVERN 2.1 | Roles and lines of communication | **Partial** | design | [CLAUDE.md](/CLAUDE.md)<br>[HITL_AUDIT_PRS_353_365_2026_09_27.md](/docs/readiness/HITL_AUDIT_PRS_353_365_2026_09_27.md) | Roles are written down and one sample was checked, but one person holds every accountable role. | R01 |
 | GOVERN 2.2 | AI risk training | **Gap** | none | None found | No training record found. | Not in 24h |
@@ -202,13 +213,13 @@ Also found:
 | GOVERN 5.2 | Feedback fed into design | **Partial** | repository | [EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md](/docs/readiness/EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md)<br>[KNOWLEDGE_HUB_UPLOAD_PERSISTENCE_INCIDENT_CLOSEOUT_2026_07_26.md](/docs/readiness/KNOWLEDGE_HUB_UPLOAD_PERSISTENCE_INCIDENT_CLOSEOUT_2026_07_26.md) | Worked examples exist; there is no regular process. | R08 |
 | GOVERN 6.1 | Third-party AI risk policy | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md)<br>[DEPENDENCY_POLICY.md](/docs/readiness/DEPENDENCY_POLICY.md) | Provider and dependency rules exist; no supplier risk or IP policy. | R05 |
 | GOVERN 6.2 | Plans for third-party AI failure | **Partial** | local | [MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[OPENAI_ADAPTER_AND_SPEND_GUARD_CLOSEOUT_2026_07_31.md](/docs/readiness/OPENAI_ADAPTER_AND_SPEND_GUARD_CLOSEOUT_2026_07_31.md) | Fallback chains and a fail-closed spend guard exist; no failure exercise was found. | R09 |
-| MAP 1.1 | Purpose, users and context | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md) | Clear for the classifier only. Live AI features have no single purpose record. | R02 |
+| MAP 1.1 | Purpose, users and context | **Met** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[AI_USE_CASE_REGISTER.csv](AI_USE_CASE_REGISTER.csv) | Purpose, users, people affected and data are recorded for all 9 uses, and the founder confirmed them on 2026-12-24. The EU AI Act view is initial, not legal advice. | R02 |
 | MAP 1.2 | Varied expertise in context setting | **Gap** | none | None found | No evidence found. | Not in 24h |
 | MAP 1.3 | Mission and AI goals | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Product goals are stated; goals for responsible AI are not. | R01 |
 | MAP 1.4 | Business value defined | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Tiers and positioning are defined, not value per AI use. | R02 |
 | MAP 1.5 | Risk tolerance set | **Partial** | design | [RISK_CRITERIA.md](RISK_CRITERIA.md) | The founder approved the scales, scoring rules and a response for each score band on 2026-12-24, and used them to decide all 20 risks. The High risks have target dates. Partial, because no High risk treatment has been completed. | R03 |
 | MAP 1.6 | Requirements drawn from users | **Partial** | repository | [EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md](/docs/readiness/EKORA_FEEDBACK_AND_A78_A29_CLOSEOUT_2026_08_08.md) | Pilot feedback became logged requirements; social effects were not considered. | R04 |
-| MAP 2.1 | Tasks and methods defined | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md) | Defined for retrieval, routing and the classifier; there is no complete list. | R02 |
+| MAP 2.1 | Tasks and methods defined | **Met** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md)<br>[AI_USE_CASE_REGISTER.csv](AI_USE_CASE_REGISTER.csv) | The task, model and method of all 9 uses are listed, and the founder confirmed them on 2026-12-24. | R02 |
 | MAP 2.2 | Limits and oversight documented | **Partial** | design | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[AI_GOVERNANCE.md](/docs/AI_GOVERNANCE.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md) | Limits are stated for the classifier and retrieval, not for every AI feature. | R15 |
 | MAP 2.3 | Sound test design | **Met** | CI | [RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md](/docs/readiness/RAG_RETRIEVAL_GATE_CLOSEOUT_2026_11_24.md)<br>[RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[DATASET_CARD.md](/workers/nlp-classifier/DATASET_CARD.md)<br>[T5](#third-party-and-platform-records), [T13](#third-party-and-platform-records) | Held-out and hash-pinned question sets; poor results were published and not tuned away. |  |
 | MAP 3.1 | Benefits examined | **Partial** | design | [AI_ROUTING_AND_PRICING_TIER_POLICY.md](/docs/AI_ROUTING_AND_PRICING_TIER_POLICY.md) | Claimed, not measured per use. | R04 |
@@ -242,10 +253,10 @@ Also found:
 | MEASURE 4.1 | Measurement tied to context with experts | **Gap** | none | None found | No expert input found. | Not in 24h |
 | MEASURE 4.2 | Results checked by domain experts | **Gap** | none | [MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md) | The model card says native-speaker review is still awaited. | Not in 24h |
 | MEASURE 4.3 | Improvement or decline measured | **Met** | CI | [RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[T13](#third-party-and-platform-records) | Before and after figures are recorded for each change, including the ones that made results worse. |  |
-| MANAGE 1.1 | Decision to proceed or stop | **Partial** | CI | [RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md) | One weak change was dropped on the evidence; there is no go or no-go record per AI use. | R02 |
-| MANAGE 1.2 | Treatment ranked by risk | **Partial** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[RISK_TREATMENT_PLAN.md](RISK_TREATMENT_PLAN.md) | The 12 High risks are scored, dated and ordered. Four Medium risks are also being treated and have no dates yet. | R03 |
+| MANAGE 1.1 | Decision to proceed or stop | **Met** | CI | [RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md](/docs/readiness/RAG_RETRIEVAL_QUALITY_CLOSEOUT_2026_11_25.md)<br>[MODEL_CARD.md](/workers/nlp-classifier/MODEL_CARD.md)<br>[AI_USE_CASE_REGISTER.csv](AI_USE_CASE_REGISTER.csv) | The founder recorded a decision for each of the 9 uses on 2026-12-24: 6 limited and 3 stopped. No use was approved without a limit. | R02 |
+| MANAGE 1.2 | Treatment ranked by risk | **Met** | design | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[RISK_TREATMENT_PLAN.md](RISK_TREATMENT_PLAN.md) | All 16 risks being treated are scored, ordered and dated: 12 High and 4 Medium. Finishing the treatments is a separate step, and none is finished. | R03 |
 | MANAGE 1.3 | Response to high risks planned | **Met** | CI | [AGENTIC_RISK_REGISTER_2026_07_30.md](/docs/readiness/AGENTIC_RISK_REGISTER_2026_07_30.md)<br>[REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md](/docs/readiness/REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md)<br>[RISK_TREATMENT_PLAN.md](RISK_TREATMENT_PLAN.md)<br>[RISK_REGISTER.csv](RISK_REGISTER.csv) | Each of the 12 High risks has a response, an action, a person, a finish test and a target date the founder approved on 2026-12-24. Finishing the treatments is a separate step, and none is finished. | R03 |
-| MANAGE 1.4 | Remaining risk documented | **Partial** | repository | [ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md](/docs/readiness/ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md)<br>[REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md](/docs/readiness/REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md) | Recorded per change, not per AI system. | R04 |
+| MANAGE 1.4 | Remaining risk documented | **Partial** | repository | [ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md](/docs/readiness/ACCESS_AND_AUDIT_INTEGRITY_CLOSEOUT_2026_11_06.md)<br>[REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md](/docs/readiness/REVOKED_AGENT_APPROVALS_CLOSEOUT_2026_11_25.md)<br>[AI_USE_IMPACT.md](AI_USE_IMPACT.md) | Scores and main risks are listed for all 9 uses. Partial, because three uses have a score but no decision to accept or treat the remaining risk. | R04 |
 | MANAGE 2.1 | Resources and non-AI options considered | **Partial** | design | [MODEL_ROUTING.md](/docs/MODEL_ROUTING.md) | A rules-based fallback exists; alternatives are not assessed. | R04 |
 | MANAGE 2.2 | Value of live systems sustained | **Partial** | production | [LOCKFILE_DEPLOY_PIPELINE_INCIDENT_CLOSEOUT_2026_08_06.md](/docs/readiness/LOCKFILE_DEPLOY_PIPELINE_INCIDENT_CLOSEOUT_2026_08_06.md)<br>[SENTRY_SETUP_2026_08_20.md](/docs/readiness/SENTRY_SETUP_2026_08_20.md)<br>[T8](#third-party-and-platform-records) | Maintained until recently; the latest production deploy run failed. | Not in 24h |
 | MANAGE 2.3 | Response to unknown risks | **Partial** | production | [INCIDENT_RESPONSE.md](/docs/INCIDENT_RESPONSE.md)<br>[KNOWLEDGE_HUB_UPLOAD_PERSISTENCE_INCIDENT_CLOSEOUT_2026_07_26.md](/docs/readiness/KNOWLEDGE_HUB_UPLOAD_PERSISTENCE_INCIDENT_CLOSEOUT_2026_07_26.md) | Incidents were handled; the procedure is brief and untested. | R07 |
@@ -277,10 +288,10 @@ Also found:
 | A.2.4 | Policy review | **Gap** | none | None found | No review record found. | R01 |
 | A.3.2 | AI roles and responsibilities | **Partial** | design | [CLAUDE.md](/CLAUDE.md) | Defined, but all held by one person. | R01 |
 | A.3.3 | Reporting concerns | **Partial** | design | [SECURITY.md](/SECURITY.md) | Covers security reports only and names no contact. | R08 |
-| A.4.2 | AI resources documented | **Partial** | design | [03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[AI_RESOURCE_INVENTORY.md](AI_RESOURCE_INVENTORY.md) | Models, data, tools, computing and people are now listed for all 9 AI uses. The hosting part awaits founder confirmation. | R02 |
+| A.4.2 | AI resources documented | **Met** | design | [03_AI_AGENTIC_ARCHITECTURE.md](/docs/audit/03_AI_AGENTIC_ARCHITECTURE.md)<br>[MODEL_ROUTING.md](/docs/MODEL_ROUTING.md)<br>[AI_RESOURCE_INVENTORY.md](AI_RESOURCE_INVENTORY.md) | Models, data, tools, computing and people are listed for all 9 AI uses. The founder confirmed the hosting list on 2026-12-24. | R02 |
 | A.4.3 | Data resources documented | **Partial** | design | [DATASET_CARD.md](/workers/nlp-classifier/DATASET_CARD.md)<br>[PRIVACY_DATA_MAP.md](/docs/PRIVACY_DATA_MAP.md) | Good for the classifier; high level for the product. | R02 |
 | A.4.4 | Tools documented | **Met** | design | [DEPENDENCY_POLICY.md](/docs/readiness/DEPENDENCY_POLICY.md)<br>[LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md](/docs/readiness/LANGSMITH_TRACING_CLOSEOUT_2026_11_25.md)<br>[AI_RESOURCE_INVENTORY.md](AI_RESOURCE_INVENTORY.md) | One inventory lists the AI tools, their versions from the lock files, their purpose and where each is set. The test and scan tools run on pull requests. | R05 |
-| A.4.5 | Computing resources documented | **Partial** | design | [CLAUDE.md](/CLAUDE.md)<br>[AI_RESOURCE_INVENTORY.md](AI_RESOURCE_INVENTORY.md) | One inventory now lists the hosting read from configuration files. No account, plan or bill was opened, so it awaits founder confirmation. | R05 |
+| A.4.5 | Computing resources documented | **Met** | design | [CLAUDE.md](/CLAUDE.md)<br>[AI_RESOURCE_INVENTORY.md](AI_RESOURCE_INVENTORY.md)<br>[render.yaml](/render.yaml) | One inventory lists the hosting and its settings, read from configuration files. The founder confirmed the list on 2026-12-24. Accounts, plans and bills were not opened. | R05 |
 | A.4.6 | Human resources and skills documented | **Gap** | none | None found | No evidence found. | R13 |
 | A.5.2 | Impact assessment process | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md) | One draft shows the method and says when to repeat it. There is no approved process for all AI uses. | R04 |
 | A.5.3 | Impact assessments kept | **Partial** | design | [IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md](IMPACT_ASSESSMENT_KNOWLEDGE_ANSWERS.md) | One draft is kept under version control. It is unsigned, and it covers one of 9 uses. | R04 |

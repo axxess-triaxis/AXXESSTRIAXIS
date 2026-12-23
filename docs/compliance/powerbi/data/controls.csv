@@ -4,7 +4,7 @@ GOVERN 1.2,Trustworthy AI built into policy,NIST AI RMF,GOVERN,Partial,A,25.0,12
 GOVERN 1.3,Effort scaled to risk,NIST AI RMF,GOVERN,Partial,C,62.5,25.0,12.5,12.5,12.5,Finish the first High risk treatment and record the effort against its band,Founder and Claude,2,
 GOVERN 1.4,Risk process set out openly,NIST AI RMF,GOVERN,Met,Met,,,,,,,,,
 GOVERN 1.5,Monitoring and review planned,NIST AI RMF,GOVERN,Partial,B,37.5,12.5,12.5,0.0,12.5,Hold the first dated risk review and set the next one,Repeated records over time,3,
-GOVERN 1.6,AI system inventory,NIST AI RMF,GOVERN,Partial,B,50.0,12.5,25.0,12.5,0.0,"Confirm purpose, users, owner and decision for all 9 AI uses",Founder and Claude,3,
+GOVERN 1.6,AI system inventory,NIST AI RMF,GOVERN,Met,Met,,,,,,,,,
 GOVERN 1.7,Safe decommissioning,NIST AI RMF,GOVERN,Gap,Gap,0,0,0,0,0,Write a shutdown procedure and list the data and services it covers,Founder and Claude,5,25.0
 GOVERN 2.1,Roles and lines of communication,NIST AI RMF,GOVERN,Partial,C,62.5,25.0,12.5,12.5,12.5,Name a second person for at least one accountable role,Another person,2,
 GOVERN 2.2,AI risk training,NIST AI RMF,GOVERN,Gap,Gap,0,0,0,0,0,"Choose an AI risk course, complete it and keep the record",Founder and Claude,5,37.5
@@ -18,13 +18,13 @@ GOVERN 5.1,Outside feedback collected,NIST AI RMF,GOVERN,Partial,B,37.5,12.5,12.
 GOVERN 5.2,Feedback fed into design,NIST AI RMF,GOVERN,Partial,A,25.0,0.0,12.5,0.0,12.5,Write the feedback routine and complete one cycle,Founder and Claude,4,
 GOVERN 6.1,Third-party AI risk policy,NIST AI RMF,GOVERN,Partial,A,25.0,12.5,12.5,0.0,0.0,Approve a supplier and IP policy and apply it to one supplier,Founder and Claude,4,
 GOVERN 6.2,Plans for third-party AI failure,NIST AI RMF,GOVERN,Partial,B,37.5,12.5,12.5,12.5,0.0,Run and record one supplier-failure exercise,Founder and Claude,3,
-MAP 1.1,"Purpose, users and context",NIST AI RMF,MAP,Partial,B,50.0,12.5,25.0,12.5,0.0,"Confirm purpose, users and context in the AI use-case register",Founder and Claude,3,
+MAP 1.1,"Purpose, users and context",NIST AI RMF,MAP,Met,Met,,,,,,,,,
 MAP 1.2,Varied expertise in context setting,NIST AI RMF,MAP,Gap,Gap,0,0,0,0,0,Record outside expertise used when setting the context of one AI use,Another person,5,37.5
 MAP 1.3,Mission and AI goals,NIST AI RMF,MAP,Partial,A,25.0,12.5,12.5,0.0,0.0,Approve responsible AI goals with an owner,Founder and Claude,4,
 MAP 1.4,Business value defined,NIST AI RMF,MAP,Partial,A,25.0,12.5,12.5,0.0,0.0,State the value expected from each AI use and how it is measured,Founder and Claude,4,
 MAP 1.5,Risk tolerance set,NIST AI RMF,MAP,Partial,D,87.5,25.0,25.0,25.0,12.5,Finish treating the first High risk and record the result,Founder and Claude,1,
 MAP 1.6,Requirements drawn from users,NIST AI RMF,MAP,Partial,B,37.5,12.5,12.5,0.0,12.5,Add social effects to the requirements for each high-tier use,Founder and Claude,3,
-MAP 2.1,Tasks and methods defined,NIST AI RMF,MAP,Partial,B,50.0,12.5,25.0,12.5,0.0,Confirm the task and method for each of the 9 AI uses,Founder and Claude,3,
+MAP 2.1,Tasks and methods defined,NIST AI RMF,MAP,Met,Met,,,,,,,,,
 MAP 2.2,Limits and oversight documented,NIST AI RMF,MAP,Partial,B,37.5,12.5,12.5,12.5,0.0,Publish limits and oversight for every live AI feature,Founder and Claude,3,
 MAP 2.3,Sound test design,NIST AI RMF,MAP,Met,Met,,,,,,,,,
 MAP 3.1,Benefits examined,NIST AI RMF,MAP,Partial,A,25.0,12.5,12.5,0.0,0.0,Measure the benefit of one AI use against a baseline,Repeated records over time,4,
@@ -58,10 +58,10 @@ MEASURE 3.3,Users can report and appeal,NIST AI RMF,MEASURE,Partial,B,37.5,0.0,1
 MEASURE 4.1,Measurement tied to context with experts,NIST AI RMF,MEASURE,Gap,Gap,0,0,0,0,0,Get a domain expert's view on what to measure for one AI use,Another person,5,37.5
 MEASURE 4.2,Results checked by domain experts,NIST AI RMF,MEASURE,Gap,Gap,0,0,0,0,0,Have a native speaker check a sample of results,Another person,5,50.0
 MEASURE 4.3,Improvement or decline measured,NIST AI RMF,MEASURE,Met,Met,,,,,,,,,
-MANAGE 1.1,Decision to proceed or stop,NIST AI RMF,MANAGE,Partial,B,37.5,12.5,12.5,0.0,12.5,Record a proceed or stop decision for each AI use,Founder and Claude,3,
-MANAGE 1.2,Treatment ranked by risk,NIST AI RMF,MANAGE,Partial,C,62.5,25.0,12.5,12.5,12.5,Set target dates for the four Medium risks being treated,Founder and Claude,2,
+MANAGE 1.1,Decision to proceed or stop,NIST AI RMF,MANAGE,Met,Met,,,,,,,,,
+MANAGE 1.2,Treatment ranked by risk,NIST AI RMF,MANAGE,Met,Met,,,,,,,,,
 MANAGE 1.3,Response to high risks planned,NIST AI RMF,MANAGE,Met,Met,,,,,,,,,
-MANAGE 1.4,Remaining risk documented,NIST AI RMF,MANAGE,Partial,B,37.5,12.5,12.5,0.0,12.5,Record the remaining risk for each AI use,Founder and Claude,3,
+MANAGE 1.4,Remaining risk documented,NIST AI RMF,MANAGE,Partial,B,37.5,12.5,12.5,0.0,12.5,Accept or treat the remaining risk for the three uses without a decision,Founder and Claude,3,
 MANAGE 2.1,Resources and non-AI options considered,NIST AI RMF,MANAGE,Partial,A,25.0,12.5,12.5,0.0,0.0,Compare a non-AI option for each high-tier use,Founder and Claude,4,
 MANAGE 2.2,Value of live systems sustained,NIST AI RMF,MANAGE,Partial,B,50.0,12.5,12.5,12.5,12.5,Finish the hosting move and record a successful production deploy,Founder and Claude,3,
 MANAGE 2.3,Response to unknown risks,NIST AI RMF,MANAGE,Partial,B,50.0,12.5,12.5,0.0,25.0,Extend the incident procedure and rehearse it once,Founder and Claude,3,
@@ -83,10 +83,10 @@ A.2.3,Fit with other policies,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Gap,Ga
 A.2.4,Policy review,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Gap,Gap,0,0,0,0,0,Hold the first dated review of the AI policy,Founder and Claude,5,37.5
 A.3.2,AI roles and responsibilities,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,50.0,25.0,12.5,0.0,12.5,Share at least one AI role with a second person,Another person,3,
 A.3.3,Reporting concerns,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,A,25.0,12.5,12.5,0.0,0.0,Publish a contact and response times for AI concerns,Founder and Claude,4,
-A.4.2,AI resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,37.5,12.5,12.5,12.5,0.0,Same confirmation: agree that the resource list is complete,Founder and Claude,3,
+A.4.2,AI resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Met,Met,,,,,,,,,
 A.4.3,Data resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,37.5,12.5,12.5,12.5,0.0,List the data each live AI feature uses,Founder and Claude,3,
 A.4.4,Tools documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Met,Met,,,,,,,,,
-A.4.5,Computing resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,B,37.5,12.5,12.5,12.5,0.0,Confirm the hosting list in the resource inventory,Founder and Claude,3,
+A.4.5,Computing resources documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Met,Met,,,,,,,,,
 A.4.6,Human resources and skills documented,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Gap,Gap,0,0,0,0,0,"Record the skills needed, skills held and gaps",Founder and Claude,5,37.5
 A.5.2,Impact assessment process,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,A,25.0,12.5,12.5,0.0,0.0,Approve the assessment process for all AI uses,Founder and Claude,4,
 A.5.3,Impact assessments kept,ISO/IEC 42001 Annex A,ISO/IEC 42001 Annex A,Partial,A,25.0,12.5,12.5,0.0,0.0,Sign the first assessment and schedule the others,Founder and Claude,4,
