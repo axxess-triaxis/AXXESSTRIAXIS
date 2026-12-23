@@ -30,12 +30,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # java-kotlin: workers/opennlp. build-mode none needs no compile step for either. No Python
-        # (apps/callismatic was retired in 8e019599), Swift or Ruby code exists in this repository;
-        # CodeQL fails a language with no source, so add one here only when its code lands.
+        # java-kotlin: workers/opennlp. python: workers/nlp-classifier and workers/ops-agent.
+        # actions: the workflow files in .github/workflows. build-mode none needs no compile step for
+        # any of them. CodeQL fails a language with no source, so add one here only when its code lands.
         language:
           - javascript-typescript
           - java-kotlin
+          - python
+          - actions
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
