@@ -1,0 +1,160 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "main",
+            "uniqueId": "23ecd610-e7c8-41c8-9d0d-2a67b5867cfe",
+            "type": "function",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "ref": {
+                        "type": "string"
+                    },
+                    "today": {
+                        "type": "string"
+                    }
+                },
+                "required": []
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "passed": {
+                        "type": "boolean"
+                    },
+                    "checked_on": {
+                        "type": "string"
+                    },
+                    "ref": {
+                        "type": "string"
+                    },
+                    "met": {
+                        "type": "integer"
+                    },
+                    "partial": {
+                        "type": "integer"
+                    },
+                    "gap": {
+                        "type": "integer"
+                    },
+                    "links_checked": {
+                        "type": "integer"
+                    },
+                    "problems": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "overdue": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "passed",
+                    "checked_on",
+                    "ref",
+                    "met",
+                    "partial",
+                    "gap",
+                    "links_checked"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "main.py:132",
+                        "name": "main",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:74",
+                        "name": "check_rows",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:55",
+                        "name": "totals",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:98",
+                        "name": "check_risks",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:109",
+                        "name": "index_links",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:45",
+                        "name": "raw_url",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:49",
+                        "name": "fetch",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "main.py:74",
+                        "target": "main.py:55"
+                    },
+                    {
+                        "source": "main.py:132",
+                        "target": "main.py:74"
+                    },
+                    {
+                        "source": "main.py:132",
+                        "target": "main.py:98"
+                    },
+                    {
+                        "source": "main.py:109",
+                        "target": "main.py:45"
+                    },
+                    {
+                        "source": "main.py:132",
+                        "target": "main.py:109"
+                    },
+                    {
+                        "source": "main.py:132",
+                        "target": "main.py:49"
+                    },
+                    {
+                        "source": "main.py:132",
+                        "target": "main.py:45"
+                    }
+                ]
+            }
+        }
+    ]
+}
