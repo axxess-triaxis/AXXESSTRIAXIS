@@ -574,3 +574,34 @@ describe("tenant RAG workflow -- source text is kept apart from instructions", (
     expect(outside).toContain("What is the Cachar maternal referral risk?");
   });
 });
+
+describe("tenant RAG workflow -- checks on the answer a model writes", () => {
+  afterEach(() => {
+    mockRouteAiRequest.mockClear();
+  });
+
+  async function answerWith(modelAnswer: string, question = "How long is the Cachar maternal referral delay?") {
+    const repo = repositories();
+    await ingestTenantDocument(repo, scope, {
+      title: "Cachar Maternal Referral Review: 1,250 referrals, 38 minutes",
+      bodyText: "Cachar referral transfer turnaround is delayed at night.",
+    });
+    const routed = await mockRouteAiRequest();
+    mockRouteAiRequest.mockResolvedValueOnce({ ...routed, answer: modelAnswer, providerUsed: "groq", modelUsed: "test-model" });
+    return answerTenantQuestion(repo, scope, question);
+  }
+
+  it("asks for review when the answer states a figure its sources do not hold", async () => {
+    const answer = await answerWith("The delay is 47 minutes across 1250 referrals.");
+    expect(answer.answer).toContain("47 minutes");
+    expect(answer.humanReviewRequired).toBe(true);
+    expect(answer.confidenceExplanation.humanReviewRequired).toBe(true);
+    expect(answer.rationale).toContain("not found in its sources: 47.");
+  });
+
+  it("accepts figures that are in the sources, however they are punctuated", async () => {
+    const answer = await answerWith("1. The delay is 38 minutes [1].\n2. It covers 1250 referrals.");
+    expect(answer.answer).toContain("38 minutes");
+    expect(answer.rationale).not.toContain("not found in its sources");
+  });
+});
