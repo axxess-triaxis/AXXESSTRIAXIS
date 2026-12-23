@@ -38,6 +38,8 @@ export const MAX_AGENTIC_LOOP_ITERATIONS = 5;
 // the client to filter on, so this substitution has to happen here, at the source.
 const PROVIDER_UNAVAILABLE_MESSAGE = "AXXESS Copilot's AI provider is temporarily unavailable. Try again shortly.";
 
+const RESTRICTED_RESULT_MESSAGE = "I stopped here because the information I found may be restricted, and it can't be sent to an outside AI model. You can open it directly in AXXESS. Any steps listed here are already done.";
+
 export type AgenticChatStep = { toolName: string; summary: string };
 
 export type PendingAgenticTool = { id: string; name: string; arguments: Record<string, unknown> };
@@ -145,6 +147,13 @@ function resultText(content: { type: "text"; text: string }[]): string {
   return content.map((entry) => entry.text).join("\n");
 }
 
+// A list of documents names each one's label. A "confidential" label says nothing about the listed text, so it
+// is left out of the check; a "restricted" label is not.
+function mayBeRestricted(text: string, context: AiRoutingContext): boolean {
+  const prompt = text.replace(/"classification":\s*"confidential"/g, "");
+  return classifyAiPrompt({ prompt, context }).sensitivity === "restricted";
+}
+
 // Traced by name, arguments and result text only; the scope never goes into a trace.
 function runTool(tool: McpToolDefinition, scope: AgentScope, args: Record<string, unknown>) {
   return traceAi(
@@ -172,10 +181,14 @@ async function stepLoop(
   pair: AdapterPair,
   tools: AiToolDefinition[],
   context: AiRoutingContext,
+  holdRestricted: boolean,
 ): Promise<AgenticChatLoopResult> {
   const classification = classifyAiPrompt({ prompt: userMessage, context });
 
   while (state.iterationsUsed < MAX_AGENTIC_LOOP_ITERATIONS) {
+    if (holdRestricted && state.transcript.some((message) => mayBeRestricted(message.content ?? "", context))) {
+      return { status: "final", reply: RESTRICTED_RESULT_MESSAGE, steps: state.steps, costUsd: state.costUsd };
+    }
     state.iterationsUsed += 1;
     const completion = await completeWithFallback(
       pair,
@@ -408,7 +421,7 @@ export async function runAgenticChatTurn(input: AgenticChatLoopInput, deps: Agen
       const state = resume
         ? await executeConfirmedPendingTool(resume, scope)
         : { transcript: [], iterationsUsed: 0, steps: [], costUsd: 0 };
-      return stepLoop(promptForClassification, state, scope, pair, tools, context);
+      return stepLoop(promptForClassification, state, scope, pair, tools, context, !policy.restrictedDataExternalProviders);
     },
   );
 }
