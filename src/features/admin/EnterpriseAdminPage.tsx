@@ -266,7 +266,7 @@ export function EnterpriseAdminPage({ panel }: { panel: AdminPanelId }) {
             {panel === "mobile-release" ? <MobileStoreLaunchConsole initialSnapshot={mobileStoreLaunchPreviewSnapshot()} /> : null}
             <AdminActionsPanel panel={panel} staticActions={content.actions} />
             <Card className="p-5">
-              <h2 className="text-sm font-semibold text-[#0F1117]">Evidence required</h2>
+              <h2 className="text-sm font-semibold text-[#0F1117]">{wiredPanels.includes(panel) ? "Evidence required" : "Planned evidence"}</h2>
               <div className="mt-4 grid gap-3 md:grid-cols-3">
                 {content.evidence.map((item) => (
                   <div key={item} className="rounded-lg bg-[#F8F9FA] p-3 text-xs font-semibold text-[#0F1117]">{item}</div>
@@ -276,11 +276,11 @@ export function EnterpriseAdminPage({ panel }: { panel: AdminPanelId }) {
             <Card className="p-5">
               <h2 className="text-sm font-semibold text-[#0F1117]">Beta readiness note</h2>
               <p className="mt-2 text-sm leading-relaxed text-[#5F6B73]">
-                {isDemoModeForcedByEnv()
+                {!wiredPanels.includes(panel)
+                  ? "The listed actions on this page are not connected yet, so they change nothing and write no audit record."
+                  : isDemoModeForcedByEnv()
                   ? "This is the investor demo, with illustrative data. Actions here change nothing. In a live workspace they run through server-only routes with tenant-scoped policies and audit records."
-                  : wiredPanels.includes(panel)
-                  ? "These actions call real, server-only routes with tenant-scoped policies and write audit-log evidence -- not a preview."
-                  : "This admin surface is wired for Sprint 22 and Sprint 23 enterprise readiness. Live mutation paths use server-only routes, tenant-scoped policies, and audit records before autonomous workflow execution is enabled."}
+                  : "These actions call real, server-only routes with tenant-scoped policies and write audit-log evidence -- not a preview."}
               </p>
             </Card>
           </div>
