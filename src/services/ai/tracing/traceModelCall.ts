@@ -20,6 +20,7 @@ export function traceModelCall(
       model: (completion) => completion.model,
       inputs: {
         messages: [
+          ...(request.systemPrompt ? [{ role: "system", content: request.systemPrompt }] : []),
           { role: "user", content: request.prompt },
           ...(request.priorMessages ?? []).map((message) => message.role === "assistant"
             ? { role: "assistant", content: message.content, tool_calls: message.toolCalls }

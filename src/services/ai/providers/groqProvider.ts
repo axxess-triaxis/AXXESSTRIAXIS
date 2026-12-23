@@ -60,6 +60,7 @@ function requestBody(model: string, request: AiPromptRequest, env: NodeJS.Proces
     max_tokens: Number(env.GROQ_MAX_TOKENS) || GROQ_DEFAULT_MAX_TOKENS,
     temperature: 0.2,
     messages: [
+      ...(request.systemPrompt ? [{ role: "system", content: request.systemPrompt }] : []),
       { role: "user", content: request.prompt },
       ...(request.priorMessages ?? []).map((message) =>
         message.role === "assistant"
