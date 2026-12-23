@@ -31,26 +31,26 @@ Each row gives the date of its evidence. Only the web row was checked live, on 2
 <!-- readme-activity:start (generated; edits here are overwritten) -->
 ## Recent changes
 
-<sub>Generated 2026-12-09 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
+<sub>Generated 2026-12-23 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
 
 | Date | Change |
 |---|---|
-| 2026-12-09 | [Live smoke: add OpenAI and Resend checks](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/645) |
-| 2026-12-09 | [Add live smoke test for integrated external APIs](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/643) |
-| 2026-12-08 | [Import withSentryConfig from &#64;sentry/nextjs/config (Sentry 11)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/639) |
-| 2026-12-08 | [feat(crm): track meetings and trials on leads for the outreach funnel](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/503) |
-| 2026-12-08 | [feat(auth,e2e): sign out on this device only; staging knowledge docs and live AI stack test](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/519) |
-| 2026-12-08 | [feat: add Grafana Faro frontend observability behind env flags](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/621) |
-| 2026-12-08 | [feat(nlp-classifier): A1 data, baselines and CI gate for a multilingual sensitivity classifier](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/630) |
-| 2026-12-07 | [feat(auth): time each sign-in phase (Server-Timing and one log line)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/545) |
+| 2026-12-23 | [feat(render): deploy staging from GitHub Actions and check the live commit](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/713) |
+| 2026-12-22 | [Re-sync the suite kit to v0.6.3 (env guard fixes)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/709) |
+| 2026-12-22 | [Groq defaults, env guard and prod registry from the suite kit (step 20)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/648) |
+| 2026-12-22 | [fix(nlp-classifier): move transformers to 5.27.1 for the new advisory](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/707) |
+| 2026-12-21 | [fix(deps): override plist to 5.1.3 for Dependabot security alert](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/705) |
+| 2026-12-21 | [fix(mobile): align &#64;capacitor/core with the native packages](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/703) |
+| 2026-12-21 | [fix(nlp-classifier): sanitise CLI paths inline so SonarCloud sees it](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/704) |
+| 2026-12-21 | [fix: clear SonarCloud nlp-classifier findings and record unrecorded Supabase migration](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/686) |
 
-And 13 more in the same period.
+And 16 more in the same period.
 
 | Live check | Result |
 |---|---|
-| https://landing.triaxisventures.com | HTTP 402 |
-| https://investor.triaxisventures.com | HTTP 402 |
-| https://lite.triaxisventures.com | HTTP 402 |
+| https://landing.triaxisventures.com | HTTP 502 |
+| https://investor.triaxisventures.com | no response |
+| https://lite.triaxisventures.com | HTTP 502 |
 <!-- readme-activity:end -->
 
 ## Lead sourcing
