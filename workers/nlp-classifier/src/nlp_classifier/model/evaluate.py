@@ -112,8 +112,8 @@ def write_results_md(results: dict[str, Any], targets: dict[str, Any], failures:
         "",
         (
             "| Lang | Gate | n | n restricted | Restricted recall: rules | Restricted recall: model "
-            "[Wilson 95%] [family-cluster 95%] | Restricted precision: rules | model | Macro F1: rules | model "
-            "| Category macro F1: rules | model |"
+            "[Wilson 95%] [family-cluster 95%] | Restricted precision: rules | model | Macro F1: rules "
+            "| model | Category macro F1: rules | model |"
         ),
         "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
