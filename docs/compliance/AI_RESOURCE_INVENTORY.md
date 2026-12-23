@@ -1,8 +1,8 @@
 # AI resource inventory
 
-Version 1.0, first issue. 24 December 2026. Self-assessed, with AI help. Not independent.
+Version 1.1, 24 December 2026. Self-assessed, with AI help. Not independent.
 
-This page lists the tools, computing, data and people behind the AI features. Tools and versions were read from the lock files on `main`. Hosting was read from configuration files. **Hosting accounts, plans and bills were not opened, so the hosting list awaits the founder's confirmation.**
+This page lists the tools, computing, data and people behind the AI features. Tools and versions were read from the lock files on `main`. Hosting was read from configuration files. **The founder confirmed the hosting list on 24 December 2026. Hosting accounts, plans and bills were not opened.**
 
 ## Tools
 
@@ -31,7 +31,7 @@ Rules for adding or updating a package are in the [dependency policy](../readine
 | Render | Free plan, Singapore, Node 22 | Staging web app | In use |
 | Supabase | PostgreSQL 17 | Database, sign-in, files and embeddings | In use |
 | AWS Lambda, lead discovery | Node 22, 2048 MB, 15 minute limit, logs kept 30 days | Lead discovery, on a five-minute schedule when switched on | Deployed to production |
-| AWS Lambda, text service | Java 21, 1024 MB, 10 second limit | Text enrichment | Live state not confirmed |
+| AWS Lambda, text service | Java 21, 1024 MB, 10 second limit | Text enrichment | On the confirmed list. No live check was made |
 | Overdue work agent | Python 3.12 | Task review | Built, not hosted |
 | GitHub Actions | Runners hosted by GitHub | Tests, scans and scheduled jobs | In use |
 

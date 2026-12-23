@@ -1,12 +1,12 @@
 # AI use-case register: guide
 
-Version 1.0, first issue. 24 December 2026. Self-assessed by the person who built the system, with AI help. Not independent.
+Version 1.1, 24 December 2026. Self-assessed by the person who built the system, with AI help. Not independent.
 
 The register is [AI_USE_CASE_REGISTER.csv](AI_USE_CASE_REGISTER.csv). It lists the 9 AI uses found in the code at commit `0a5ac22`.
 
 ## How it was built
 
-Each entry was traced from a route or job to the model it calls. Purpose and users are inferred from the code and need the founder's confirmation.
+Each entry was traced from a route or job to the model it calls. Purpose and users were inferred from the code. The founder confirmed them on 24 December 2026.
 
 ## Risk tiers
 
@@ -33,7 +33,7 @@ This tier describes the use itself. Individual risks are scored separately under
 
 - EU AI Act categories are an initial view, not legal advice.
 - No production system was inspected.
-- `Awaiting founder` marks a decision, owner or review date that has not been given.
+- The founder approved the decisions, which were drafted with AI help. They are records: approving them switched nothing on or off.
 
 ## Adding a use
 

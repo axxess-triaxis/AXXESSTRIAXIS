@@ -1,6 +1,6 @@
 # Roadmap: Partial to Met
 
-Version 1.3, 24 December 2026. Self-assessed, with AI help. Not independent.
+Version 1.4, 24 December 2026. Self-assessed, with AI help. Not independent.
 
 This plan takes the Partial rows that are closest to Met first. It orders them by the smallest real record each one needs, not by percentage. The [band roadmap](ROADMAP_BY_BAND.md) covers every other row.
 
@@ -14,13 +14,13 @@ This plan takes the Partial rows that are closest to Met first. It orders them b
 
 | Step | What it needs | Who | Rows | Met if every row passes |
 |---|---|---|---|---|
-| 1 | Decisions only the founder can make | Founder | 13 | 34 |
+| 1 | Decisions only the founder can make | Founder | 6 | 34 |
 | 2 | One live check each | Founder runs, Claude records | 8 | 42 |
 | 3 | One exercise each | Claude prepares, founder takes part | 9 | 51 |
 | 4 | After the hosting move | Founder and Claude | 4 | 55 |
 | 5 | Needs time or another person | Second person, or a later review | 5 | 60 |
 
-Today: 21 Met, 112 Partial, 17 Gap. These 39 rows are the shortest route. The last column is a ceiling, not a forecast.
+Today: 28 Met, 105 Partial, 17 Gap. These 32 rows are the shortest route. The last column is a ceiling, not a forecast.
 
 ## Step 1: Decisions only the founder can make
 
@@ -29,18 +29,11 @@ Who: Founder.
 | Row | Record that would finish it |
 |---|---|
 | MAP 1.5 | Finish treating the first High risk and record the result |
-| MANAGE 1.2 | Set target dates for the four Medium risks being treated |
 | MAP 5.1 | Review and sign the impact assessment for knowledge answers |
-| GOVERN 1.6 | Confirm purpose, users, owner and decision for all 9 AI uses |
-| MAP 1.1 | Same review: confirm purpose, users and context |
-| MAP 2.1 | Same review: confirm the task and method |
-| MANAGE 1.1 | Same review: record proceed, limit or stop for each AI use |
-| MANAGE 1.4 | Same review: accept or treat the remaining risk for each AI use |
+| MANAGE 1.4 | Accept or treat the remaining risk for reply sorting, AI messages and the overdue work agent |
 | Clause 10 | Review the corrective action log once and record the result |
 | MANAGE 4.2 | Decide on the newer retrieval and record why |
 | CC2.3 | Record the date and channel of the customer notice, without customer details |
-| A.4.5 | Confirm the hosting list in the resource inventory |
-| A.4.2 | Same confirmation: agree that the resource list is complete |
 
 ## Step 2: One live check each
 
@@ -98,4 +91,4 @@ Who: Second person, or a later review.
 
 ## Why step 1 comes first
 
-It needs no code, no deploy and no other person. Several rows share one sitting: a single review of the [AI use-case register](AI_USE_CASE_REGISTER.csv) could finish five of them.
+Most of it needs no code, no deploy and no other person. The founder's review of the [AI use-case register](AI_USE_CASE_REGISTER.csv) on 24 December 2026 has already finished four rows.
