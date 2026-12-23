@@ -1,8 +1,8 @@
 # Risk criteria
 
-Version 1.4, 24 December 2026. Adds the first risk decision. Records the founder's approval of the risk tolerance, the likelihood and impact scales, and the scoring rules. Self-assessed by the person who built the system, with AI help. Not independent.
+Version 1.5, 24 December 2026. Adds two risk decisions. Records the founder's approval of the risk tolerance, the likelihood and impact scales, and the scoring rules. Self-assessed by the person who built the system, with AI help. Not independent.
 
-**Status: tolerance, scales and scoring rules approved by the founder on 24 December 2026.** One of 20 risks has a founder decision. The rest are not yet confirmed. Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
+**Status: tolerance, scales and scoring rules approved by the founder on 24 December 2026.** Two of 20 risks have a founder decision. The rest are not yet confirmed. Scores are in [RISK_REGISTER.csv](RISK_REGISTER.csv).
 
 ## Approval record
 
@@ -13,8 +13,8 @@ Version 1.4, 24 December 2026. Adds the first risk decision. Records the founder
 | Condition set by the founder | Nothing critical stops immediately because of this approval |
 | Likelihood scale and impact scale | Approved by the founder, 24 December 2026 |
 | The five scoring rules | Approved by the founder, 24 December 2026 |
-| Owner and decision for J11 | Decided by the founder, 24 December 2026 |
-| Owner and decision for the other 19 risks | Awaiting the founder |
+| Owner and decision for J11 and N01 | Decided by the founder, 24 December 2026 |
+| Owner and decision for the other 18 risks | Awaiting the founder |
 
 These approvals were given in the working session that produced this document. When the tolerance took effect, no risk was scored Critical, so no feature had to stop or be restricted. No code enforces these rules; people apply them.
 
@@ -82,6 +82,7 @@ July used labels with no numbers, so a change of band may come from the new scal
 | Date | Risk | Score | Decision | Owner | What it means now | Target date |
 |---|---|---|---|---|---|---|
 | 24 December 2026 | J11: Sensitive text reaches an outside model or a log | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. The fix has not started, so the score and lane are unchanged | Not set |
+| 24 December 2026 | N01: The assistant answers when the documents do not hold the answer | 16 High | Treat | Founder | Existing pilots continue. No wider use until it is treated. No target for declining to answer is set yet, so the score and lane are unchanged | Not set |
 
 ## Who can accept a risk
 
