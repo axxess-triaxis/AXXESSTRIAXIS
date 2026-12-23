@@ -192,33 +192,280 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = #table(",
-                "        type table [#\"ID\" = text, #\"Risk\" = text, #\"Lane\" = text, #\"Lane order\" = Int64.Type, #\"Band\" = text, #\"Band order\" = Int64.Type, #\"Source\" = text, #\"July label\" = text, #\"Starting score\" = Int64.Type, #\"Starting band\" = text, #\"Likelihood today\" = Int64.Type, #\"Impact\" = Int64.Type, #\"Score today\" = Int64.Type, #\"Rule applied\" = text, #\"Highest proof\" = text, #\"Test case\" = text, #\"Evidence\" = text, #\"Next action\" = text, #\"Owner\" = text, #\"Card\" = text],",
-                "        {",
-                "            {\"J01\", \"Agent key is leaked\", \"Awaiting live proof\", 3, \"Medium\", 3, \"July register\", \"High\", 12, \"High\", 2, 4, 8, \"none\", \"CI\", \"Medium risk\", \"Key shown once, only a hash stored, revoke supported and tested\", \"Revoke a real test key live and record the refusal\", \"Awaiting founder\", \"J01 | Medium 8\"},",
-                "            {\"J02\", \"Agent is given more access than it needs\", \"Awaiting live proof\", 3, \"High\", 2, \"July register\", \"High\", 16, \"High\", 3, 4, 12, \"none\", \"CI\", \"-\", \"Per-connection capability switches and a tested refusal of disabled tools\", \"Record a live refusal of a disabled tool\", \"Founder\", \"J02 | High 12\"},",
-                "            {\"J03\", \"Agent action leaves no audit record\", \"Awaiting live proof\", 3, \"Medium\", 3, \"July register\", \"High\", 12, \"High\", 3, 3, 9, \"none\", \"CI\", \"-\", \"Agent calls, key changes and refusals are logged and tested\", \"Open the live audit rows for one agent run\", \"Awaiting founder\", \"J03 | Medium 9\"},",
-                "            {\"J04\", \"Permission is withdrawn while an approved action is still waiting\", \"Awaiting live proof\", 3, \"High\", 2, \"July register\", \"High\", 20, \"Critical\", 4, 4, 16, \"async\", \"CI\", \"Async edge case\", \"The connection is checked again when the approved call runs. Tests failed on the old code and pass now. The change was deployed on 26 November\", \"Refuse a real revoked key live. Consider an expiry for waiting approvals and standing grants\", \"Founder\", \"J04 | High 16\"},",
-                "            {\"J05a\", \"One customer sees another's data in the web app\", \"Controlled\", 4, \"High\", 2, \"July register\", \"Critical\", 20, \"Critical\", 1, 5, 5, \"catastrophic floor\", \"production\", \"Edge case\", \"A live two-tenant test passed for 6 of 6 resource types on 12 August\", \"Repeat the test after the hosting move\", \"Founder\", \"J05a | High 5\"},",
-                "            {\"J05b\", \"One customer sees another's data through an agent\", \"Treating\", 2, \"High\", 2, \"July register\", \"Critical\", 20, \"Critical\", 3, 5, 15, \"none\", \"CI\", \"-\", \"Organisation filters are tested in CI. One agent messaging feature passed a two-company test on staging on 24 November. No live test of outside agents was found\", \"Run a two-tenant agent test on staging\", \"Founder\", \"J05b | High 15\"},",
-                "            {\"J06\", \"Outside assistants do not work as described\", \"Untreated\", 1, \"Medium\", 3, \"July register\", \"Medium\", 6, \"Medium\", 3, 2, 6, \"none\", \"No proof\", \"-\", \"No live run with an outside assistant was found\", \"Test one real assistant, or remove the claim\", \"Awaiting founder\", \"J06 | Medium 6\"},",
-                "            {\"J07\", \"Sensitive content is written out to Notion\", \"Controlled\", 4, \"Low\", 4, \"July register\", \"Medium\", 9, \"Medium\", 1, 3, 3, \"switched off\", \"Switched off\", \"Low risk\", \"The option is disabled with a reason shown. No write flow was found in the code\", \"Score again before anyone builds or enables it\", \"Awaiting founder\", \"J07 | Low 3\"},",
-                "            {\"J08\", \"Data leaves through Docs, Sheets or Slides export\", \"Controlled\", 4, \"Low\", 4, \"July register\", \"Medium\", 9, \"Medium\", 1, 3, 3, \"switched off\", \"Switched off\", \"-\", \"The options are disabled. No creation flow was found in the code\", \"Score again before anyone builds or enables it\", \"Awaiting founder\", \"J08 | Low 3\"},",
-                "            {\"J09\", \"AI acts without the user's consent\", \"Treating\", 2, \"High\", 2, \"July register\", \"High\", 15, \"High\", 4, 3, 12, \"async\", \"CI\", \"-\", \"Critical tools pause for confirmation. Creating a task runs at once by design\", \"Decide whether creating a task needs confirmation\", \"Founder\", \"J09 | High 12\"},",
-                "            {\"J10\", \"A suggested action leads nowhere\", \"Controlled\", 4, \"Low\", 4, \"July register\", \"Medium\", 6, \"Medium\", 2, 2, 4, \"none\", \"CI\", \"-\", \"Unavailable options say so, and tests cover this\", \"Walk through the live screens once\", \"Awaiting founder\", \"J10 | Low 4\"},",
-                "            {\"J11\", \"Sensitive text reaches an outside model or a log\", \"Untreated\", 1, \"High\", 2, \"July register\", \"High\", 16, \"High\", 4, 4, 16, \"none\", \"No proof\", \"High risk\", \"Rule-based detection exists and is known to miss cases. Detail withheld\", \"Fix handling of restricted content before relying on it. Confirm supplier retention terms\", \"Founder\", \"J11 | High 16\"},",
-                "            {\"J12\", \"A connection looks live but its credentials have failed\", \"Untreated\", 1, \"High\", 2, \"July register\", \"Medium\", 10, \"High\", 5, 2, 10, \"none\", \"No proof\", \"-\", \"It has happened: three settings were lost on 21 November and later restored\", \"Add a scheduled settings check\", \"Founder\", \"J12 | High 10\"},",
-                "            {\"N01\", \"The assistant answers when the documents do not hold the answer\", \"Treating\", 2, \"High\", 2, \"Added December\", \"New\", 16, \"High\", 4, 4, 16, \"none\", \"No proof\", \"-\", \"In CI the assistant abstained on 5 of 16 such questions in one set and 10 of 33 in another\", \"Set a target, and warn users beside each answer\", \"Founder\", \"N01 | High 16\"},",
-                "            {\"N02\", \"Protection is weaker in Indian languages than in English\", \"Treating\", 2, \"High\", 2, \"Added December\", \"New\", 12, \"High\", 4, 3, 12, \"none\", \"No proof\", \"-\", \"An experimental classifier, not deployed, caught 0.750 of sensitive prompts in Assamese and 0.833 in Bengali, against 1.000 in English, on synthetic data\", \"Finish the bias report and get native-speaker review\", \"Founder\", \"N02 | High 12\"},",
-                "            {\"N03\", \"Lead discovery stores wrong or unwanted personal details\", \"Treating\", 2, \"Medium\", 3, \"Added December\", \"New\", 15, \"High\", 3, 3, 9, \"async\", \"staging\", \"-\", \"Leads are imported automatically and never contacted automatically. False names were found on staging and fixed\", \"Decide on lawful basis, notice and retention\", \"Awaiting founder\", \"N03 | Medium 9\"},",
-                "            {\"N04\", \"Fraud: one person can both request and approve\", \"Untreated\", 1, \"High\", 2, \"Added December\", \"New\", 10, \"High\", 2, 5, 10, \"none\", \"No proof\", \"-\", \"One person holds every senior role. 0 of the last 40 merged pull requests had an approval\", \"Have someone else sample approvals each quarter\", \"Founder\", \"N04 | High 10\"},",
-                "            {\"N05\", \"The service stops because hosting or a model is on a free tier\", \"Untreated\", 1, \"High\", 2, \"Added December\", \"New\", 15, \"High\", 5, 3, 15, \"none\", \"No proof\", \"-\", \"It has happened: production API calls have been refused by the host since 30 November\", \"Finish the hosting move and tell pilots what to expect\", \"Founder\", \"N05 | High 15\"},",
-                "            {\"N06\", \"Hard to measure: people trust AI answers too much\", \"Untreated\", 1, \"High\", 2, \"Added December\", \"New\", 12, \"High\", 3, 4, 12, \"none\", \"No proof\", \"-\", \"No usage evidence. Proxy measure: how often reviewers change or reject an answer\", \"Record the proxy measure monthly\", \"Founder\", \"N06 | High 12\"},",
-                "            {\"N07\", \"Voice agent calls someone without permission\", \"Controlled\", 4, \"Low\", 4, \"Added December\", \"New\", 12, \"High\", 1, 4, 4, \"switched off\", \"Switched off\", \"-\", \"Calls are off and the contact rules refuse every AI call until registration and legal sign-off are recorded\", \"Score again before switching it on\", \"Awaiting founder\", \"N07 | Low 4\"}",
-                "        }",
-                "    )",
+                "    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com\", [RelativePath = \"axxess-triaxis/AXXESSTRIAXIS/docs/governance-portfolio/docs/compliance/powerbi/data/risks.csv\"]), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Blanks = Table.ReplaceValue(Headers, \"\", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),",
+                "    Typed = Table.TransformColumnTypes(Blanks, {{\"ID\", type text}, {\"Risk\", type text}, {\"Lane\", type text}, {\"Lane order\", Int64.Type}, {\"Band\", type text}, {\"Band order\", Int64.Type}, {\"Source\", type text}, {\"July label\", type text}, {\"Starting score\", Int64.Type}, {\"Starting band\", type text}, {\"Likelihood today\", Int64.Type}, {\"Impact\", Int64.Type}, {\"Score today\", Int64.Type}, {\"Rule applied\", type text}, {\"Highest proof\", type text}, {\"Test case\", type text}, {\"Evidence\", type text}, {\"Next action\", type text}, {\"Owner\", type text}, {\"Card\", type text}}, \"en-US\")",
                 "in",
-                "    Source"
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Controls",
+        "lineageTag": "68279ccb-1888-5a92-995c-505de0fba696",
+        "columns": [
+          {
+            "name": "Ref",
+            "dataType": "string",
+            "sourceColumn": "Ref",
+            "summarizeBy": "none",
+            "lineageTag": "38670265-1368-5591-b2d0-efd287f2d6b1"
+          },
+          {
+            "name": "Topic",
+            "dataType": "string",
+            "sourceColumn": "Topic",
+            "summarizeBy": "none",
+            "lineageTag": "cda5f00a-d8f8-5227-93c0-a646918771f9"
+          },
+          {
+            "name": "Framework",
+            "dataType": "string",
+            "sourceColumn": "Framework",
+            "summarizeBy": "none",
+            "lineageTag": "662d35a4-d417-5bad-80bd-d828d292081a"
+          },
+          {
+            "name": "Function",
+            "dataType": "string",
+            "sourceColumn": "Function",
+            "summarizeBy": "none",
+            "lineageTag": "36de3ced-1306-5206-b0b9-70f874e19f0c"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "sourceColumn": "Status",
+            "summarizeBy": "none",
+            "lineageTag": "83d6254d-116d-5805-9a92-51d384429009"
+          },
+          {
+            "name": "Band",
+            "dataType": "string",
+            "sourceColumn": "Band",
+            "summarizeBy": "none",
+            "lineageTag": "1f33a2ef-8150-52f3-8025-d043896bb514"
+          },
+          {
+            "name": "Percent today",
+            "dataType": "double",
+            "sourceColumn": "Percent today",
+            "summarizeBy": "none",
+            "lineageTag": "eaa9f704-3cb7-5994-8645-f5192b5582ad",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Written",
+            "dataType": "double",
+            "sourceColumn": "Written",
+            "summarizeBy": "none",
+            "lineageTag": "fa373874-3306-5d1d-acd9-c1c651f9b04c",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Coverage",
+            "dataType": "double",
+            "sourceColumn": "Coverage",
+            "summarizeBy": "none",
+            "lineageTag": "5653e904-eed1-51d3-beba-7fd751145ac2",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Checked",
+            "dataType": "double",
+            "sourceColumn": "Checked",
+            "summarizeBy": "none",
+            "lineageTag": "78242245-fea7-51e5-95a7-f44fb7898874",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Used",
+            "dataType": "double",
+            "sourceColumn": "Used",
+            "summarizeBy": "none",
+            "lineageTag": "8c698905-5c78-5def-9d1f-68a4d79103a1",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Next step",
+            "dataType": "string",
+            "sourceColumn": "Next step",
+            "summarizeBy": "none",
+            "lineageTag": "5b2aa483-d73d-5e2c-8ca2-2b7bce86fd4a"
+          },
+          {
+            "name": "Depends on",
+            "dataType": "string",
+            "sourceColumn": "Depends on",
+            "summarizeBy": "none",
+            "lineageTag": "72b04731-0eea-5c7e-bdab-6f2764fdd053"
+          },
+          {
+            "name": "Stage",
+            "dataType": "int64",
+            "sourceColumn": "Stage",
+            "summarizeBy": "none",
+            "lineageTag": "3bcc05a2-2a5e-56b5-919d-d51dfdcc02a4"
+          },
+          {
+            "name": "Percent after next step",
+            "dataType": "double",
+            "sourceColumn": "Percent after next step",
+            "summarizeBy": "none",
+            "lineageTag": "e9450b69-a91d-5918-94cb-b2952f382dae",
+            "formatString": "0.0"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Controls",
+            "expression": "COUNTROWS(Controls)",
+            "formatString": "0",
+            "lineageTag": "7363536d-26cc-5d1b-a27e-d905f9e68e09"
+          },
+          {
+            "name": "Met",
+            "expression": "CALCULATE(COUNTROWS(Controls), Controls[Status] = \"Met\") + 0",
+            "formatString": "0",
+            "lineageTag": "d23cba07-8754-59f1-a99b-52b91ae50097"
+          },
+          {
+            "name": "Partial",
+            "expression": "CALCULATE(COUNTROWS(Controls), Controls[Status] = \"Partial\") + 0",
+            "formatString": "0",
+            "lineageTag": "1a5697ea-46ab-5775-89be-6c6f16f70896"
+          },
+          {
+            "name": "Gaps",
+            "expression": "CALCULATE(COUNTROWS(Controls), Controls[Status] = \"Gap\") + 0",
+            "formatString": "0",
+            "lineageTag": "1a72acef-b072-5d66-91e3-bf857eac5553"
+          },
+          {
+            "name": "Met %",
+            "expression": "DIVIDE([Met], [Controls])",
+            "formatString": "0%",
+            "lineageTag": "1efe0fe4-3439-5d98-9a02-2c8478bd8307"
+          },
+          {
+            "name": "Average % of Partial rows",
+            "expression": "CALCULATE(AVERAGE(Controls[Percent today]), Controls[Status] = \"Partial\")",
+            "formatString": "0",
+            "lineageTag": "5f3843e9-ce90-5e91-9083-9174f123632a"
+          },
+          {
+            "name": "Percent after step",
+            "expression": "SUM(Controls[Percent after next step])",
+            "formatString": "0.0",
+            "lineageTag": "464b5275-b94b-57ce-85ad-e8f22b7e715b"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Controls",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com\", [RelativePath = \"axxess-triaxis/AXXESSTRIAXIS/docs/governance-portfolio/docs/compliance/powerbi/data/controls.csv\"]), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Blanks = Table.ReplaceValue(Headers, \"\", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),",
+                "    Typed = Table.TransformColumnTypes(Blanks, {{\"Ref\", type text}, {\"Topic\", type text}, {\"Framework\", type text}, {\"Function\", type text}, {\"Status\", type text}, {\"Band\", type text}, {\"Percent today\", type number}, {\"Written\", type number}, {\"Coverage\", type number}, {\"Checked\", type number}, {\"Used\", type number}, {\"Next step\", type text}, {\"Depends on\", type text}, {\"Stage\", Int64.Type}, {\"Percent after next step\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "UI tests",
+        "lineageTag": "9c37a7cc-60fe-5246-8968-933e98add87b",
+        "columns": [
+          {
+            "name": "Run",
+            "dataType": "string",
+            "sourceColumn": "Run",
+            "summarizeBy": "none",
+            "lineageTag": "14ad9724-5fa1-533b-9745-f41451d9084e"
+          },
+          {
+            "name": "Started",
+            "dataType": "dateTime",
+            "sourceColumn": "Started",
+            "summarizeBy": "none",
+            "lineageTag": "103a5c10-9424-59b1-8e90-b9e6dbcbb114",
+            "formatString": "yyyy-mm-dd hh:nn"
+          },
+          {
+            "name": "Branch",
+            "dataType": "string",
+            "sourceColumn": "Branch",
+            "summarizeBy": "none",
+            "lineageTag": "61fbd36c-8100-5708-b019-81cbe037a284"
+          },
+          {
+            "name": "Trigger",
+            "dataType": "string",
+            "sourceColumn": "Trigger",
+            "summarizeBy": "none",
+            "lineageTag": "4de17727-ccf2-5d71-b095-0e8835fbcc5b"
+          },
+          {
+            "name": "Result",
+            "dataType": "string",
+            "sourceColumn": "Result",
+            "summarizeBy": "none",
+            "lineageTag": "206c0da3-c9b2-50f9-8ae9-122810635e15"
+          },
+          {
+            "name": "Link",
+            "dataType": "string",
+            "sourceColumn": "Link",
+            "summarizeBy": "none",
+            "lineageTag": "dcde397c-a61f-5c58-996c-e64c4bedfbc7",
+            "dataCategory": "WebUrl"
+          }
+        ],
+        "measures": [
+          {
+            "name": "UI runs",
+            "expression": "COUNTROWS('UI tests')",
+            "formatString": "0",
+            "lineageTag": "aeec6a15-db48-5cdb-8d38-aed2db923217"
+          },
+          {
+            "name": "UI passed",
+            "expression": "CALCULATE(COUNTROWS('UI tests'), 'UI tests'[Result] = \"Passed\") + 0",
+            "formatString": "0",
+            "lineageTag": "285ff003-c439-5927-9fc6-8ac0cb2f416b"
+          },
+          {
+            "name": "UI failed",
+            "expression": "CALCULATE(COUNTROWS('UI tests'), 'UI tests'[Result] = \"Failed\") + 0",
+            "formatString": "0",
+            "lineageTag": "ec96d204-cbe6-5551-9f87-49ca78c11d8a"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "UI tests",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Json.Document(Web.Contents(\"https://api.github.com\", [RelativePath = \"repos/axxess-triaxis/AXXESSTRIAXIS/actions/workflows/playwright.yml/runs\", Query = [per_page = \"50\", status = \"completed\"]])),",
+                "    Rows = List.Transform(Source[workflow_runs], (r) => [Run = Text.From(r[run_number]), Started = r[created_at], Branch = r[head_branch], Trigger = r[event], Result = if r[conclusion] = \"success\" then \"Passed\" else if r[conclusion] = \"failure\" then \"Failed\" else \"Not run or cancelled\", Link = r[html_url]]),",
+                "    Built = Table.FromRecords(Rows, {\"Run\", \"Started\", \"Branch\", \"Trigger\", \"Result\", \"Link\"}),",
+                "    Zoned = Table.TransformColumnTypes(Built, {{\"Run\", type text}, {\"Started\", type datetimezone}, {\"Branch\", type text}, {\"Trigger\", type text}, {\"Result\", type text}, {\"Link\", type text}}, \"en-US\"),",
+                "    Typed = Table.TransformColumnTypes(Zoned, {{\"Started\", type datetime}}, \"en-US\")",
+                "in",
+                "    Typed"
               ]
             }
           }
@@ -228,7 +475,7 @@
     "annotations": [
       {
         "name": "PBI_QueryOrder",
-        "value": "[\"Risks\"]"
+        "value": "[\"Risks\",\"Controls\",\"UI tests\"]"
       }
     ]
   }
