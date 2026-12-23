@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Function",
+  "Name": "axxess-governance-check",
+  "Description": "Checks the published AXXESS governance self-assessment",
+  "MainFile": null
+}

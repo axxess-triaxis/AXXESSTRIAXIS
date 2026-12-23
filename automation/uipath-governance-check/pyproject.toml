@@ -1,0 +1,7 @@
+[project]
+name = "axxess-governance-check"
+version = "1.0.0"
+description = "Checks the published AXXESS governance self-assessment"
+authors = [{ name = "AXXESS" }]
+requires-python = ">=3.12"
+dependencies = ["uipath==2.16.10"]
