@@ -1,6 +1,16 @@
 # Render + Firebase Migration Plan (2026-12-01)
 
-Status: **Plan only.** Nothing in this document has been built, deployed, created or bought. No Render or Firebase account, project, service, secret or DNS record was created in writing it.
+Status: **Plan of 2026-12-01, partly carried out.** The text below is the original plan and is not rewritten; where it disagrees with this table, the table is right.
+
+| Observed 2026-12-22 | Evidence |
+| --- | --- |
+| Landing, investor and lite run as free Render staging services, all on commit `83acc6a9` (2026-12-06) | `x-render-origin-server: Render` on each `axxess-*-staging.onrender.com`; the commit is in each client bundle |
+| DNS is on Cloudflare, not Wix (section 5 is out of date). `landing`, `investor` and `lite` are 302 redirects to the staging services; `landing` `/api/*` is not redirected and returns 402 from Vercel | Cloudflare zone records and redirect rules; `curl` |
+| Supabase production is active; Supabase staging is inactive | Supabase project list |
+| A Firebase project `axess-triaxis` exists; the app does not use it | `firebase projects:list`; no Firebase configuration in this repo |
+| Step 1 code is merged (#624, #625). `.github/workflows/deploy-render.yml` (2026-12-23) adds the staging deploy, started by hand | this repo |
+
+Not checked: the Render dashboard (hours and build minutes left), which database the staging services use, and a real sign-in on them.
 
 ## Why this exists (evidence chain)
 
