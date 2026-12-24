@@ -15,7 +15,7 @@ A self-assessment of AXXESS, an AI platform built and maintained by one person, 
 | SOC 2 Security | 7 | 23 | 3 | 33 |
 | **All** | **28** | **105** | **17** | **150** |
 
-**Last checked:** 2026-12-23 (UTC), by the [UiPath bot](/automation/uipath-governance-check/README.md). The records are complete and consistent, and nothing is overdue.
+**Last checked:** 2026-12-24 (UTC), by the [UiPath bot](/automation/uipath-governance-check/README.md). The records are complete and consistent, and nothing is overdue.
 
 **Next target date:** 2027-01-08, for J09 in the [treatment plan](RISK_TREATMENT_PLAN.md).
 <!-- gaps:end -->
