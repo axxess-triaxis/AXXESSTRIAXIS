@@ -196,8 +196,11 @@ overrides:
   # kept the lockfile on 16.4.2, so the first `pnpm run build` stopped with a Next.js
   # SecurityFatalError notice. 16.4.6 (published 2026-11-09) is the newest 16.4.x past the
   # minimumReleaseAge gate. eslint-config-next kept in lockstep.
-  eslint-config-next: 16.4.6
-  next: 16.4.6
+  # 2026-12-22: lifted 16.4.6 -> 16.5.1 with Dependabot #688/#690, which bumped only package.json and so
+  # left the lockfile on 16.4.6 under this override. 16.5.1 (2026-12-07) is past minimumReleaseAge;
+  # 16.5.2 (2026-12-15) is not yet. eslint-config-next kept in lockstep.
+  eslint-config-next: 16.5.1
+  next: 16.5.1
   '@napi-rs/canvas': 1.0.2
   '@playwright/test': 1.62.0
   '@types/node': 26.1.1
@@ -211,7 +214,9 @@ overrides:
   # posthog-node 5.74.0 (2026-11-15).
   posthog-js: 1.458.0
   posthog-node: 5.74.0
-  simple-icons: 16.27.1
+  # 2026-12-22: lifted 16.27.1 -> 16.41.0 (2026-12-13) with Dependabot #694; the old pin sat below
+  # package.json's own ^16.37.0.
+  simple-icons: 16.41.0
   # Security Hardening pass, 2026-08-22: remaining open Dependabot alerts and pnpm-audit findings
   # not already covered above.
   # Dependabot #95 (high): custom generators can loop indefinitely when size is zero, fixed
