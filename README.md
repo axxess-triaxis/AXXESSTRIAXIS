@@ -31,26 +31,26 @@ Each row gives the date of its evidence. Only the web row was checked live, on 2
 <!-- readme-activity:start (generated; edits here are overwritten) -->
 ## Recent changes
 
-<sub>Generated 2026-12-09 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
+<sub>Generated 2026-12-25 from this repository's history, last 14 days. Documentation, dependency and housekeeping changes are left out.</sub>
 
 | Date | Change |
 |---|---|
-| 2026-12-09 | [Live smoke: add OpenAI and Resend checks](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/645) |
-| 2026-12-09 | [Add live smoke test for integrated external APIs](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/643) |
-| 2026-12-08 | [Import withSentryConfig from &#64;sentry/nextjs/config (Sentry 11)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/639) |
-| 2026-12-08 | [feat(crm): track meetings and trials on leads for the outreach funnel](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/503) |
-| 2026-12-08 | [feat(auth,e2e): sign out on this device only; staging knowledge docs and live AI stack test](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/519) |
-| 2026-12-08 | [feat: add Grafana Faro frontend observability behind env flags](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/621) |
-| 2026-12-08 | [feat(nlp-classifier): A1 data, baselines and CI gate for a multilingual sensitivity classifier](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/630) |
-| 2026-12-07 | [feat(auth): time each sign-in phase (Server-Timing and one log line)](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/545) |
+| 2026-12-23 | [feat(automation): refresh the gaps README every day](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/740) |
+| 2026-12-23 | [feat(automation): UiPath bot that checks the governance record](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/739) |
+| 2026-12-23 | [feat(ai): link the system card beside each answer](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/735) |
+| 2026-12-23 | [feat(rag): send generated answers with unsupported figures for review](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/734) |
+| 2026-12-23 | [fix(ai): keep source text and tool results apart from instructions](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/733) |
+| 2026-12-23 | [fix(nlp-classifier): bracket the last joined string CodeQL flags](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/731) |
+| 2026-12-23 | [fix(admin): say when admin actions are not connected](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/728) |
+| 2026-12-23 | [fix(workers): clear the five Python code-quality alerts from CodeQL](https://github.com/axxess-triaxis/AXXESSTRIAXIS/pull/727) |
 
-And 13 more in the same period.
+And 21 more in the same period.
 
 | Live check | Result |
 |---|---|
-| https://landing.triaxisventures.com | HTTP 402 |
-| https://investor.triaxisventures.com | HTTP 402 |
-| https://lite.triaxisventures.com | HTTP 402 |
+| https://landing.triaxisventures.com | no response |
+| https://investor.triaxisventures.com | no response |
+| https://lite.triaxisventures.com | no response |
 <!-- readme-activity:end -->
 
 ## Lead sourcing
