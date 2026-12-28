@@ -3,7 +3,8 @@ name: Enhancement
 about: Suggest a technical improvement to an existing capability
 title: "[Enhancement]: "
 labels: enhancement
-assignees: ""
+assignees: ''
+
 ---
 
 ## Existing Area
